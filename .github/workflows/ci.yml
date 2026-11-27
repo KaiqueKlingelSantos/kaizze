@@ -1,0 +1,26 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: kaizze, POSTGRES_PASSWORD: kaizze, POSTGRES_DB: kaizze }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U kaizze" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://kaizze:kaizze@localhost:5432/kaizze
+      TEST_DATABASE_URL: postgresql://kaizze:kaizze@localhost:5432/kaizze
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx prisma migrate deploy && npm run db:seed
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

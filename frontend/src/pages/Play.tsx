@@ -1,0 +1,226 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { ArrowRight, DoorOpen, Plus, RotateCcw } from 'lucide-react';
+import { ROOM_CODE_LENGTH, roomCodeSchema } from '@kaizze/shared';
+import { AppHeader } from '@/components/layout/AppHeader';
+import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
+import { Button } from '@/components/ui/Button';
+import { Field, FileLabel, Panel, Segmented } from '@/components/ui/primitives';
+import { toast } from '@/components/ui/Toast';
+import { useIdentity } from '@/hooks/useIdentity';
+import { request } from '@/lib/socket';
+import { storage } from '@/lib/storage';
+import { splitCode } from '@/lib/cn';
+import { useGame } from '@/store/game';
+
+type Mode = 'create' | 'join';
+
+const BRIEFING = [
+  ['Apelido', 'Escolha como os outros vão te chamar. Não precisa de conta.'],
+  ['Sala', 'Crie uma e compartilhe o código, ou entre com o código de um amigo.'],
+  ['Voz', 'Abram uma chamada no Discord — as perguntas são feitas em voz alta.'],
+  ['Sigilo', 'Ao revelar seu papel, garanta que ninguém está vendo sua tela.'],
+] as const;
+
+export default function Play() {
+  const navigate = useNavigate();
+  const identity = useIdentity();
+  const { session, state, presence, notice, clearNotice, adopt } = useGame();
+  const [mode, setMode] = useState<Mode>('create');
+  const [code, setCode] = useState('');
+  const [nickError, setNickError] = useState<string | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (notice) {
+      toast.info(notice);
+      clearNotice();
+    }
+  }, [notice, clearNotice]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const nErr = validateNickname(identity.nickname);
+    setNickError(nErr);
+    let parsedCode: string | null = null;
+    if (mode === 'join') {
+      const r = roomCodeSchema.safeParse(code);
+      setCodeError(r.success ? null : 'Código inválido: 6 caracteres, sem 0, O, 1 ou I.');
+      parsedCode = r.success ? r.data : null;
+      if (!parsedCode) return;
+    }
+    if (nErr) return;
+
+    identity.persist();
+    setPending(true);
+    try {
+      const base = {
+        nickname: identity.nickname,
+        avatar: identity.avatar,
+        ...(storage.profileToken.get() ? { profileToken: storage.profileToken.get()! } : {}),
+      };
+      const data =
+        mode === 'create'
+          ? await request('room:create', base)
+          : await request('room:join', { ...base, code: parsedCode! });
+      adopt(data);
+      navigate(`/sala/${data.session.code}`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Não foi possível continuar.';
+      if (mode === 'join' && /sala|código/i.test(message)) setCodeError(message);
+      else if (/apelido/i.test(message)) setNickError(message);
+      else toast.error(message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="min-h-dvh">
+      <AppHeader>
+        <Link to="/#como-jogar" className="hidden text-[13px] text-fg-muted hover:text-fg sm:block">
+          Como jogar
+        </Link>
+      </AppHeader>
+
+      <main className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 sm:py-16">
+        {session && state && (
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+            <Panel flat className="flex flex-col items-start justify-between gap-3 border-signal/25 p-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3 text-sm">
+                <RotateCcw className="size-4 text-signal" />
+                <span>
+                  Você ainda está na sala <span className="font-mono tracking-wider">{splitCode(session.code)}</span>.
+                </span>
+              </div>
+              <Button size="sm" variant="secondary" onClick={() => navigate(`/sala/${session.code}`)}>
+                Voltar para a sala
+              </Button>
+            </Panel>
+          </motion.div>
+        )}
+
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <motion.form
+            onSubmit={submit}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
+            className="lg:col-span-7"
+            noValidate
+          >
+            <FileLabel index="Lobby">Identificação do agente</FileLabel>
+            <h1 className="mt-4 text-[clamp(30px,4vw,44px)] font-medium leading-[1.05] tracking-[-0.035em]">
+              Quem vai entrar <span className="font-serif font-normal italic text-paper">na sala?</span>
+            </h1>
+
+            <Panel className="mt-8 p-5 sm:p-7" marks>
+              <IdentityForm
+                nickname={identity.nickname}
+                avatar={identity.avatar}
+                onNickname={(v) => {
+                  identity.setNickname(v);
+                  if (nickError) setNickError(null);
+                }}
+                onAvatar={identity.setAvatar}
+                error={nickError}
+                autoFocus={!identity.nickname}
+              />
+
+              <div className="my-7 h-px bg-[var(--line)]" />
+
+              <Segmented
+                className="w-full"
+                value={mode}
+                onChange={(m) => setMode(m)}
+                options={[
+                  { value: 'create', label: 'Criar sala' },
+                  { value: 'join', label: 'Entrar com código' },
+                ]}
+              />
+
+              <div className="mt-6">
+                {mode === 'create' ? (
+                  <p className="text-sm leading-relaxed text-fg-muted">
+                    Você será o anfitrião: define as regras e inicia a partida. Depois é só enviar o convite.
+                  </p>
+                ) : (
+                  <Field
+                    label="Código da sala"
+                    placeholder="EX.: K7Q2MX"
+                    mono
+                    value={code}
+                    maxLength={ROOM_CODE_LENGTH + 2}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(e) => {
+                      setCode(e.target.value.toUpperCase());
+                      if (codeError) setCodeError(null);
+                    }}
+                    error={codeError}
+                  />
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                className="mt-6 w-full"
+                loading={pending}
+                icon={mode === 'create' ? <Plus className="size-4" /> : <DoorOpen className="size-4" />}
+                trailing={!pending && <ArrowRight className="ml-auto size-4 opacity-60" />}
+              >
+                {mode === 'create' ? 'Criar sala' : 'Entrar na sala'}
+              </Button>
+            </Panel>
+          </motion.form>
+
+          <motion.aside
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.25, 1, 0.5, 1] }}
+            className="lg:col-span-5 lg:pt-[92px]"
+          >
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--line)]">
+              <LiveStat label="Agentes online" value={presence?.online} />
+              <LiveStat label="Salas ativas" value={presence?.rooms} />
+            </div>
+
+            <div className="mt-8">
+              <div className="label-file mb-1">Briefing rápido</div>
+              <ol>
+                {BRIEFING.map(([title, text], i) => (
+                  <li key={title} className="flex gap-4 border-b border-[var(--line)] py-4 last:border-0">
+                    <span className="pt-0.5 font-mono text-xs text-signal">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <div className="text-[14.5px] font-medium">{title}</div>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-fg-muted">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </motion.aside>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function LiveStat({ label, value }: { label: string; value: number | undefined }) {
+  return (
+    <div className="bg-ink-950/90 p-5">
+      <div className="label-file flex items-center gap-1.5">
+        <span className={value === undefined ? 'size-1.5 rounded-full bg-fg-subtle' : 'size-1.5 rounded-full bg-ok'} />
+        {label}
+      </div>
+      <div className="mt-2 font-mono text-[28px] tabular-nums leading-none tracking-tight">
+        {value ?? <span className="text-fg-subtle">—</span>}
+      </div>
+    </div>
+  );
+}

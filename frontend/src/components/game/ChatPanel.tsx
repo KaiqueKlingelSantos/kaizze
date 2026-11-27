@@ -1,0 +1,73 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { SendHorizontal } from 'lucide-react';
+import { LIMITS } from '@kaizze/shared';
+import { useGame } from '@/store/game';
+import { request } from '@/lib/socket';
+import { toast } from '@/components/ui/Toast';
+import { cn } from '@/lib/cn';
+
+export function ChatPanel({ className, myId }: { className?: string; myId: string }) {
+  const chat = useGame((s) => s.chat);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [chat.length]);
+
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value || sending) return;
+    setSending(true);
+    try {
+      await request('chat:send', { text: value });
+      setText('');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Mensagem não enviada.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className={cn('flex min-h-0 flex-col', className)}>
+      <div ref={listRef} className="scrollbar-thin min-h-0 flex-1 space-y-2.5 overflow-y-auto px-1 pb-2" aria-live="polite">
+        {chat.length === 0 && <p className="py-6 text-center text-[13px] text-fg-subtle">Nenhuma mensagem ainda.</p>}
+        {chat.map((m) =>
+          m.system ? (
+            <div key={m.id} className="flex items-center gap-2 py-0.5 font-mono text-[11px] leading-snug text-fg-subtle">
+              <span className="h-px w-3 shrink-0 bg-white/10" />
+              <span>{m.text}</span>
+            </div>
+          ) : (
+            <div key={m.id} className="text-[13.5px] leading-snug">
+              <span className={cn('mr-1.5 font-medium', m.playerId === myId ? 'text-signal' : 'text-fg')}>{m.nickname}</span>
+              <span className="break-words text-fg-muted">{m.text}</span>
+            </div>
+          ),
+        )}
+      </div>
+      <form onSubmit={send} className="mt-2 flex items-center gap-2 border-t border-[var(--line)] pt-3">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={LIMITS.chatMessage.max}
+          placeholder="Mensagem para a sala"
+          aria-label="Mensagem"
+          className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 text-[13.5px] outline-none placeholder:text-fg-subtle focus:border-signal/60"
+        />
+        <button
+          type="submit"
+          disabled={!text.trim() || sending}
+          className="grid size-9 place-items-center rounded-lg bg-white/[0.05] text-fg-muted transition-colors hover:bg-white/10 hover:text-fg disabled:opacity-40"
+          aria-label="Enviar"
+        >
+          <SendHorizontal className="size-4" />
+        </button>
+      </form>
+    </div>
+  );
+}

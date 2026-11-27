@@ -1,0 +1,39 @@
+# Ambiente local completo: PostgreSQL + backend + frontend.
+#   docker compose up --build
+# Frontend: http://localhost:8080 · Backend: http://localhost:4000/health
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kaizze
+      POSTGRES_PASSWORD: kaizze
+      POSTGRES_DB: kaizze
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kaizze"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://kaizze:kaizze@db:5432/kaizze
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      LOG_LEVEL: info
+    ports: ["4000:4000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: { VITE_SERVER_URL: "http://localhost:4000" }
+    ports: ["8080:80"]
+    depends_on: [backend]
+
+volumes:
+  pgdata:

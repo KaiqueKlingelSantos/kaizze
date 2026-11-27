@@ -1,0 +1,53 @@
+import { Link } from 'react-router-dom';
+import { LOCATIONS, CATEGORIES } from '@kaizze/shared';
+import { Logo } from '@/components/brand/Logo';
+
+export function SiteFooter() {
+  return (
+    <footer className="relative mt-24 border-t border-[var(--line)]">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
+            Jogo multiplayer de investigação e dedução social. Feito para jogar com amigos, no navegador.
+          </p>
+          <p className="mt-6 font-serif text-xl italic text-fg/80">Observe. Investigue. Descubra.</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3">
+          <FooterCol title="Jogo">
+            <Link to="/jogar">Jogar agora</Link>
+            <a href="/#como-jogar">Como jogar</a>
+            <a href="/#regras">Regras</a>
+          </FooterCol>
+          <FooterCol title="Conta">
+            <Link to="/perfil">Perfil e estatísticas</Link>
+            <span className="text-fg-subtle">Login — em breve</span>
+          </FooterCol>
+          <FooterCol title="Acervo">
+            <span>{LOCATIONS.length} locais</span>
+            <span>{CATEGORIES.length} categorias</span>
+            <span>3 a 10 jogadores</span>
+          </FooterCol>
+        </div>
+      </div>
+      <div className="border-t border-[var(--line)]">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-5 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span>© {new Date().getFullYear()} KAIZZE · Projeto independente</span>
+          <span className="font-mono tracking-wider">v1.0.0 · servidor autoritativo</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="label-file mb-4">{title}</div>
+      <div className="flex flex-col gap-2.5 text-sm text-fg-muted [&_a:hover]:text-fg [&_a]:transition-colors">
+        {children}
+      </div>
+    </div>
+  );
+}
