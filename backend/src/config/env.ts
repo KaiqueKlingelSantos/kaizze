@@ -26,8 +26,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   return parsed.data;
 }
 
-export function corsOrigins(env: Env): string[] {
-  return env.CORS_ORIGINS.split(',')
+export type Origin = string | RegExp;
+
+/** Ambientes de desenvolvimento na nuvem (somente com NODE_ENV=development). */
+const CLOUD_DEV_ORIGINS: RegExp[] = [
+  /^https:\/\/[a-z0-9-]+-5173\.app\.github\.dev$/,
+  /^https:\/\/5173-[a-z0-9-]+\.[a-z0-9.-]*gitpod\.io$/,
+];
+
+export function corsOrigins(env: Env): Origin[] {
+  const list: Origin[] = env.CORS_ORIGINS.split(',')
     .map((o) => o.trim().replace(/\/$/, ''))
     .filter(Boolean);
+  return env.NODE_ENV === 'development' ? [...list, ...CLOUD_DEV_ORIGINS] : list;
 }

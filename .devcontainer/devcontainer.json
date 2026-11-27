@@ -1,0 +1,11 @@
+{
+  "name": "KAIZZE",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [5173, 4000],
+  "portsAttributes": {
+    "5173": { "label": "Jogo (frontend)", "onAutoForward": "openBrowser" },
+    "4000": { "label": "Servidor (backend)", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "npm install",
+  "postAttachCommand": "echo 'KAIZZE: rode \"npm run dev\" e abra a porta 5173. Deixe a porta 4000 como Public na aba Ports.'"
+}

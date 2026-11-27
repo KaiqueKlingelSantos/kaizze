@@ -14,6 +14,7 @@ import {
   type ClientToServerEvents,
   type ServerToClientEvents,
 } from '@kaizze/shared';
+import type { Origin } from '../config/env';
 import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { toPrivateRole, toPublicState } from '../domain/game/serializer';
 import { GameError } from '../lib/errors';
@@ -35,7 +36,7 @@ const channel = (code: string) => `room:${code}`;
 const empty = z.object({}).strict();
 
 export interface SocketServerOptions {
-  origins: string[];
+  origins: Origin[];
   maxConnectionsPerIp: number;
   trustProxy: boolean;
   logger: Logger;

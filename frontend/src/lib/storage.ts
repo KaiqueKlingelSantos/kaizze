@@ -1,9 +1,13 @@
 import { AVATAR_IDS, type AvatarId, type SessionCredentials } from '@kaizze/shared';
 
-/** Acesso seguro ao localStorage (pode falhar em aba anônima ou bloqueio de cookies). */
-function read<T>(key: string, guard: (v: unknown) => v is T): T | null {
+/** Acesso seguro ao armazenamento do navegador (pode falhar com cookies bloqueados). */
+type StoreRef = () => Storage;
+const local: StoreRef = () => localStorage;
+const perTab: StoreRef = () => sessionStorage;
+
+function read<T>(key: string, guard: (v: unknown) => v is T, store: StoreRef = local): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = store().getItem(key);
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     return guard(value) ? value : null;
@@ -12,10 +16,10 @@ function read<T>(key: string, guard: (v: unknown) => v is T): T | null {
   }
 }
 
-function write(key: string, value: unknown): void {
+function write(key: string, value: unknown, store: StoreRef = local): void {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    if (value === null) store().removeItem(key);
+    else store().setItem(key, JSON.stringify(value));
   } catch {
     /* armazenamento indisponível: segue sem persistir */
   }
@@ -41,10 +45,13 @@ export const storage = {
     get: () => read('kaizze.identity', isIdentity),
     set: (v: Identity) => write('kaizze.identity', v),
   },
-  /** Credenciais da sala atual: usadas para reconectar após queda ou recarga. */
+  /**
+   * Credenciais da sala atual, por aba (sessionStorage): sobrevivem ao F5 e
+   * à queda de conexão, e permitem vários jogadores no mesmo navegador.
+   */
   session: {
-    get: () => read('kaizze.session', isSession),
-    set: (v: SessionCredentials | null) => write('kaizze.session', v),
+    get: () => read('kaizze.session', isSession, perTab),
+    set: (v: SessionCredentials | null) => write('kaizze.session', v, perTab),
   },
   profileToken: {
     get: () => read('kaizze.profile', isString),

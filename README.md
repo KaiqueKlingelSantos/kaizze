@@ -135,7 +135,7 @@ Backend e frontend juntos:
 npm run dev
 ```
 
-Ou separadamente:
+Funciona em Windows, macOS e Linux. Ou separadamente:
 
 ```bash
 npm run dev:backend
@@ -148,7 +148,11 @@ npm run dev:frontend
 - Frontend: http://localhost:5173
 - Backend: http://localhost:4000/health
 
+Para testar sozinho, abra **várias abas** do navegador: cada aba é um jogador diferente (são necessários 3). Recarregar uma aba reconecta o mesmo jogador.
+
 Para testar com amigos na mesma rede, abra `http://<seu-ip-local>:5173` nos outros aparelhos e inclua essa origem em `CORS_ORIGINS`.
+
+**GitHub Codespaces / Gitpod:** rode `npm run dev`, abra a porta **5173** (a 4000 é só o servidor e responde 404 na raiz) e, na aba *Ports*, mude a visibilidade da porta **4000** para **Public**. O frontend encontra o backend sozinho e o CORS aceita essas origens em desenvolvimento.
 
 **Tudo via Docker** (banco + backend + frontend em modo produção):
 

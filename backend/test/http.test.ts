@@ -43,3 +43,16 @@ describe('HTTP', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('origens permitidas', () => {
+  it('aceita Codespaces/Gitpod apenas em desenvolvimento', async () => {
+    const { corsOrigins } = await import('../src/config/env');
+    const match = (env: 'development' | 'production', origin: string) =>
+      corsOrigins(loadEnv({ NODE_ENV: env })).some((o) => (typeof o === 'string' ? o === origin : o.test(origin)));
+    const cs = 'https://orange-goldfish-v6ppqww75qx6cw574-5173.app.github.dev';
+    expect(match('development', cs)).toBe(true);
+    expect(match('production', cs)).toBe(false);
+    expect(match('development', 'https://evil-4000.app.github.dev')).toBe(false);
+    expect(match('development', 'https://x-5173.app.github.dev.evil.com')).toBe(false);
+  });
+});

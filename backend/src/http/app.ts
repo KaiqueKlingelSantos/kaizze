@@ -4,13 +4,14 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
 import { profileUpdateSchema, createRoomSchema } from '@kaizze/shared';
+import type { Origin } from '../config/env';
 import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { PersistenceDisabledError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
 import type { HealthProbe, ProfileRepository } from '../persistence/repositories';
 
 export interface AppDeps {
-  origins: string[];
+  origins: Origin[];
   trustProxy: number;
   logger: Logger;
   catalog: LocationCatalog;
@@ -40,6 +41,10 @@ export function createApp(deps: AppDeps) {
     pinoHttp({
       logger: deps.logger,
       autoLogging: { ignore: (req) => req.url === '/health' },
+      serializers: {
+        req: (req: { method: string; url: string }) => ({ method: req.method, url: req.url }),
+        res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+      },
     }),
   );
 
