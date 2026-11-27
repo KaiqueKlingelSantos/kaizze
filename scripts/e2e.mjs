@@ -75,7 +75,7 @@ try {
   await shot(investigators[0].page, 'e2e-02-revelacao-investigador');
 
   // Sigilo: o nome do local nunca aparece no DOM do espião
-  const location = (await investigators[0].page.locator('h3.font-serif').first().textContent()).trim();
+  const location = (await investigators[0].page.getByTestId('location-name').first().textContent()).trim();
   const spyHtml = await spy.page.content();
   if (spyHtml.includes(location)) throw new Error('o local apareceu na tela do espião durante a revelação');
   step(`sigilo ok — local "${location}" ausente na tela do espião`);

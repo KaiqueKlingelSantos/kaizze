@@ -55,7 +55,7 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
       <div className="flex items-center justify-between">
         <div>
           <div className="label-file">Configurações</div>
-          <h2 className="mt-1.5 text-[17px] font-medium tracking-[-0.01em]">Regras da partida</h2>
+          <h2 className="mt-1.5 text-[17px] font-bold tracking-[-0.01em]">Regras da partida</h2>
         </div>
         {!editable && (
           <span className="inline-flex items-center gap-1.5 text-xs text-fg-subtle">

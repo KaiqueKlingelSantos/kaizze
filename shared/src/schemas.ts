@@ -29,7 +29,7 @@ export const nicknameSchema = z
       .regex(/^[\p{L}\p{N} ._\-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _'),
   );
 
-export const avatarSchema = z.enum(AVATAR_IDS);
+export const avatarSchema = z.enum(AVATAR_IDS, { errorMap: () => ({ message: 'Avatar inválido' }) });
 const idSchema = z.string().uuid();
 const tokenSchema = z.string().min(20).max(128);
 

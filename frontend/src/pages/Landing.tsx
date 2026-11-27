@@ -1,22 +1,22 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   MapPin,
   MonitorSmartphone,
   RefreshCw,
-  Repeat2,
   ShieldCheck,
   SlidersHorizontal,
   UserRound,
 } from 'lucide-react';
-import { CATEGORIES, LOCATIONS, type PrivateRole } from '@kaizze/shared';
+import { CATEGORIES, LOCATIONS, type AvatarId } from '@kaizze/shared';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { RoleCardFace } from '@/components/game/RoleCard';
+import { SuspectLineup } from '@/components/brand/Illustrations';
+import { Avatar } from '@/components/brand/Avatar';
 import { Button } from '@/components/ui/Button';
-import { CornerMarks, FileLabel, Panel } from '@/components/ui/primitives';
+import { FileLabel, Panel } from '@/components/ui/primitives';
 import { useGame } from '@/store/game';
 
 const fadeUp = {
@@ -59,11 +59,11 @@ function Hero() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1], delay: 0.05 }}
-            className="mt-6 text-[clamp(42px,5.4vw,76px)] font-medium leading-[0.96] tracking-[-0.045em] text-balance"
+            className="mt-6 text-[clamp(34px,4.9vw,68px)] font-extrabold leading-[1] tracking-[-0.035em] text-balance"
           >
             Um de vocês
             <br />
-            <span className="font-serif font-normal italic tracking-[-0.02em] text-paper">não sabe</span> onde está.
+            <span className="text-signal">não sabe</span> onde está.
           </motion.h1>
 
           <motion.p
@@ -112,7 +112,7 @@ function Hero() {
         </div>
 
         <div className="lg:col-span-5">
-          <DossierDemo />
+          <HeroScene />
         </div>
       </div>
     </section>
@@ -126,62 +126,24 @@ function HeroStat({ label, value, live }: { label: string; value: string; live?:
         {live && <span className="size-1.5 rounded-full bg-ok" />}
         {label}
       </dt>
-      <dd className="mt-1.5 font-mono text-lg tabular-nums text-fg">{value}</dd>
+      <dd className="mt-1 font-display text-xl font-bold tabular-nums text-fg">{value}</dd>
     </div>
   );
 }
 
-/** Demonstração: os dois lados de uma mesma partida. Dados vêm do catálogo real. */
-const DEMO_LOCATION = LOCATIONS.find((l) => l.id === 'estacao-espacial') ?? LOCATIONS[0]!;
-const DEMO_ROLES: Record<'investigator' | 'spy', PrivateRole> = {
-  investigator: {
-    matchId: 'demo',
-    role: 'investigator',
-    location: { id: DEMO_LOCATION.id, name: DEMO_LOCATION.name, category: 'Ambientes profissionais' },
-    character: DEMO_LOCATION.roles[1] ?? null,
-  },
-  spy: { matchId: 'demo', role: 'spy', spyCount: 1 },
-};
-
-function DossierDemo() {
-  const [view, setView] = useState<'investigator' | 'spy'>('investigator');
-  const other = view === 'investigator' ? 'spy' : 'investigator';
+/** Cena ilustrada do topo: fila de suspeitos com o agente sob o holofote. */
+function HeroScene() {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
-      className="relative mx-auto w-full max-w-[420px]"
+      className="relative mx-auto w-full max-w-[560px]"
     >
-      <div className="relative h-[400px] sm:h-[430px]">
-        {/* Cartão de trás: sugere a outra perspectiva */}
-        <div className="absolute inset-x-6 top-0 h-full translate-y-[-14px] rotate-[3deg] opacity-50 blur-[0.3px]">
-          <RoleCardFace role={DEMO_ROLES[other]} serial="0417-B" />
-        </div>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
-            key={view}
-            initial={{ opacity: 0, rotate: -4, y: 24 }}
-            animate={{ opacity: 1, rotate: -1.2, y: 0 }}
-            exit={{ opacity: 0, rotate: 5, y: -10, transition: { duration: 0.2 } }}
-            transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-            className="absolute inset-0 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)]"
-          >
-            <RoleCardFace role={DEMO_ROLES[view]} serial="0417-A" />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <div className="mt-7 flex items-center justify-between gap-4">
-        <p className="text-[13px] leading-snug text-fg-subtle">
-          Mesma partida, dois cartões.
-          <br />
-          Cada jogador vê só o seu.
-        </p>
-        <Button size="sm" variant="secondary" icon={<Repeat2 className="size-3.5" />} onClick={() => setView(other)}>
-          Ver como {other === 'spy' ? 'espião' : 'investigador'}
-        </Button>
-      </div>
+      <SuspectLineup className="w-full rounded-[28px] shadow-[0_8px_0_rgb(4_6_14/0.6)]" />
+      <p className="mt-5 text-center text-[14px] text-fg-muted">
+        Quatro suspeitos sabem onde estão. <span className="font-semibold text-violet">Um deles, não.</span>
+      </p>
     </motion.div>
   );
 }
@@ -194,7 +156,7 @@ function LocationTicker() {
   return (
     <div className="relative border-y border-[var(--line)] bg-ink-900/40 py-3.5" aria-hidden>
       <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-        <div className="flex w-max animate-ticker gap-6 whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.14em] text-fg-subtle hover:[animation-play-state:paused]">
+        <div className="flex w-max animate-ticker gap-6 whitespace-nowrap font-display text-[14px] font-semibold text-fg-subtle hover:[animation-play-state:paused]">
           {row.map((n, i) => (
             <span key={i} className="flex items-center gap-6">
               {n}
@@ -211,21 +173,25 @@ function LocationTicker() {
 
 const STEPS = [
   {
+    art: ['et-verde', 'mago', 'neve-gorro'] as AvatarId[],
     title: 'Monte a sala',
     text: 'Crie uma sala e mande o código para 2 a 9 amigos. A conversa por voz pode ficar no Discord.',
     note: 'Código de 6 caracteres',
   },
   {
+    art: 'card' as const,
     title: 'Receba seu cartão',
     text: 'O servidor sorteia o local e o espião. Cada um revela o próprio papel, em segredo, na sua tela.',
     note: 'Sorteio no servidor',
   },
   {
+    art: ['raposa', 'orc'] as AvatarId[],
     title: 'Pergunte e observe',
     text: 'Na sua vez, escolha alguém e pergunte algo sobre o local. Vago demais entrega o espião; específico demais entrega o local.',
     note: 'Quem responde, pergunta',
   },
   {
+    art: ['pirata'] as AvatarId[],
     title: 'Vote ou arrisque',
     text: 'Investigadores votam para acusar o infiltrado. O espião pode, a qualquer momento, tentar adivinhar o local.',
     note: 'Votos ocultos até o fim',
@@ -239,25 +205,58 @@ function HowToPlay() {
         Perguntas simples. <Serif>Respostas perigosas.</Serif>
       </SectionHeading>
 
-      <ol className="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <motion.li
             key={s.title}
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: i * 0.06 }}
-            className="group relative flex flex-col bg-ink-950 p-6 sm:p-7"
+            className="surface group relative flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[13px] text-signal">{String(i + 1).padStart(2, '0')}</span>
-              <span className="h-px flex-1 translate-y-px bg-gradient-to-r from-white/10 to-transparent ml-4" />
-            </div>
-            <h3 className="mt-8 text-lg font-medium tracking-[-0.01em]">{s.title}</h3>
+            <StepArt art={s.art} step={i + 1} />
+            <div className="flex flex-1 flex-col p-6 pt-5">
+            <h3 className="text-lg">{s.title}</h3>
             <p className="mt-2.5 text-[14.5px] leading-relaxed text-fg-muted">{s.text}</p>
-            <div className="mt-auto pt-8 label-file">{s.note}</div>
+            <div className="mt-auto pt-6 text-[12.5px] font-semibold text-signal">{s.note}</div>
+            </div>
           </motion.li>
         ))}
       </ol>
     </section>
+  );
+}
+
+function StepArt({ art, step }: { art: AvatarId[] | 'card'; step: number }) {
+  return (
+    <div className="relative flex h-36 items-center justify-center bg-ink-800">
+      <span className="absolute left-4 top-4 grid size-8 place-items-center rounded-full bg-signal font-display text-sm font-bold text-white">
+        {step}
+      </span>
+      {art === 'card' ? (
+        <div className="relative h-24 w-[72px] rotate-[-6deg] overflow-hidden rounded-xl border-2 border-violet/60 bg-violet-deep shadow-[0_4px_0_rgb(4_6_14/0.6)]">
+          <Avatar id="agente" bare size={80} className="absolute -bottom-1 left-1/2 -translate-x-1/2" />
+        </div>
+      ) : art.length === 2 ? (
+        <div className="flex items-center gap-3">
+          <Avatar id={art[0]!} size={64} />
+          <span className="rounded-2xl rounded-bl-sm bg-warn px-3 py-1.5 font-display text-xl font-extrabold text-ink-950">?</span>
+          <Avatar id={art[1]!} size={64} />
+        </div>
+      ) : art.length === 1 ? (
+        <div className="relative">
+          <Avatar id={art[0]!} size={72} />
+          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-danger font-display text-lg font-extrabold text-white shadow-[0_3px_0_#c43a4a]">
+            !
+          </span>
+        </div>
+      ) : (
+        <div className="flex -space-x-4">
+          {art.map((id) => (
+            <Avatar key={id} id={id} size={64} className="rounded-[18px] ring-4 ring-ink-800" />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -322,9 +321,9 @@ function Rules() {
 function WinPanel({ tone, title, items }: { tone: 'signal' | 'violet'; title: string; items: string[] }) {
   return (
     <motion.div {...fadeUp}>
-      <Panel className="h-full p-6" marks>
+      <Panel className="h-full p-6">
         <div className={tone === 'signal' ? 'label-file !text-signal' : 'label-file !text-violet'}>Condição de vitória</div>
-        <h3 className="mt-3 text-xl font-medium tracking-[-0.015em]">{title}</h3>
+        <h3 className="mt-3 text-xl font-bold tracking-[-0.015em]">{title}</h3>
         <ul className="mt-5 space-y-3">
           {items.map((it) => (
             <li key={it} className="flex gap-3 text-[14.5px] leading-snug text-fg-muted">
@@ -388,10 +387,10 @@ function Features() {
             transition={{ ...fadeUp.transition, delay: (i % 3) * 0.05 }}
             className="border-t border-[var(--line)] py-8"
           >
-            <span className="grid size-9 place-items-center rounded-lg border border-[var(--line-strong)] bg-white/[0.02] text-fg-muted">
-              <f.icon className="size-[18px]" strokeWidth={1.6} />
+            <span className="grid size-11 place-items-center rounded-2xl bg-signal-soft text-signal">
+              <f.icon className="size-5" strokeWidth={2} />
             </span>
-            <h3 className="mt-5 text-[16.5px] font-medium tracking-[-0.01em]">{f.title}</h3>
+            <h3 className="mt-5 text-[16.5px] font-bold tracking-[-0.01em]">{f.title}</h3>
             <p className="mt-2 text-[14.5px] leading-relaxed text-fg-muted">{f.text}</p>
           </motion.div>
         ))}
@@ -409,15 +408,10 @@ function FinalCall() {
         {...fadeUp}
         className="relative overflow-hidden rounded-[22px] border border-[var(--line)] bg-ink-900/60 px-6 py-14 sm:px-12 sm:py-20"
       >
-        <CornerMarks className="m-4" tone="signal" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[640px] -translate-x-1/2 rounded-full bg-signal/10 blur-3xl"
-        />
         <div className="relative flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
           <div>
             <div className="label-file">Sala aberta</div>
-            <h2 className="mt-4 text-[clamp(34px,5vw,60px)] font-medium leading-[0.98] tracking-[-0.04em]">
+            <h2 className="mt-4 text-[clamp(34px,5vw,60px)] font-bold leading-[0.98] tracking-[-0.04em]">
               Os agentes já chegaram.
               <br />
               <Serif>Falta você.</Serif>
@@ -440,13 +434,14 @@ function SectionHeading({ index, label, children }: { index: string; label: stri
   return (
     <motion.div {...fadeUp}>
       <FileLabel index={index}>{label}</FileLabel>
-      <h2 className="mt-5 max-w-[720px] text-[clamp(30px,4.2vw,50px)] font-medium leading-[1.02] tracking-[-0.035em] text-balance">
+      <h2 className="mt-5 max-w-[720px] text-[clamp(30px,4.2vw,50px)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
         {children}
       </h2>
     </motion.div>
   );
 }
 
+/** Segunda frase do título: mesma cor, só quebra de linha. */
 function Serif({ children }: { children: ReactNode }) {
-  return <span className="font-serif font-normal italic tracking-[-0.01em] text-paper">{children}</span>;
+  return <span className="block">{children}</span>;
 }

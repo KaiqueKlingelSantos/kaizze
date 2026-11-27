@@ -2,7 +2,6 @@ import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
-import { CornerMarks } from './primitives';
 import { cn } from '@/lib/cn';
 
 interface DialogProps {
@@ -49,7 +48,6 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
             className={cn('surface relative w-full max-w-md overflow-hidden !bg-ink-900/95 p-6', className)}
           >
-            <CornerMarks className="m-2.5" />
             <button
               onClick={onClose}
               className="absolute right-4 top-4 grid size-8 place-items-center rounded-lg text-fg-subtle hover:bg-white/5 hover:text-fg"
@@ -57,7 +55,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
             >
               <X className="size-4" />
             </button>
-            <h2 className="pr-8 text-lg font-medium tracking-[-0.01em]">{title}</h2>
+            <h2 className="pr-8 text-lg font-bold tracking-[-0.01em]">{title}</h2>
             {description && <div className="mt-2 text-sm leading-relaxed text-fg-muted">{description}</div>}
             {children && <div className="mt-5">{children}</div>}
             {footer && <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>}

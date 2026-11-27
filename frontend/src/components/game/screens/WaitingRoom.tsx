@@ -46,7 +46,7 @@ export function WaitingRoom() {
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="space-y-6 lg:col-span-7">
         {/* Código da sala */}
-        <Panel className="overflow-hidden p-5 sm:p-7" marks>
+        <Panel className="overflow-hidden p-5 sm:p-7">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="label-file">Código da sala</div>
@@ -124,7 +124,7 @@ export function WaitingRoom() {
                 key={`empty-${i}`}
                 className="flex items-center gap-3 rounded-xl border border-dashed border-white/[0.07] px-3 py-2.5"
               >
-                <span className="size-9 rounded-[10px] border border-dashed border-white/10" />
+                <span className="size-[46px] rounded-[14px] border border-dashed border-white/10" />
                 <span className="text-[13.5px] text-fg-subtle">Vaga aberta</span>
               </li>
             ))}

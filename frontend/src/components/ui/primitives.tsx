@@ -2,30 +2,14 @@ import { forwardRef, useId, type HTMLAttributes, type InputHTMLAttributes, type 
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-/** Marcas de registro nos cantos — assinatura visual de "documento". */
-export function CornerMarks({ className, tone = 'subtle' }: { className?: string; tone?: 'subtle' | 'signal' }) {
-  const color = tone === 'signal' ? 'border-signal/70' : 'border-white/25';
-  const base = cn('pointer-events-none absolute size-2.5', color);
-  return (
-    <span aria-hidden className={cn('pointer-events-none absolute inset-0', className)}>
-      <span className={cn(base, '-left-px -top-px border-l border-t')} />
-      <span className={cn(base, '-right-px -top-px border-r border-t')} />
-      <span className={cn(base, '-bottom-px -left-px border-b border-l')} />
-      <span className={cn(base, '-bottom-px -right-px border-b border-r')} />
-    </span>
-  );
-}
-
 export function Panel({
   className,
   children,
-  marks,
   flat,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { marks?: boolean; flat?: boolean }) {
+}: HTMLAttributes<HTMLDivElement> & { flat?: boolean }) {
   return (
     <div className={cn(flat ? 'surface-flat' : 'surface', 'relative', className)} {...props}>
-      {marks && <CornerMarks />}
       {children}
     </div>
   );
@@ -33,9 +17,13 @@ export function Panel({
 
 export function FileLabel({ index, children, className }: { index?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('label-file flex items-center gap-2 whitespace-nowrap', className)}>
-      {index && <span className="text-signal/80">{index}</span>}
-      {index && <span className="h-px w-4 bg-white/15" />}
+    <div
+      className={cn(
+        'inline-flex items-center gap-2 rounded-full bg-signal-soft py-1 pl-1 pr-3 text-[13px] font-semibold text-[#9db7ff]',
+        className,
+      )}
+    >
+      {index && <span className="rounded-full bg-signal px-2 py-0.5 text-[12px] font-bold text-white">{index}</span>}
       <span>{children}</span>
     </div>
   );
@@ -61,7 +49,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        'inline-flex h-[22px] items-center gap-1 rounded-md border px-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em]',
+        'inline-flex h-[22px] items-center gap-1 rounded-full border px-2 text-[11.5px] font-semibold',
         tones[tone],
         className,
       )}

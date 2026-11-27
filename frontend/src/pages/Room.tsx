@@ -92,7 +92,7 @@ function InvalidRoom() {
       <AppHeader />
       <main className="mx-auto max-w-md px-4 py-24">
         <div className="label-file">Convite inválido</div>
-        <h1 className="mt-3 text-3xl font-medium tracking-[-0.03em]">Esse código não parece certo.</h1>
+        <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em]">Esse código não parece certo.</h1>
         <p className="mt-3 text-fg-muted">Códigos têm 6 caracteres, sem 0, O, 1 ou I.</p>
         <Link to="/jogar" className="mt-8 inline-block">
           <Button variant="secondary">Ir para o lobby</Button>
@@ -139,11 +139,11 @@ function JoinInvite({ code }: { code: string }) {
       <AppHeader />
       <main className="mx-auto max-w-[520px] px-4 py-12 sm:py-20">
         <FileLabel index="Convite">Sala {splitCode(code)}</FileLabel>
-        <h1 className="mt-4 text-[34px] font-medium leading-[1.05] tracking-[-0.035em]">
-          Você foi chamado <span className="font-serif font-normal italic text-paper">para investigar.</span>
+        <h1 className="mt-4 text-[34px] font-bold leading-[1.05] tracking-[-0.035em]">
+          Você foi chamado para investigar.
         </h1>
         <form onSubmit={submit} noValidate>
-          <Panel className="mt-8 p-5 sm:p-7" marks>
+          <Panel className="mt-8 p-5 sm:p-7">
             <IdentityForm
               nickname={identity.nickname}
               avatar={identity.avatar}

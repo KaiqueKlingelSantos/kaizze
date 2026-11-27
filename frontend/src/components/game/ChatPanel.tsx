@@ -38,8 +38,8 @@ export function ChatPanel({ className, myId }: { className?: string; myId: strin
         {chat.length === 0 && <p className="py-6 text-center text-[13px] text-fg-subtle">Nenhuma mensagem ainda.</p>}
         {chat.map((m) =>
           m.system ? (
-            <div key={m.id} className="flex items-center gap-2 py-0.5 font-mono text-[11px] leading-snug text-fg-subtle">
-              <span className="h-px w-3 shrink-0 bg-white/10" />
+            <div key={m.id} className="flex items-center gap-2 py-0.5 text-[12.5px] leading-snug text-fg-subtle">
+              <span className="size-1.5 shrink-0 rounded-full bg-signal/60" />
               <span>{m.text}</span>
             </div>
           ) : (

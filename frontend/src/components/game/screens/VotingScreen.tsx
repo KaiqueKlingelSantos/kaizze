@@ -40,8 +40,8 @@ export function VotingScreen() {
             </Tag>
           )}
         </div>
-        <h1 className="mt-5 text-[clamp(30px,5vw,48px)] font-medium leading-none tracking-[-0.04em]">
-          Quem é o <span className="font-serif font-normal italic text-paper">espião?</span>
+        <h1 className="mt-5 text-[clamp(30px,5vw,48px)] font-bold leading-none tracking-[-0.04em]">
+          Quem é o espião?
         </h1>
         <p className="mt-4 max-w-md text-[14.5px] text-fg-muted">
           {voting.round > 1
@@ -82,7 +82,7 @@ export function VotingScreen() {
                   <Check className="size-3" strokeWidth={3} />
                 </span>
               )}
-              <Avatar id={p.avatar} size={52} dimmed={!p.connected} />
+              <Avatar id={p.avatar} size={84} dimmed={!p.connected} />
               <div className="max-w-full truncate text-[14.5px] font-medium">{p.nickname}</div>
               <div className="label-file !text-[10px]">{self ? 'Você' : p.connected ? 'Suspeito' : 'Offline'}</div>
             </motion.button>
@@ -117,7 +117,7 @@ export function VotingScreen() {
       <div className="mt-8">
         <div className="mb-3 flex items-center justify-between text-[13px]">
           <span className="label-file">Progresso</span>
-          <span className="font-mono tabular-nums text-fg-muted">
+          <span className="font-semibold tabular-nums text-fg-muted">
             {voting.votedIds.length}/{voting.voterIds.length} votaram
           </span>
         </div>

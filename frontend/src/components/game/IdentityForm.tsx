@@ -1,5 +1,5 @@
 import { AVATAR_IDS, LIMITS, nicknameSchema, type AvatarId } from '@kaizze/shared';
-import { Avatar, avatarName } from '@/components/brand/Avatar';
+import { Avatar, avatarGroup, avatarName } from '@/components/brand/Avatar';
 import { Field } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
 
@@ -35,9 +35,11 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
       <fieldset>
         <legend className="mb-2.5 flex w-full items-center justify-between text-[13px] font-medium text-fg-muted">
           <span>Avatar</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-fg-subtle">{avatarName(avatar)}</span>
+          <span className="text-[12.5px] font-semibold text-fg">
+            {avatarName(avatar)} <span className="font-normal text-fg-subtle">· {avatarGroup(avatar)}</span>
+          </span>
         </legend>
-        <div className="grid grid-cols-6 gap-2">
+        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
           {AVATAR_IDS.map((id) => (
             <button
               key={id}
@@ -46,13 +48,13 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
               aria-pressed={avatar === id}
               aria-label={avatarName(id)}
               className={cn(
-                'relative grid aspect-square place-items-center rounded-xl border transition-all duration-150',
+                'relative grid aspect-square place-items-center rounded-[20px] p-1 transition-transform duration-150',
                 avatar === id
-                  ? 'border-signal/70 bg-signal/[0.06] shadow-[0_0_0_3px_rgb(91_140_255/0.12)]'
-                  : 'border-transparent hover:border-white/10 hover:bg-white/[0.03]',
+                  ? 'scale-[1.04] bg-signal shadow-[0_4px_0_var(--color-signal-deep)]'
+                  : 'hover:-translate-y-0.5',
               )}
             >
-              <Avatar id={id} size={38} className={avatar === id ? '' : 'opacity-70'} />
+              <Avatar id={id} size={64} className="h-auto w-full" />
             </button>
           ))}
         </div>

@@ -9,6 +9,7 @@ KAIZZE é um jogo multiplayer de investigação e dedução social para 3 a 10 j
 - Regras configuráveis: jogadores, espiões, tempo, modo de jogo, votação antecipada, desempate.
 - Reconexão automática (até 90 s numa partida), troca de anfitrião, tratamento de desistências.
 - Jogue sem cadastro; perfil opcional com estatísticas e histórico (PostgreSQL).
+- 18 avatares ilustrados à mão em SVG — ETs, bonecos de neve e campeões originais — e um agente misterioso como mascote.
 
 ---
 

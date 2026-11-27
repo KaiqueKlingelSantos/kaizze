@@ -217,7 +217,7 @@ function TurnStage({ room }: { room: ReturnType<typeof useRoom> }) {
   );
 
   return (
-    <Panel className="overflow-hidden" marks>
+    <Panel className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-3">
         <div className="label-file">
           Rodada {turn.round} · Vez {turn.turnCount + 1}
@@ -273,7 +273,7 @@ function TurnStage({ room }: { room: ReturnType<typeof useRoom> }) {
               transition={{ duration: 0.25 }}
             >
               <div className="flex items-center gap-4">
-                {asker && <Avatar id={asker.avatar} size={48} />}
+                {asker && <Avatar id={asker.avatar} size={64} />}
                 <div>
                   <div className="text-[20px] font-medium tracking-[-0.02em] sm:text-[22px]">
                     {iAsk ? 'Sua vez de perguntar.' : `${asker?.nickname ?? 'Jogador'} vai perguntar.`}
@@ -293,7 +293,7 @@ function TurnStage({ room }: { room: ReturnType<typeof useRoom> }) {
                       onClick={() => ask.run(p.id)}
                       className="group flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-ink-950/40 p-2.5 text-left transition-all hover:-translate-y-px hover:border-signal/40 hover:bg-signal/[0.05]"
                     >
-                      <Avatar id={p.avatar} size={30} />
+                      <Avatar id={p.avatar} size={40} />
                       <span className="min-w-0 truncate text-[13.5px]">{p.nickname}</span>
                     </button>
                   ))}
@@ -313,7 +313,7 @@ function TurnStage({ room }: { room: ReturnType<typeof useRoom> }) {
 function Duo({ player, label, align }: { player: PublicPlayer | null | undefined; label: string; align?: 'right' }) {
   return (
     <div className={cn('flex min-w-0 flex-col gap-2', align === 'right' ? 'items-end text-right' : 'items-start')}>
-      {player && <Avatar id={player.avatar} size={44} />}
+      {player && <Avatar id={player.avatar} size={60} />}
       <div className="min-w-0">
         <div className="label-file !text-[10px]">{label}</div>
         <div className="max-w-[120px] truncate text-[15px] font-medium sm:max-w-[160px]">{player?.nickname ?? '—'}</div>

@@ -34,7 +34,7 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
   it('cria perfil, joga uma partida e registra estatísticas e histórico', async () => {
     const tokens: string[] = [];
     for (let i = 0; i < 3; i++) {
-      const res = await request(server.httpServer).post('/api/profiles').send({ nickname: `Perfil ${i}`, avatar: 'prism' });
+      const res = await request(server.httpServer).post('/api/profiles').send({ nickname: `Perfil ${i}`, avatar: 'robo' });
       expect(res.status).toBe(201);
       tokens.push(res.body.token);
     }
@@ -47,11 +47,11 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
     const roles: any[] = [];
     sockets.forEach((s, i) => s.on('game:role', (r) => (roles[i] = r)));
 
-    const created = await call(0, 'room:create', { nickname: 'Perfil 0', avatar: 'prism', profileToken: tokens[0] });
+    const created = await call(0, 'room:create', { nickname: 'Perfil 0', avatar: 'robo', profileToken: tokens[0] });
     const code = created.data.session.code;
     const ids = [created.data.session.playerId];
     for (const i of [1, 2]) {
-      const j = await call(i, 'room:join', { code, nickname: `Perfil ${i}`, avatar: 'prism', profileToken: tokens[i] });
+      const j = await call(i, 'room:join', { code, nickname: `Perfil ${i}`, avatar: 'robo', profileToken: tokens[i] });
       ids.push(j.data.session.playerId);
     }
     await call(0, 'game:start');

@@ -40,7 +40,7 @@ export function setupRoom(playerCount: number, seed = 7) {
     players.set(id, {
       id,
       nickname: `Agente ${i + 1}`,
-      avatar: 'cipher',
+      avatar: 'et-verde',
       tokenHash: 'x',
       profileId: null,
       socketId: `s${i}`,

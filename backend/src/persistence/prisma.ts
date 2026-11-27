@@ -3,7 +3,7 @@ import { AVATAR_IDS, type AvatarId, type Location, type LocationCategory, type R
 import { generateToken, hashToken } from '../lib/runtime';
 import type { HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository } from './repositories';
 
-const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'cipher');
+const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'et-verde');
 
 export function createPrismaClient(url: string): PrismaClient {
   return new PrismaClient({ datasources: { db: { url } } });

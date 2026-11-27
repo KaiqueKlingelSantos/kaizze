@@ -92,7 +92,7 @@ export default function Play() {
               <div className="flex items-center gap-3 text-sm">
                 <RotateCcw className="size-4 text-signal" />
                 <span>
-                  Você ainda está na sala <span className="font-mono tracking-wider">{splitCode(session.code)}</span>.
+                  Você ainda está na sala <span className="font-semibold tracking-wider">{splitCode(session.code)}</span>.
                 </span>
               </div>
               <Button size="sm" variant="secondary" onClick={() => navigate(`/sala/${session.code}`)}>
@@ -112,11 +112,11 @@ export default function Play() {
             noValidate
           >
             <FileLabel index="Lobby">Identificação do agente</FileLabel>
-            <h1 className="mt-4 text-[clamp(30px,4vw,44px)] font-medium leading-[1.05] tracking-[-0.035em]">
-              Quem vai entrar <span className="font-serif font-normal italic text-paper">na sala?</span>
+            <h1 className="mt-4 text-[clamp(30px,4vw,44px)] font-bold leading-[1.05] tracking-[-0.035em]">
+              Quem vai entrar na sala?
             </h1>
 
-            <Panel className="mt-8 p-5 sm:p-7" marks>
+            <Panel className="mt-8 p-5 sm:p-7">
               <IdentityForm
                 nickname={identity.nickname}
                 avatar={identity.avatar}
@@ -195,7 +195,7 @@ export default function Play() {
               <ol>
                 {BRIEFING.map(([title, text], i) => (
                   <li key={title} className="flex gap-4 border-b border-[var(--line)] py-4 last:border-0">
-                    <span className="pt-0.5 font-mono text-xs text-signal">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-signal-soft font-display text-[13px] font-bold text-signal">{i + 1}</span>
                     <div>
                       <div className="text-[14.5px] font-medium">{title}</div>
                       <p className="mt-1 text-[13.5px] leading-relaxed text-fg-muted">{text}</p>

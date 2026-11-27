@@ -1,96 +1,98 @@
 import type { PrivateRole } from '@kaizze/shared';
 import { Eye, EyeOff } from 'lucide-react';
-import { CornerMarks, Tag } from '@/components/ui/primitives';
-import { LogoMark } from '@/components/brand/Logo';
+import { Tag } from '@/components/ui/primitives';
+import { Avatar } from '@/components/brand/Avatar';
+import { MagnifierArt } from '@/components/brand/Illustrations';
 import { cn } from '@/lib/cn';
 
-/** Frente do cartão: o papel do jogador, com a estética de ficha confidencial. */
+/** Frente do cartão: o papel do jogador, ilustrado como uma carta de jogo. */
 export function RoleCardFace({ role, serial, className }: { role: PrivateRole; serial?: string; className?: string }) {
   const spy = role.role === 'spy';
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-[18px] border bg-ink-900 p-6 sm:p-7',
-        spy ? 'border-violet/25' : 'border-signal/20',
+        'relative flex h-full flex-col overflow-hidden rounded-[22px] border-2 bg-ink-850',
+        spy ? 'border-violet/60' : 'border-signal/50',
         className,
       )}
     >
-      <CornerMarks tone="signal" className="m-3" />
-      <div
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute -right-24 -top-24 size-64 rounded-full blur-3xl',
-          spy ? 'bg-violet/15' : 'bg-signal/12',
+      {/* Faixa ilustrada */}
+      <div className={cn('relative flex h-[46%] items-end justify-center overflow-hidden', spy ? 'bg-violet-deep' : 'bg-signal-deep')}>
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-20"
+          style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1.2px, transparent 0)', backgroundSize: '16px 16px' }}
+        />
+        <div className="absolute left-4 top-4 flex items-center gap-2">
+          <Tag tone={spy ? 'violet' : 'signal'} className="!border-white/20 !bg-white/15 !text-white">
+            {spy ? 'Espião' : 'Investigador'}
+          </Tag>
+        </div>
+        <span className="absolute right-4 top-4 text-xs font-semibold text-white/60">Carta {serial ?? '—'}</span>
+        {spy ? (
+          <Avatar id="agente" bare size={150} className="relative -mb-1" />
+        ) : (
+          <div className="relative mb-4">
+            <MagnifierArt size={118} />
+          </div>
         )}
-      />
-
-      <div className="relative flex items-center justify-between">
-        <span className="label-file">Ficha {serial ?? '—'}</span>
-        <Tag tone={spy ? 'violet' : 'signal'}>{spy ? 'Espião' : 'Investigador'}</Tag>
       </div>
 
-      <div className="relative mt-auto pt-10">
-        <div className="label-file mb-2">Local</div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="label-file">Local secreto</div>
         {spy ? (
-          <div className="space-y-2" aria-label="Local desconhecido">
+          <div className="mt-2" aria-label="Local desconhecido">
             <div className="flex flex-wrap gap-2">
-              <span className="redact inline-block h-9 w-40 sm:h-10" />
-              <span className="redact inline-block h-9 w-20 sm:h-10" />
+              <span className="redact inline-block h-8 w-36" />
+              <span className="redact inline-block h-8 w-16" />
             </div>
-            <p className="pt-2 text-[15px] leading-relaxed text-fg-muted">
+            <p className="mt-3 text-[14.5px] leading-relaxed text-fg-muted">
               Você é o infiltrado. Descubra onde todos estão sem levantar suspeitas.
             </p>
           </div>
         ) : (
           <>
-            <h3 className="font-serif text-[40px] leading-[1.02] tracking-[-0.01em] text-fg sm:text-[46px]">
+            <h3 data-testid="location-name" className="mt-1 text-[30px] font-bold leading-[1.05] text-fg sm:text-[34px]">
               {role.location.name}
             </h3>
-            <div className="mt-2 text-[13px] text-fg-subtle">{role.location.category}</div>
+            <div className="mt-1 text-[13px] text-fg-subtle">{role.location.category}</div>
           </>
         )}
-      </div>
 
-      <div className="relative mt-7 border-t border-dashed border-white/10 pt-4">
-        {spy ? (
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="label-file">Objetivo</span>
-            <span className="text-right text-sm text-fg">
-              {role.spyCount > 1 ? `Vocês são ${role.spyCount} espiões — sem saber quem é o outro.` : 'Sobreviver à votação ou acertar o local.'}
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="label-file">Sua função</span>
-            <span className="text-right text-sm text-fg">{role.character ?? 'Livre — invente a sua'}</span>
-          </div>
-        )}
+        <div className="mt-auto flex items-baseline justify-between gap-4 rounded-xl bg-ink-950/60 px-3.5 py-3">
+          <span className="label-file shrink-0">{spy ? 'Objetivo' : 'Sua função'}</span>
+          <span className="text-right text-sm font-medium text-fg">
+            {spy
+              ? role.spyCount > 1
+                ? `Vocês são ${role.spyCount} espiões — sem saber quem é o outro.`
+                : 'Sobreviver à votação ou acertar o local.'
+              : (role.character ?? 'Livre — invente a sua')}
+          </span>
+        </div>
       </div>
     </div>
   );
 }
 
-/** Verso do cartão: padrão hachurado e o símbolo da marca. */
+/** Verso do cartão: estampa de interrogações e o agente ao centro. */
 export function RoleCardBack({ className, hint = 'Toque para revelar' }: { className?: string; hint?: string }) {
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[18px] border border-white/10 bg-ink-900',
+        'relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[22px] border-2 border-signal/50 bg-signal-deep',
         className,
       )}
     >
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(135deg, white 0 1px, transparent 1px 9px)',
-        }}
-      />
-      <div aria-hidden className="absolute inset-5 rounded-xl border border-white/[0.06]" />
-      <CornerMarks className="m-3" />
-      <LogoMark size={52} className="relative" />
-      <div className="relative mt-5 label-file">Confidencial</div>
-      <div className="relative mt-1.5 text-sm text-fg-muted">{hint}</div>
+      <div aria-hidden className="absolute inset-0 grid grid-cols-6 place-items-center gap-y-3 p-3 font-display text-2xl font-extrabold text-white/[0.08]">
+        {Array.from({ length: 48 }).map((_, i) => (
+          <span key={i} style={{ transform: `rotate(${(i * 37) % 40 - 20}deg)` }}>?</span>
+        ))}
+      </div>
+      <div className="relative grid size-36 place-items-center overflow-hidden rounded-full bg-ink-950/40 ring-4 ring-white/15">
+        <Avatar id="agente" bare size={150} className="mt-6" />
+      </div>
+      <div className="relative mt-5 font-display text-lg font-bold text-white">Carta secreta</div>
+      <div className="relative mt-1 text-sm text-white/70">{hint}</div>
     </div>
   );
 }

@@ -105,8 +105,8 @@ export default function Profile() {
 
       <main className="mx-auto max-w-[1080px] px-4 py-10 sm:px-6 sm:py-16">
         <FileLabel index="Perfil">Dossiê do agente</FileLabel>
-        <h1 className="mt-4 text-[clamp(30px,4vw,44px)] font-medium leading-[1.05] tracking-[-0.035em]">
-          Seu histórico <span className="font-serif font-normal italic text-paper">de casos.</span>
+        <h1 className="mt-4 text-[clamp(30px,4vw,44px)] font-bold leading-[1.05] tracking-[-0.035em]">
+          Seu histórico de casos.
         </h1>
 
         {status === 'loading' && (
@@ -125,9 +125,9 @@ export default function Profile() {
         )}
 
         {status === 'disabled' && (
-          <Panel className="mt-10 max-w-xl p-6" marks>
+          <Panel className="mt-10 max-w-xl p-6">
             <DatabaseZap className="size-5 text-warn" />
-            <h2 className="mt-4 text-lg font-medium">Perfis indisponíveis neste servidor</h2>
+            <h2 className="mt-4 text-lg font-bold">Perfis indisponíveis neste servidor</h2>
             <p className="mt-2 text-sm leading-relaxed text-fg-muted">
               O jogo funciona normalmente, mas este servidor não tem banco de dados configurado, então estatísticas e histórico
               não são registrados. Quem hospeda deve definir <code className="font-mono text-fg">DATABASE_URL</code> no backend.
@@ -137,8 +137,8 @@ export default function Profile() {
 
         {status === 'none' && (
           <div className="mt-10 grid gap-8 lg:grid-cols-12">
-            <Panel className="p-5 sm:p-7 lg:col-span-7" marks>
-              <h2 className="text-lg font-medium">Criar perfil (opcional)</h2>
+            <Panel className="p-5 sm:p-7 lg:col-span-7">
+              <h2 className="text-lg font-bold">Criar perfil (opcional)</h2>
               <p className="mt-2 text-sm leading-relaxed text-fg-muted">
                 Sem senha e sem e-mail: o perfil fica vinculado a este navegador. A partir daí, cada partida conta para suas
                 estatísticas.
@@ -195,7 +195,7 @@ export default function Profile() {
                       <thead>
                         <tr className="text-fg-subtle">
                           {['Data', 'Local', 'Papel', 'Resultado', 'Duração'].map((h) => (
-                            <th key={h} className="border-b border-[var(--line)] py-2.5 pr-4 font-mono text-[10.5px] font-normal uppercase tracking-[0.12em]">
+                            <th key={h} className="border-b border-[var(--line)] py-2.5 pr-4 text-[12.5px] font-semibold">
                               {h}
                             </th>
                           ))}

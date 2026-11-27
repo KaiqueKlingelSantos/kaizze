@@ -33,8 +33,8 @@ export function RevealScreen() {
   return (
     <div className="mx-auto flex max-w-[460px] flex-col items-center pt-2 sm:pt-6">
       <div className="label-file">Revelação · Ficha {serial}</div>
-      <h1 className="mt-3 text-center text-[clamp(26px,4vw,36px)] font-medium leading-tight tracking-[-0.03em]">
-        Seu cartão <span className="font-serif font-normal italic text-paper">chegou.</span>
+      <h1 className="mt-3 text-center text-[clamp(26px,4vw,36px)] font-bold leading-tight tracking-[-0.03em]">
+        Seu cartão chegou.
       </h1>
       <p className="mt-3 flex items-center gap-2 text-center text-[13.5px] text-fg-muted">
         <ShieldAlert className="size-4 text-warn" />
@@ -90,16 +90,16 @@ export function RevealScreen() {
       <div className="mt-10 w-full border-t border-[var(--line)] pt-5">
         <div className="flex items-center justify-between text-[13px]">
           <span className="text-fg-muted">
-            <span className="font-mono tabular-nums text-fg">{readyCount}</span> de {participants.length} prontos
+            <span className="font-semibold tabular-nums text-fg">{readyCount}</span> de {participants.length} prontos
           </span>
-          <span className="font-mono text-[12px] tabular-nums text-fg-subtle">Início automático em {formatClock(remaining)}</span>
+          <span className="text-[12.5px] tabular-nums text-fg-subtle">Início automático em {formatClock(remaining)}</span>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {participants.map((p) => {
             const ok = match.readyIds.includes(p.id);
             return (
               <div key={p.id} className="relative" title={`${p.nickname}${ok ? ' — pronto' : ''}`}>
-                <Avatar id={p.avatar} size={34} dimmed={!ok} />
+                <Avatar id={p.avatar} size={42} dimmed={!ok} />
                 {ok && (
                   <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full bg-ok text-ink-950 ring-2 ring-ink-950">
                     <Check className="size-2.5" strokeWidth={3} />

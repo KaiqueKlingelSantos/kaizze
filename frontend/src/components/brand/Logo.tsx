@@ -1,24 +1,26 @@
 import { cn } from '@/lib/cn';
+import { CHARACTERS } from './characters';
 
-/**
- * Símbolo KAIZZE: um "Z" cuja diagonal é uma fenda azul —
- * a fresta pela qual o investigador observa.
- */
+/** Símbolo KAIZZE: o agente misterioso, mascote do jogo. */
 export function LogoMark({ className, size = 28 }: { className?: string; size?: number }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="var(--color-ink-800)" />
-      <rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="none" stroke="white" strokeOpacity=".12" />
-      <path d="M9 9h14v3.2H9zM9 19.8h14V23H9z" fill="var(--color-paper)" />
-      <path d="M18.6 12.2H23L13.4 19.8H9z" fill="var(--color-signal)" />
+    <svg viewBox="0 0 64 64" width={size} height={size} className={className} aria-hidden>
+      <defs>
+        <clipPath id="logo-clip">
+          <rect width="64" height="64" rx="18" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#logo-clip)">
+        <rect width="64" height="64" fill="var(--color-signal)" />
+        <svg x="-2" y="4" width="68" height="68" viewBox="0 0 64 64">
+          {CHARACTERS.agente.art}
+        </svg>
+      </g>
     </svg>
   );
 }
 
-/**
- * Logotipo tipográfico desenhado em geometria própria (não é uma fonte).
- * As diagonais dos dois Z recebem a cor de sinal.
- */
+/** Logotipo tipográfico em geometria própria; as diagonais dos Z em amarelo. */
 export function Wordmark({ className, height = 16 }: { className?: string; height?: number }) {
   return (
     <svg
@@ -30,23 +32,17 @@ export function Wordmark({ className, height = 16 }: { className?: string; heigh
       aria-label="KAIZZE"
     >
       <g fill="currentColor">
-        {/* K */}
-        <path d="M0 0h4v24H0z" />
-        <path d="M4 10.2 12.6 0h5L8.9 10.4 18 24h-5L6.3 13.7 4 16.3z" />
-        {/* A */}
-        <path d="M22.6 24 30.3 0h4.4l7.7 24h-4.2l-1.8-5.8h-8.1L26.6 24zm5.5-9.4h5.8L31 5.6z" />
-        {/* I */}
-        <path d="M46.4 0h4v24h-4z" />
-        {/* Z */}
-        <path d="M55 0h16v3.6H55zM55 20.4h16V24H55z" />
-        {/* Z */}
-        <path d="M75.4 0h16v3.6h-16zM75.4 20.4h16V24h-16z" />
-        {/* E */}
-        <path d="M96 0h4v24h-4zM96 0h14.5v3.6H96zM96 10.2h12v3.6H96zM96 20.4h14.5V24H96z" />
+        <path d="M0 0h4.6v24H0z" />
+        <path d="M4.6 10.2 12.8 0h5.4L9.4 10.4 18.4 24H13L6.6 13.9 4.6 16.3z" />
+        <path d="M22.4 24 30 0h5l7.6 24h-4.6l-1.7-5.6h-7.8L26.8 24zm6.2-9.6h5.6L31.5 5.8z" />
+        <path d="M46.2 0h4.6v24h-4.6z" />
+        <path d="M55 0h16v4H55zM55 20h16v4H55z" />
+        <path d="M75.4 0h16v4h-16zM75.4 20h16v4h-16z" />
+        <path d="M96 0h4.6v24H96zM96 0h14.6v4H96zM96 10h12v4H96zM96 20h14.6v4H96z" />
       </g>
-      <g fill="var(--color-signal)">
-        <path d="M66 3.6h5L60 20.4h-5z" />
-        <path d="M86.4 3.6h5L80.4 20.4h-5z" />
+      <g fill="#FFC547">
+        <path d="M65.6 4h5.4L60.4 20H55z" />
+        <path d="M86 4h5.4L80.8 20h-5.4z" />
       </g>
     </svg>
   );
@@ -55,8 +51,8 @@ export function Wordmark({ className, height = 16 }: { className?: string; heigh
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark size={26} />
-      <Wordmark height={13} />
+      <LogoMark size={30} />
+      <Wordmark height={14} />
     </span>
   );
 }

@@ -8,6 +8,7 @@ const Play = lazy(() => import('@/pages/Play'));
 const Room = lazy(() => import('@/pages/Room'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+const AvatarSheet = lazy(() => import('@/dev/AvatarSheet'));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -32,6 +33,7 @@ export function App() {
           <Route path="/jogar" element={<Play />} />
           <Route path="/sala/:code" element={<Room />} />
           <Route path="/perfil" element={<Profile />} />
+          {import.meta.env.DEV && <Route path="/dev/avatares" element={<AvatarSheet />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

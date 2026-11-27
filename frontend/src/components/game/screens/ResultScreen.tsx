@@ -4,7 +4,7 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { ResultReason } from '@kaizze/shared';
 import { Avatar } from '@/components/brand/Avatar';
 import { Button } from '@/components/ui/Button';
-import { CornerMarks, Panel } from '@/components/ui/primitives';
+import { Panel } from '@/components/ui/primitives';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
@@ -53,16 +53,16 @@ export function ResultScreen() {
           initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 0.8, ease, delay: 0.1 }}
-          className="mt-4 text-[clamp(36px,6.5vw,72px)] font-medium leading-[0.95] tracking-[-0.045em]"
+          className="mt-4 text-[clamp(36px,6.2vw,68px)] font-extrabold leading-[1] tracking-[-0.035em]"
         >
           {investigatorsWon ? (
             <>
-              Investigadores <span className="font-serif font-normal italic text-signal">venceram.</span>
+              Investigadores <span className="text-signal">venceram.</span>
             </>
           ) : (
             <>
               {result.spyIds.length > 1 ? 'Os espiões' : 'O espião'}{' '}
-              <span className="font-serif font-normal italic text-violet">
+              <span className="text-violet">
                 {result.spyIds.length > 1 ? 'venceram.' : 'venceu.'}
               </span>
             </>
@@ -91,7 +91,7 @@ export function ResultScreen() {
               const p = byId.get(id);
               return (
                 <div key={id} className="flex items-center gap-3">
-                  {p ? <Avatar id={p.avatar} size={44} /> : <span className="size-11 rounded-[10px] bg-white/5" />}
+                  {p ? <Avatar id={p.avatar} size={76} /> : <span className="size-[76px] rounded-[18px] bg-white/5" />}
                   <RedactReveal delay={1.0} className="text-[26px] font-medium tracking-[-0.025em]">
                     {name(id)}
                     {id === myId && <span className="ml-2 align-middle text-sm font-normal text-fg-subtle">(você)</span>}
@@ -103,7 +103,7 @@ export function ResultScreen() {
         </Reveal>
 
         <Reveal delay={0.85} label="O local era" tone="signal">
-          <RedactReveal delay={1.25} className="font-serif text-[40px] leading-none">
+          <RedactReveal delay={1.25} className="font-display text-[34px] font-bold leading-none tracking-[-0.02em]">
             {result.location.name}
           </RedactReveal>
           <div className="mt-2 text-[13px] text-fg-subtle">{result.location.category}</div>
@@ -242,11 +242,6 @@ function Reveal({ label, children, delay, tone }: { label: string; children: Rea
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.6, ease }}>
       <div className="relative h-full overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-ink-900/70 p-6">
-        <CornerMarks tone="signal" className="m-2.5" />
-        <div
-          aria-hidden
-          className={cn('pointer-events-none absolute -right-16 -top-16 size-48 rounded-full blur-3xl', tone === 'signal' ? 'bg-signal/12' : 'bg-violet/15')}
-        />
         <div className={cn('label-file relative', tone === 'signal' ? '!text-signal' : '!text-violet')}>{label}</div>
         <div className="relative mt-5">{children}</div>
       </div>

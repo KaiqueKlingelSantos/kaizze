@@ -33,7 +33,7 @@ export function PlayerRow({ player, isMe, trailing, meta, highlight, compact }: 
           )}
         />
       )}
-      <Avatar id={player.avatar} size={compact ? 32 : 36} dimmed={!player.connected} />
+      <Avatar id={player.avatar} size={compact ? 40 : 46} dimmed={!player.connected} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className={cn('truncate text-[14.5px] font-medium', !player.connected && 'text-fg-subtle')}>

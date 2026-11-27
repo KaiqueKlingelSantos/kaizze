@@ -28,7 +28,7 @@ export function ConnectionBadge() {
   return (
     <span
       className={cn(
-        'inline-flex h-7 shrink-0 items-center gap-2 rounded-full border px-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em]',
+        'inline-flex h-7 shrink-0 items-center gap-2 rounded-full border px-2.5 text-[12px] font-semibold',
         online ? 'border-white/10 text-fg-muted' : 'border-warn/30 bg-warn/10 text-warn',
       )}
       role="status"

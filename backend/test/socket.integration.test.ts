@@ -74,11 +74,11 @@ const waitFor = async (cond: () => boolean, ms = 3000) => {
 async function createRoomWith(n: number) {
   const players = Array.from({ length: n }, client);
   const host = players[0]!;
-  const created = await ok<JoinedPayload>(host, 'room:create', { nickname: 'Anfitriã', avatar: 'lens' });
+  const created = await ok<JoinedPayload>(host, 'room:create', { nickname: 'Anfitriã', avatar: 'cavaleira' });
   host.session = created.data.session;
   const code = created.data.session.code;
   for (let i = 1; i < n; i++) {
-    const joined = await ok<JoinedPayload>(players[i]!, 'room:join', { code, nickname: `Agente ${i}`, avatar: 'orbit' });
+    const joined = await ok<JoinedPayload>(players[i]!, 'room:join', { code, nickname: `Agente ${i}`, avatar: 'raposa' });
     players[i]!.session = joined.data.session;
   }
   await waitFor(() => players.every((p) => p.state?.players.length === n));
@@ -88,7 +88,7 @@ async function createRoomWith(n: number) {
 describe('salas', () => {
   it('cria sala com código válido e o criador é anfitrião', async () => {
     const p = client();
-    const res = await ok<JoinedPayload>(p, 'room:create', { nickname: 'Alice', avatar: 'cipher' });
+    const res = await ok<JoinedPayload>(p, 'room:create', { nickname: 'Alice', avatar: 'et-verde' });
     expect(res.data.session.code).toMatch(/^[A-Z2-9]{6}$/);
     expect(res.data.state.hostId).toBe(res.data.session.playerId);
     expect(res.data.state.players[0]!.isHost).toBe(true);
@@ -97,12 +97,12 @@ describe('salas', () => {
   it('valida entrada: código inexistente, apelido duplicado e payload malicioso', async () => {
     const { code } = await createRoomWith(2);
     const intruder = client();
-    expect((await emit(intruder, 'room:join', { code: 'ZZZZZZ', nickname: 'Bob', avatar: 'cipher' })).ok).toBe(false);
-    const dup = await emit(intruder, 'room:join', { code, nickname: 'anfitriã', avatar: 'cipher' });
+    expect((await emit(intruder, 'room:join', { code: 'ZZZZZZ', nickname: 'Bob', avatar: 'et-verde' })).ok).toBe(false);
+    const dup = await emit(intruder, 'room:join', { code, nickname: 'anfitriã', avatar: 'et-verde' });
     expect(dup.ok === false && dup.error.code).toBe('nickname_taken');
-    const bad = await emit(intruder, 'room:join', { code, nickname: 'Bob', avatar: 'cipher', isHost: true });
+    const bad = await emit(intruder, 'room:join', { code, nickname: 'Bob', avatar: 'et-verde', isHost: true });
     expect(bad.ok === false && bad.error.code).toBe('invalid_payload');
-    const xss = await emit(intruder, 'room:join', { code, nickname: '<img src=x>', avatar: 'cipher' });
+    const xss = await emit(intruder, 'room:join', { code, nickname: '<img src=x>', avatar: 'et-verde' });
     expect(xss.ok === false && xss.error.code).toBe('invalid_payload');
   });
 
@@ -137,11 +137,11 @@ describe('salas', () => {
     const { host, code } = await createRoomWith(3);
     await ok(host, 'room:settings', { maxPlayers: 3 });
     const late = client();
-    const full = await emit(late, 'room:join', { code, nickname: 'Atrasado', avatar: 'cipher' });
+    const full = await emit(late, 'room:join', { code, nickname: 'Atrasado', avatar: 'et-verde' });
     expect(full.ok === false && full.error.code).toBe('room_full');
     await ok(host, 'room:settings', { maxPlayers: 6 });
     await ok(host, 'game:start');
-    const during = await emit(late, 'room:join', { code, nickname: 'Atrasado', avatar: 'cipher' });
+    const during = await emit(late, 'room:join', { code, nickname: 'Atrasado', avatar: 'et-verde' });
     expect(during.ok === false && during.error.code).toBe('match_in_progress');
   });
 

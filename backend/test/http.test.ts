@@ -25,7 +25,7 @@ describe('HTTP', () => {
   });
 
   it('perfis respondem 503 explícito sem banco configurado', async () => {
-    const res = await request(server.httpServer).post('/api/profiles').send({ nickname: 'Ana', avatar: 'cipher' });
+    const res = await request(server.httpServer).post('/api/profiles').send({ nickname: 'Ana', avatar: 'et-verde' });
     expect(res.status).toBe(503);
     expect(res.body.code).toBe('persistence_disabled');
   });

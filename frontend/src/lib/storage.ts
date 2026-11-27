@@ -32,8 +32,11 @@ export interface Identity {
   avatar: AvatarId;
 }
 
-const isIdentity = (v: unknown): v is Identity =>
-  isObj(v) && typeof v.nickname === 'string' && (AVATAR_IDS as readonly string[]).includes(v.avatar as string);
+const isAvatar = (v: unknown): v is AvatarId => (AVATAR_IDS as readonly string[]).includes(v as string);
+
+/** Aceita identidades antigas: mantém o apelido mesmo se o avatar não existir mais. */
+const isIdentityLike = (v: unknown): v is { nickname: string; avatar?: unknown } =>
+  isObj(v) && typeof v.nickname === 'string';
 
 const isSession = (v: unknown): v is SessionCredentials =>
   isObj(v) && typeof v.code === 'string' && typeof v.playerId === 'string' && typeof v.token === 'string';
@@ -42,7 +45,11 @@ const isString = (v: unknown): v is string => typeof v === 'string';
 
 export const storage = {
   identity: {
-    get: () => read('kaizze.identity', isIdentity),
+    get: (): Identity | null => {
+      const saved = read('kaizze.identity', isIdentityLike);
+      if (!saved) return null;
+      return { nickname: saved.nickname, avatar: isAvatar(saved.avatar) ? saved.avatar : AVATAR_IDS[0] };
+    },
     set: (v: Identity) => write('kaizze.identity', v),
   },
   /**

@@ -39,18 +39,27 @@ export const TIE_RULE_LABELS: Record<TieRule, string> = {
 
 /** Avatares: identificadores estáveis, a arte é desenhada no cliente. */
 export const AVATAR_IDS = [
-  'cipher',
-  'lens',
-  'tower',
-  'orbit',
-  'shard',
-  'gate',
-  'pulse',
-  'knot',
-  'prism',
-  'grid',
-  'moon',
-  'arrow',
+  // ETs
+  'et-verde',
+  'et-ciclope',
+  'et-polvo',
+  'et-astronauta',
+  'et-tres-olhos',
+  // Bonecos de neve
+  'neve-cartola',
+  'neve-gorro',
+  'neve-galhos',
+  // Campeões (personagens originais do KAIZZE)
+  'cavaleira',
+  'mago',
+  'raposa',
+  'ninja',
+  'orc',
+  'elfa',
+  'robo',
+  'pirata',
+  'bruxa',
+  'samurai',
 ] as const;
 export type AvatarId = (typeof AVATAR_IDS)[number];
 

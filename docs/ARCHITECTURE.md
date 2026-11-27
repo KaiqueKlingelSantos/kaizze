@@ -78,7 +78,9 @@ A interface `Broadcaster` e o isolamento do `RoomManager` foram desenhados para 
 
 ## Identidade visual
 
-- Paleta: tinta azul-marinho quase preta (`ink-*`), papel envelhecido (`paper`) para ações principais, azul elétrico (`signal`) como cor de sinal e violeta para o espião.
-- Tipografia: Geist (interface), Geist Mono (rótulos de arquivo, números), Instrument Serif itálico (ênfases e nomes de locais).
-- Motivos: marcas de registro nos cantos, tarjas de censura, fichas confidenciais, grão de filme sutil.
-- Logotipo e avatares desenhados em SVG próprio (`components/brand`).
+- Paleta: noite azul-marinho (`ink-*`) com céu estrelado discreto, azul elétrico (`signal`) para ações e violeta para o espião. Superfícies sólidas, sem efeito de vidro.
+- Tipografia: Rubik (títulos e botões), Geist (texto), Geist Mono apenas para números e o código da sala.
+- Botões de jogo com "degrau" inferior que afunda ao clicar.
+- Personagens ilustrados em SVG próprio (`components/brand/characters.tsx`): 5 ETs, 3 bonecos de neve, 10 campeões originais e o agente misterioso (mascote e representação do espião). Todos são desenhos originais do KAIZZE.
+- Cenas ilustradas (`components/brand/Illustrations.tsx`): fila de suspeitos no topo do site e cartas de papel ilustradas.
+- Para criar um personagem: adicione o id em `AVATAR_IDS` (`shared/src/constants.ts`), desenhe em `characters.tsx` (viewBox 64×64, busto apoiado na borda inferior) e confira em `/dev/avatares` (somente em desenvolvimento).

@@ -31,8 +31,8 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
             <li key={s.phase} className="flex items-center gap-1">
               <span
                 className={cn(
-                  'rounded-md px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] transition-colors',
-                  i === current ? 'bg-white/[0.06] text-fg' : i < current ? 'text-fg-muted' : 'text-fg-subtle/70',
+                  'rounded-full px-2.5 py-1 text-[12.5px] font-semibold transition-colors',
+                  i === current ? 'bg-signal text-white' : i < current ? 'text-fg-muted' : 'text-fg-subtle/70',
                 )}
                 aria-current={i === current ? 'step' : undefined}
               >
