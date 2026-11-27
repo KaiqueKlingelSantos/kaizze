@@ -1,0 +1,158 @@
+import { PrismaClient } from '@prisma/client';
+import { AVATAR_IDS, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
+import { generateToken, hashToken } from '../lib/runtime';
+import type { HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository } from './repositories';
+
+const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'cipher');
+
+export function createPrismaClient(url: string): PrismaClient {
+  return new PrismaClient({ datasources: { db: { url } } });
+}
+
+export class PrismaProfileRepository implements ProfileRepository {
+  readonly enabled = true;
+  constructor(private readonly db: PrismaClient) {}
+
+  private toRecord(p: { id: string; nickname: string; avatar: string }): ProfileRecord {
+    return { id: p.id, nickname: p.nickname, avatar: asAvatar(p.avatar) };
+  }
+
+  async create(input: { nickname: string; avatar: AvatarId }) {
+    const token = generateToken();
+    const p = await this.db.profile.create({ data: { ...input, tokenHash: hashToken(token) } });
+    return { token, profile: this.toRecord(p) };
+  }
+
+  async findByToken(token: string) {
+    const p = await this.db.profile.findUnique({ where: { tokenHash: hashToken(token) } });
+    return p ? this.toRecord(p) : null;
+  }
+
+  async update(token: string, patch: { nickname?: string; avatar?: AvatarId }) {
+    const tokenHash = hashToken(token);
+    const exists = await this.db.profile.findUnique({ where: { tokenHash }, select: { id: true } });
+    if (!exists) return null;
+    const p = await this.db.profile.update({ where: { tokenHash }, data: { ...patch, lastSeenAt: new Date() } });
+    return this.toRecord(p);
+  }
+
+  async stats(token: string) {
+    const p = await this.db.profile.findUnique({ where: { tokenHash: hashToken(token) } });
+    if (!p) return null;
+    const wins = p.winsInvestigator + p.winsSpy;
+    return {
+      nickname: p.nickname,
+      avatar: asAvatar(p.avatar),
+      gamesPlayed: p.gamesPlayed,
+      gamesAsSpy: p.gamesAsSpy,
+      winsInvestigator: p.winsInvestigator,
+      winsSpy: p.winsSpy,
+      winRate: p.gamesPlayed ? Math.round((wins / p.gamesPlayed) * 1000) / 10 : 0,
+      createdAt: p.createdAt.toISOString(),
+    };
+  }
+
+  async history(token: string, limit: number) {
+    const p = await this.db.profile.findUnique({ where: { tokenHash: hashToken(token) }, select: { id: true } });
+    if (!p) return null;
+    const rows = await this.db.matchParticipant.findMany({
+      where: { profileId: p.id },
+      include: { match: true },
+      orderBy: { match: { endedAt: 'desc' } },
+      take: limit,
+    });
+    return rows.map((r) => ({
+      id: r.matchId,
+      endedAt: r.match.endedAt.toISOString(),
+      locationName: r.match.locationName,
+      wasSpy: r.wasSpy,
+      won: r.won,
+      winner: r.match.winner,
+      reason: r.match.reason as ResultReason,
+      playerCount: r.match.playerCount,
+      durationSec: r.match.durationSec,
+    }));
+  }
+}
+
+export class PrismaMatchRecorder implements MatchRecorder {
+  constructor(private readonly db: PrismaClient) {}
+
+  async record(s: MatchSummary): Promise<void> {
+    await this.db.$transaction(async (tx) => {
+      await tx.match.create({
+        data: {
+          id: s.id,
+          roomCode: s.roomCode,
+          locationId: s.location.id,
+          locationName: s.location.name,
+          categoryName: s.location.category,
+          mode: s.mode,
+          winner: s.winner,
+          reason: s.reason,
+          playerCount: s.participants.length,
+          spyCount: s.spyCount,
+          questions: s.questions,
+          votingRounds: s.votingRounds,
+          durationSec: s.durationSec,
+          startedAt: s.startedAt,
+          participants: {
+            create: s.participants.map((p) => ({
+              nickname: p.nickname,
+              profileId: p.profileId,
+              wasSpy: p.wasSpy,
+              won: p.won,
+            })),
+          },
+        },
+      });
+      for (const p of s.participants) {
+        if (!p.profileId) continue;
+        await tx.profile.update({
+          where: { id: p.profileId },
+          data: {
+            gamesPlayed: { increment: 1 },
+            gamesAsSpy: { increment: p.wasSpy ? 1 : 0 },
+            winsInvestigator: { increment: p.won && !p.wasSpy ? 1 : 0 },
+            winsSpy: { increment: p.won && p.wasSpy ? 1 : 0 },
+            lastSeenAt: new Date(),
+          },
+        });
+      }
+    });
+  }
+}
+
+export function prismaHealth(db: PrismaClient): HealthProbe {
+  return {
+    async status() {
+      try {
+        await db.$queryRaw`SELECT 1`;
+        return 'up';
+      } catch {
+        return 'down';
+      }
+    },
+  };
+}
+
+/** Carrega locais ativos do banco. Retorna null se a tabela estiver vazia. */
+export async function loadLocationsFromDb(
+  db: PrismaClient,
+): Promise<{ locations: Location[]; categories: LocationCategory[] } | null> {
+  const [locations, categories] = await Promise.all([
+    db.location.findMany({ where: { active: true } }),
+    db.locationCategory.findMany({ orderBy: { order: 'asc' } }),
+  ]);
+  if (locations.length === 0 || categories.length === 0) return null;
+  return {
+    categories: categories.map((c) => ({ id: c.id, name: c.name })),
+    locations: locations.map((l) => ({
+      id: l.id,
+      name: l.name,
+      categoryId: l.categoryId,
+      description: l.description ?? undefined,
+      roles: l.roles,
+    })),
+  };
+}

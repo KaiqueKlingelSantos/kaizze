@@ -1,0 +1,478 @@
+import {
+  REVEAL_TIMEOUT_MS,
+  maxSpiesFor,
+  type MatchResult,
+  type ResultReason,
+  type SettingsPatch,
+  type VoteTallyEntry,
+  type Winner,
+} from '@kaizze/shared';
+import { GameError } from '../../lib/errors';
+import { pick, shuffle, type Clock, type Random } from '../../lib/runtime';
+import type { LocationCatalog } from '../locations/LocationCatalog';
+import type { Match, Room, Voting } from './model';
+import { applySettingsPatch } from './settings';
+
+/** Efeitos colaterais que o motor pede para a camada de serviço executar. */
+export type EngineEvent =
+  | { type: 'system'; text: string }
+  | { type: 'rolesAssigned' }
+  | { type: 'rolesCleared' }
+  | { type: 'matchFinished' };
+
+/**
+ * Motor de regras do KAIZZE. Opera sobre o estado da sala em memória,
+ * valida toda ação e é a autoridade sobre o andamento da partida.
+ * Não conhece Socket.IO, HTTP ou banco de dados.
+ */
+export class GameEngine {
+  constructor(
+    private readonly catalog: LocationCatalog,
+    private readonly random: Random,
+    private readonly clock: Clock,
+  ) {}
+
+  // ───────────────────────── Sala ─────────────────────────
+
+  updateSettings(room: Room, playerId: string, patch: SettingsPatch): EngineEvent[] {
+    this.requireHost(room, playerId);
+    this.requirePhase(room, 'lobby', 'result');
+    room.settings = applySettingsPatch(room.settings, patch, {
+      catalog: this.catalog,
+      currentPlayers: room.players.size,
+    });
+    return [];
+  }
+
+  // ───────────────────────── Início ─────────────────────────
+
+  startMatch(room: Room, playerId: string): EngineEvent[] {
+    this.requireHost(room, playerId);
+    this.requirePhase(room, 'lobby', 'result');
+
+    const players = [...room.players.values()];
+    if (players.some((p) => !p.connected)) {
+      throw new GameError('invalid_phase', 'Aguarde todos os jogadores reconectarem.');
+    }
+    if (players.length < 3) {
+      throw new GameError('not_enough_players', 'São necessários pelo menos 3 jogadores.');
+    }
+
+    const pool = this.catalog.inCategories(room.settings.categories);
+    if (pool.length === 0) throw new GameError('invalid_payload', 'Nenhum local nas categorias selecionadas.');
+
+    const now = this.clock.now();
+    const location = pick(pool, this.random);
+    const ids = players.map((p) => p.id);
+    const spyCount = Math.min(room.settings.spyCount, maxSpiesFor(ids.length));
+    const spyIds = new Set(shuffle(ids, this.random).slice(0, spyCount));
+
+    const characters = new Map<string, string | null>();
+    const roles = shuffle(location.roles, this.random);
+    let r = 0;
+    for (const id of ids) {
+      if (spyIds.has(id)) continue;
+      characters.set(id, room.settings.mode === 'classic' ? (roles[r++ % roles.length] ?? null) : null);
+    }
+
+    room.match = {
+      id: this.random.uuid(),
+      location,
+      pool: pool.map((l) => ({ id: l.id, name: l.name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+      spyIds,
+      characters,
+      participantIds: shuffle(ids, this.random),
+      originalParticipants: players.map((p) => ({ id: p.id, nickname: p.nickname, profileId: p.profileId })),
+      readyIds: new Set(),
+      revealEndsAt: now + REVEAL_TIMEOUT_MS,
+      createdAt: now,
+      investigationStartedAt: null,
+      endsAt: null,
+      remainingMs: room.settings.roundMinutes * 60_000,
+      turn: null,
+      questions: 0,
+      voting: null,
+      votingRounds: 0,
+      earlyVotes: 0,
+      earlyVoteUsedBy: new Set(),
+      lastVotes: new Map(),
+      result: null,
+      recorded: false,
+    };
+    room.phase = 'reveal';
+    return [{ type: 'system', text: 'Partida iniciada. Revele seu papel com discrição.' }, { type: 'rolesAssigned' }];
+  }
+
+  markReady(room: Room, playerId: string): EngineEvent[] {
+    this.requirePhase(room, 'reveal');
+    const match = this.requireParticipant(room, playerId);
+    match.readyIds.add(playerId);
+    return this.allConnectedReady(room, match) ? this.beginInvestigation(room, match) : [];
+  }
+
+  // ───────────────────────── Turnos ─────────────────────────
+
+  ask(room: Room, playerId: string, targetId: string): EngineEvent[] {
+    this.requirePhase(room, 'investigation');
+    const match = this.requireParticipant(room, playerId);
+    const turn = match.turn!;
+    if (turn.askerId !== playerId) throw new GameError('not_your_turn');
+    if (turn.targetId) throw new GameError('invalid_phase', 'Aguarde a resposta antes de outra pergunta.');
+    if (targetId === playerId || !match.participantIds.includes(targetId)) throw new GameError('invalid_target');
+    if (!room.players.get(targetId)?.connected) throw new GameError('invalid_target', 'Esse jogador está desconectado.');
+    if (match.participantIds.length > 3 && targetId === turn.previousAskerId) {
+      throw new GameError('invalid_target', 'Você não pode devolver a pergunta para quem acabou de te perguntar.');
+    }
+    turn.targetId = targetId;
+    match.questions += 1;
+    return [];
+  }
+
+  answered(room: Room, playerId: string): EngineEvent[] {
+    this.requirePhase(room, 'investigation');
+    const match = this.requireParticipant(room, playerId);
+    const turn = match.turn!;
+    if (!turn.targetId) throw new GameError('invalid_phase', 'Nenhuma pergunta em andamento.');
+    if (![turn.targetId, turn.askerId, room.hostId].includes(playerId)) throw new GameError('not_your_turn');
+    turn.previousAskerId = turn.askerId;
+    turn.askerId = turn.targetId;
+    turn.targetId = null;
+    this.advanceTurnCounter(match);
+    return [];
+  }
+
+  pass(room: Room, playerId: string): EngineEvent[] {
+    this.requirePhase(room, 'investigation');
+    const match = this.requireParticipant(room, playerId);
+    const turn = match.turn!;
+    const askerOffline = !room.players.get(turn.askerId)?.connected;
+    if (turn.askerId !== playerId && room.hostId !== playerId && !askerOffline) {
+      throw new GameError('not_your_turn');
+    }
+    const from = room.players.get(turn.askerId)?.nickname ?? 'Jogador';
+    turn.askerId = this.nextConnected(room, match, turn.askerId);
+    turn.targetId = null;
+    turn.previousAskerId = null;
+    this.advanceTurnCounter(match);
+    return [{ type: 'system', text: `${from} passou a vez.` }];
+  }
+
+  // ───────────────────────── Votação ─────────────────────────
+
+  callVote(room: Room, playerId: string): EngineEvent[] {
+    this.requirePhase(room, 'investigation');
+    const match = this.requireParticipant(room, playerId);
+    if (!room.settings.allowEarlyVote) throw new GameError('early_vote_disabled');
+    if (match.earlyVoteUsedBy.has(playerId)) throw new GameError('early_vote_used');
+    match.earlyVoteUsedBy.add(playerId);
+    match.earlyVotes += 1;
+    const name = room.players.get(playerId)?.nickname ?? 'Alguém';
+    return [
+      { type: 'system', text: `${name} convocou uma votação antecipada.` },
+      ...this.startVoting(room, match, 'early', [...match.participantIds], 1, playerId),
+    ];
+  }
+
+  vote(room: Room, playerId: string, targetId: string): EngineEvent[] {
+    this.requirePhase(room, 'voting');
+    const match = this.requireParticipant(room, playerId);
+    const voting = match.voting!;
+    if (!voting.voterIds.includes(playerId)) throw new GameError('invalid_phase', 'Você não participa desta votação.');
+    if (voting.votes.has(playerId)) throw new GameError('already_voted');
+    if (targetId === playerId) throw new GameError('invalid_target', 'Você não pode votar em si mesmo.');
+    if (!voting.candidates.includes(targetId)) throw new GameError('invalid_target');
+    voting.votes.set(playerId, targetId);
+    return this.allConnectedVoted(room, voting) ? this.closeVoting(room, match) : [];
+  }
+
+  guess(room: Room, playerId: string, locationId: string): EngineEvent[] {
+    this.requirePhase(room, 'investigation');
+    const match = this.requireParticipant(room, playerId);
+    if (!match.spyIds.has(playerId)) throw new GameError('not_spy');
+    if (!match.pool.some((l) => l.id === locationId)) throw new GameError('invalid_payload', 'Local fora da lista.');
+    const correct = locationId === match.location.id;
+    return this.finish(room, match, correct ? 'spies' : 'investigators', correct ? 'spy_guessed' : 'spy_wrong_guess', {
+      guessedLocationId: locationId,
+    });
+  }
+
+  // ───────────────────────── Encerramento ─────────────────────────
+
+  cancelMatch(room: Room, playerId: string): EngineEvent[] {
+    this.requireHost(room, playerId);
+    this.requirePhase(room, 'reveal', 'investigation', 'voting');
+    return this.resetToLobby(room, 'O anfitrião encerrou a partida.');
+  }
+
+  toLobby(room: Room, playerId: string): EngineEvent[] {
+    this.requireHost(room, playerId);
+    this.requirePhase(room, 'result');
+    return this.resetToLobby(room, null);
+  }
+
+  // ───────────────────────── Tempo e conexões ─────────────────────────
+
+  nextDeadline(room: Room): number | null {
+    const m = room.match;
+    if (!m) return null;
+    switch (room.phase) {
+      case 'reveal':
+        return m.revealEndsAt;
+      case 'investigation':
+        return m.endsAt;
+      case 'voting':
+        return m.voting?.endsAt ?? null;
+      default:
+        return null;
+    }
+  }
+
+  handleDeadline(room: Room): EngineEvent[] {
+    const match = room.match;
+    const deadline = this.nextDeadline(room);
+    if (!match || deadline === null || this.clock.now() < deadline) return [];
+    switch (room.phase) {
+      case 'reveal':
+        return this.beginInvestigation(room, match);
+      case 'investigation':
+        return [
+          { type: 'system', text: 'O tempo acabou. Votação final!' },
+          ...this.startVoting(room, match, 'final', [...match.participantIds], 1, null),
+        ];
+      case 'voting':
+        return this.closeVoting(room, match);
+      default:
+        return [];
+    }
+  }
+
+  /** Reavalia condições que dependem de quem está conectado. */
+  onConnectionChange(room: Room): EngineEvent[] {
+    const match = room.match;
+    if (!match) return [];
+    if (room.phase === 'reveal' && this.allConnectedReady(room, match)) return this.beginInvestigation(room, match);
+    if (room.phase === 'voting' && match.voting && this.allConnectedVoted(room, match.voting)) {
+      return this.closeVoting(room, match);
+    }
+    return [];
+  }
+
+  /** Remove definitivamente um jogador de uma partida em andamento (desistência). */
+  removeFromMatch(room: Room, playerId: string): EngineEvent[] {
+    const match = room.match;
+    if (!match || room.phase === 'result' || !match.participantIds.includes(playerId)) return [];
+
+    const nextAsker = match.turn?.askerId === playerId ? this.nextConnected(room, match, playerId) : null;
+    match.participantIds = match.participantIds.filter((id) => id !== playerId);
+    match.readyIds.delete(playerId);
+
+    const remainingSpies = match.participantIds.filter((id) => match.spyIds.has(id));
+    if (remainingSpies.length === 0) {
+      return this.finish(room, match, 'investigators', 'spy_left', {});
+    }
+    if (match.participantIds.length < 3) {
+      return this.resetToLobby(room, 'Partida cancelada: jogadores insuficientes após desistências.');
+    }
+
+    if (match.turn) {
+      if (nextAsker) {
+        match.turn.askerId = nextAsker === playerId ? match.participantIds[0]! : nextAsker;
+        match.turn.targetId = null;
+      }
+      if (match.turn.targetId === playerId) match.turn.targetId = null;
+      if (match.turn.previousAskerId === playerId) match.turn.previousAskerId = null;
+    }
+
+    const voting = match.voting;
+    if (voting) {
+      voting.voterIds = voting.voterIds.filter((id) => id !== playerId);
+      voting.candidates = voting.candidates.filter((id) => id !== playerId);
+      voting.votes.delete(playerId);
+      for (const [voter, target] of voting.votes) if (target === playerId) voting.votes.delete(voter);
+    }
+    return this.onConnectionChange(room);
+  }
+
+  // ───────────────────────── Internos ─────────────────────────
+
+  private beginInvestigation(room: Room, match: Match): EngineEvent[] {
+    const now = this.clock.now();
+    room.phase = 'investigation';
+    match.investigationStartedAt = now;
+    match.endsAt = now + match.remainingMs;
+    const connected = match.participantIds.filter((id) => room.players.get(id)?.connected);
+    const askerId = pick(connected.length ? connected : match.participantIds, this.random);
+    match.turn = { askerId, targetId: null, previousAskerId: null, turnCount: 0, round: 1 };
+    const name = room.players.get(askerId)?.nickname ?? 'Alguém';
+    return [{ type: 'system', text: `Investigação aberta. ${name} faz a primeira pergunta.` }];
+  }
+
+  private startVoting(
+    room: Room,
+    match: Match,
+    kind: Voting['kind'],
+    candidates: string[],
+    round: number,
+    calledBy: string | null,
+  ): EngineEvent[] {
+    const now = this.clock.now();
+    if (match.endsAt !== null) {
+      match.remainingMs = Math.max(0, match.endsAt - now);
+      match.endsAt = null;
+    }
+    match.voting = {
+      kind,
+      round,
+      calledBy,
+      candidates,
+      voterIds: match.participantIds.filter((id) => room.players.get(id)?.connected),
+      votes: new Map(),
+      endsAt: now + room.settings.voteSeconds * 1000,
+    };
+    match.votingRounds += 1;
+    room.phase = 'voting';
+    return [];
+  }
+
+  private closeVoting(room: Room, match: Match): EngineEvent[] {
+    const voting = match.voting!;
+    match.lastVotes = new Map(voting.votes);
+
+    const counts = new Map<string, number>(voting.candidates.map((id) => [id, 0]));
+    for (const target of voting.votes.values()) counts.set(target, (counts.get(target) ?? 0) + 1);
+    const max = Math.max(0, ...counts.values());
+
+    if (max === 0) {
+      return voting.kind === 'early'
+        ? this.resumeInvestigation(room, match, 'Ninguém votou. A investigação continua.')
+        : this.finish(room, match, 'spies', 'no_consensus', {});
+    }
+
+    const top = [...counts.entries()].filter(([, c]) => c === max).map(([id]) => id);
+    if (top.length === 1) {
+      const accusedId = top[0]!;
+      const caught = match.spyIds.has(accusedId);
+      return this.finish(room, match, caught ? 'investigators' : 'spies', caught ? 'spy_caught' : 'wrong_accusation', {
+        accusedId,
+      });
+    }
+
+    if (room.settings.tieRule === 'revote' && voting.round === 1) {
+      const names = top.map((id) => room.players.get(id)?.nickname).join(', ');
+      return [
+        { type: 'system', text: `Empate entre ${names}. Nova votação entre os empatados.` },
+        ...this.startVoting(room, match, voting.kind, top, 2, voting.calledBy),
+      ];
+    }
+    return voting.kind === 'early'
+      ? this.resumeInvestigation(room, match, 'A votação terminou empatada. A investigação continua.')
+      : this.finish(room, match, 'spies', 'no_consensus', {});
+  }
+
+  private resumeInvestigation(room: Room, match: Match, message: string): EngineEvent[] {
+    match.voting = null;
+    if (match.remainingMs <= 0) {
+      return [
+        { type: 'system', text: message },
+        ...this.startVoting(room, match, 'final', [...match.participantIds], 1, null),
+      ];
+    }
+    room.phase = 'investigation';
+    match.endsAt = this.clock.now() + match.remainingMs;
+    return [{ type: 'system', text: message }];
+  }
+
+  private finish(
+    room: Room,
+    match: Match,
+    winner: Winner,
+    reason: ResultReason,
+    extra: { accusedId?: string; guessedLocationId?: string },
+  ): EngineEvent[] {
+    const now = this.clock.now();
+    const counts = new Map<string, number>();
+    for (const target of match.lastVotes.values()) counts.set(target, (counts.get(target) ?? 0) + 1);
+    const tally: VoteTallyEntry[] = match.originalParticipants
+      .map((p) => ({ playerId: p.id, votes: counts.get(p.id) ?? 0 }))
+      .sort((a, b) => b.votes - a.votes);
+
+    const result: MatchResult = {
+      winner,
+      reason,
+      spyIds: [...match.spyIds],
+      location: {
+        id: match.location.id,
+        name: match.location.name,
+        category: this.catalog.categoryName(match.location.categoryId),
+      },
+      accusedId: extra.accusedId ?? null,
+      guessedLocationId: extra.guessedLocationId ?? null,
+      tally,
+      votes: Object.fromEntries(match.lastVotes),
+      stats: {
+        durationSec: Math.round((now - (match.investigationStartedAt ?? match.createdAt)) / 1000),
+        questions: match.questions,
+        turns: match.turn?.turnCount ?? 0,
+        rounds: match.turn?.round ?? 1,
+        votingRounds: match.votingRounds,
+        earlyVotes: match.earlyVotes,
+      },
+    };
+    match.result = result;
+    match.voting = null;
+    match.endsAt = null;
+    room.phase = 'result';
+    const label = winner === 'investigators' ? 'Os investigadores venceram.' : 'O espião venceu.';
+    return [{ type: 'system', text: label }, { type: 'matchFinished' }];
+  }
+
+  private resetToLobby(room: Room, message: string | null): EngineEvent[] {
+    room.match = null;
+    room.phase = 'lobby';
+    const events: EngineEvent[] = [{ type: 'rolesCleared' }];
+    if (message) events.unshift({ type: 'system', text: message });
+    return events;
+  }
+
+  private advanceTurnCounter(match: Match): void {
+    const turn = match.turn!;
+    turn.turnCount += 1;
+    turn.round = Math.floor(turn.turnCount / Math.max(1, match.participantIds.length)) + 1;
+  }
+
+  private nextConnected(room: Room, match: Match, fromId: string): string {
+    const order = match.participantIds;
+    const start = order.indexOf(fromId);
+    for (let i = 1; i <= order.length; i++) {
+      const candidate = order[(start + i + order.length) % order.length]!;
+      if (candidate !== fromId && room.players.get(candidate)?.connected) return candidate;
+    }
+    return fromId;
+  }
+
+  private allConnectedReady(room: Room, match: Match): boolean {
+    const connected = match.participantIds.filter((id) => room.players.get(id)?.connected);
+    return connected.length > 0 && connected.every((id) => match.readyIds.has(id));
+  }
+
+  private allConnectedVoted(room: Room, voting: Voting): boolean {
+    const eligible = voting.voterIds.filter((id) => room.players.get(id)?.connected);
+    return eligible.every((id) => voting.votes.has(id));
+  }
+
+  private requireHost(room: Room, playerId: string): void {
+    if (room.hostId !== playerId) throw new GameError('not_host');
+  }
+
+  private requirePhase(room: Room, ...phases: Room['phase'][]): void {
+    if (!phases.includes(room.phase)) throw new GameError('invalid_phase');
+  }
+
+  private requireParticipant(room: Room, playerId: string): Match {
+    const match = room.match;
+    if (!match || !match.participantIds.includes(playerId)) {
+      throw new GameError('invalid_phase', 'Você não participa desta partida.');
+    }
+    return match;
+  }
+}

@@ -1,0 +1,33 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().positive().default(4000),
+  HOST: z.string().default('0.0.0.0'),
+  /** Lista de origens permitidas separadas por vírgula. Ex.: https://kaizze.app,https://www.kaizze.app */
+  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  /** Opcional: sem ele o jogo funciona, mas perfis e histórico ficam desativados. */
+  DATABASE_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /** Número de proxies reversos à frente da aplicação (Render, Railway, Nginx...). */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  MAX_ROOMS: z.coerce.number().int().positive().default(2000),
+  MAX_CONNECTIONS_PER_IP: z.coerce.number().int().positive().default(20),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = envSchema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+    throw new Error(`Variáveis de ambiente inválidas:\n${issues}`);
+  }
+  return parsed.data;
+}
+
+export function corsOrigins(env: Env): string[] {
+  return env.CORS_ORIGINS.split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+}

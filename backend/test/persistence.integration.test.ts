@@ -1,0 +1,85 @@
+/**
+ * Testes com PostgreSQL real. Executados apenas quando TEST_DATABASE_URL
+ * estiver definida (ex.: no CI ou com `docker compose up db`).
+ *   TEST_DATABASE_URL=postgresql://kaizze:kaizze@localhost:5432/kaizze npm test -w backend
+ */
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AddressInfo } from 'node:net';
+import { io as connect } from 'socket.io-client';
+import { loadEnv } from '../src/config/env';
+import { logger } from '../src/lib/logger';
+import { createKaizzeServer, type KaizzeServer } from '../src/server';
+
+const DB = process.env.TEST_DATABASE_URL;
+
+describe.skipIf(!DB)('persistência com PostgreSQL', () => {
+  let server: KaizzeServer;
+  let url: string;
+
+  beforeAll(async () => {
+    server = await createKaizzeServer(loadEnv({ NODE_ENV: 'test', DATABASE_URL: DB }), {
+      logger: logger.child({}, { level: 'silent' }),
+    });
+    await new Promise<void>((r) => server.httpServer.listen(0, '127.0.0.1', r));
+    url = `http://127.0.0.1:${(server.httpServer.address() as AddressInfo).port}`;
+  });
+  afterAll(() => server.close());
+
+  it('health check reporta banco disponível', async () => {
+    const res = await request(server.httpServer).get('/health');
+    expect(res.body.database).toBe('up');
+  });
+
+  it('cria perfil, joga uma partida e registra estatísticas e histórico', async () => {
+    const tokens: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await request(server.httpServer).post('/api/profiles').send({ nickname: `Perfil ${i}`, avatar: 'prism' });
+      expect(res.status).toBe(201);
+      tokens.push(res.body.token);
+    }
+    const me = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${tokens[0]}`);
+    expect(me.body).toMatchObject({ nickname: 'Perfil 0', gamesPlayed: 0 });
+
+    const sockets = tokens.map(() => connect(url, { transports: ['websocket'], forceNew: true, reconnection: false }));
+    const call = (i: number, ev: string, payload: unknown = {}) =>
+      new Promise<any>((resolve) => sockets[i]!.emit(ev, payload, resolve));
+    const roles: any[] = [];
+    sockets.forEach((s, i) => s.on('game:role', (r) => (roles[i] = r)));
+
+    const created = await call(0, 'room:create', { nickname: 'Perfil 0', avatar: 'prism', profileToken: tokens[0] });
+    const code = created.data.session.code;
+    const ids = [created.data.session.playerId];
+    for (const i of [1, 2]) {
+      const j = await call(i, 'room:join', { code, nickname: `Perfil ${i}`, avatar: 'prism', profileToken: tokens[i] });
+      ids.push(j.data.session.playerId);
+    }
+    await call(0, 'game:start');
+    await new Promise((r) => setTimeout(r, 100));
+    const spyIndex = roles.findIndex((r) => r.role === 'spy');
+    const investigatorIndex = roles.findIndex((r) => r.role === 'investigator');
+    await call(spyIndex, 'game:ready');
+    await call(investigatorIndex, 'game:ready');
+    await call(3 - spyIndex - investigatorIndex, 'game:ready');
+    await call(spyIndex, 'game:guess', { locationId: roles[investigatorIndex].location.id });
+    await new Promise((r) => setTimeout(r, 300));
+    sockets.forEach((s) => s.disconnect());
+
+    const spyStats = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${tokens[spyIndex]}`);
+    expect(spyStats.body).toMatchObject({ gamesPlayed: 1, gamesAsSpy: 1, winsSpy: 1, winRate: 100 });
+    const invStats = await request(server.httpServer)
+      .get('/api/profiles/me')
+      .set('Authorization', `Bearer ${tokens[investigatorIndex]}`);
+    expect(invStats.body).toMatchObject({ gamesPlayed: 1, winsInvestigator: 0, winRate: 0 });
+
+    const history = await request(server.httpServer)
+      .get('/api/profiles/me/matches')
+      .set('Authorization', `Bearer ${tokens[spyIndex]}`);
+    expect(history.body[0]).toMatchObject({ wasSpy: true, won: true, reason: 'spy_guessed', playerCount: 3 });
+  });
+
+  it('token inválido não acessa perfil', async () => {
+    const res = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${'a'.repeat(43)}`);
+    expect(res.status).toBe(404);
+  });
+});

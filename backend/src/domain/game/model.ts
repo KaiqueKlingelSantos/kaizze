@@ -1,0 +1,71 @@
+import type {
+  AvatarId,
+  ChatMessage,
+  GameSettings,
+  Location,
+  MatchResult,
+  Phase,
+  TurnState,
+} from '@kaizze/shared';
+
+/** Estado interno (servidor). Nunca é enviado diretamente ao cliente. */
+export interface Player {
+  id: string;
+  nickname: string;
+  avatar: AvatarId;
+  tokenHash: string;
+  profileId: string | null;
+  socketId: string | null;
+  connected: boolean;
+  joinedAt: number;
+  disconnectedAt: number | null;
+}
+
+export interface Voting {
+  kind: 'early' | 'final';
+  round: number;
+  calledBy: string | null;
+  candidates: string[];
+  voterIds: string[];
+  votes: Map<string, string>;
+  endsAt: number;
+}
+
+export interface Match {
+  id: string;
+  location: Location;
+  pool: { id: string; name: string }[];
+  spyIds: Set<string>;
+  characters: Map<string, string | null>;
+  /** Ordem de turnos, embaralhada no início. */
+  participantIds: string[];
+  /** Todos que começaram a partida (inclui quem saiu), para estatísticas. */
+  originalParticipants: { id: string; nickname: string; profileId: string | null }[];
+  readyIds: Set<string>;
+  revealEndsAt: number;
+  createdAt: number;
+  investigationStartedAt: number | null;
+  endsAt: number | null;
+  remainingMs: number;
+  turn: TurnState | null;
+  questions: number;
+  voting: Voting | null;
+  votingRounds: number;
+  earlyVotes: number;
+  earlyVoteUsedBy: Set<string>;
+  lastVotes: Map<string, string>;
+  result: MatchResult | null;
+  recorded: boolean;
+}
+
+export interface Room {
+  code: string;
+  hostId: string;
+  phase: Phase;
+  settings: GameSettings;
+  players: Map<string, Player>;
+  match: Match | null;
+  chat: ChatMessage[];
+  createdAt: number;
+  lastActivityAt: number;
+}

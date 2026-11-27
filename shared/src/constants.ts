@@ -1,0 +1,74 @@
+/**
+ * Limites e valores padrão do jogo. São a fonte única de verdade:
+ * o servidor valida contra eles e a interface os usa para montar os controles.
+ */
+export const LIMITS = {
+  players: { min: 3, max: 10 },
+  roundMinutes: { min: 3, max: 15 },
+  voteSeconds: { min: 20, max: 120 },
+  nickname: { min: 2, max: 20 },
+  chatMessage: { max: 240 },
+  chatHistory: 60,
+} as const;
+
+/** Alfabeto sem caracteres ambíguos (0/O, 1/I/L) para códigos de sala. */
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const ROOM_CODE_LENGTH = 6;
+
+export const GAME_MODES = ['classic', 'no_roles'] as const;
+export type GameMode = (typeof GAME_MODES)[number];
+
+export const GAME_MODE_LABELS: Record<GameMode, { name: string; description: string }> = {
+  classic: {
+    name: 'Clássico',
+    description: 'Investigadores recebem o local e uma função dentro dele.',
+  },
+  no_roles: {
+    name: 'Sem funções',
+    description: 'Investigadores recebem apenas o local. Mais difícil de blefar.',
+  },
+};
+
+export const TIE_RULES = ['revote', 'spy_wins'] as const;
+export type TieRule = (typeof TIE_RULES)[number];
+
+export const TIE_RULE_LABELS: Record<TieRule, string> = {
+  revote: 'Nova votação entre os empatados',
+  spy_wins: 'Empate favorece o espião',
+};
+
+/** Avatares: identificadores estáveis, a arte é desenhada no cliente. */
+export const AVATAR_IDS = [
+  'cipher',
+  'lens',
+  'tower',
+  'orbit',
+  'shard',
+  'gate',
+  'pulse',
+  'knot',
+  'prism',
+  'grid',
+  'moon',
+  'arrow',
+] as const;
+export type AvatarId = (typeof AVATAR_IDS)[number];
+
+/**
+ * Máximo de espiões permitido para uma quantidade de jogadores.
+ * Mantém os espiões sempre em minoria clara.
+ */
+export function maxSpiesFor(playerCount: number): number {
+  if (playerCount >= 8) return 3;
+  if (playerCount >= 5) return 2;
+  return 1;
+}
+
+/** Tempo de tolerância para reconexão (ms). */
+export const RECONNECT_GRACE_MS = {
+  lobby: 20_000,
+  match: 90_000,
+} as const;
+
+/** Tempo máximo na tela de revelação antes de iniciar automaticamente (ms). */
+export const REVEAL_TIMEOUT_MS = 90_000;

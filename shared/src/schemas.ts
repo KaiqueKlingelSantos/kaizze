@@ -1,0 +1,84 @@
+import { z } from 'zod';
+import { AVATAR_IDS, GAME_MODES, LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, TIE_RULES } from './constants';
+
+/** Remove caracteres de controle, de largura zero e normaliza espaços. */
+export function sanitizeText(input: string): string {
+  return input
+    .normalize('NFC')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁯﻿]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const roomCodeRegex = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
+
+export const roomCodeSchema = z
+  .string()
+  .transform((v) => v.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+  .pipe(z.string().regex(roomCodeRegex, 'Código de sala inválido'));
+
+export const nicknameSchema = z
+  .string()
+  .transform(sanitizeText)
+  .pipe(
+    z
+      .string()
+      .min(LIMITS.nickname.min, `Use pelo menos ${LIMITS.nickname.min} caracteres`)
+      .max(LIMITS.nickname.max, `Use no máximo ${LIMITS.nickname.max} caracteres`)
+      .regex(/^[\p{L}\p{N} ._\-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _'),
+  );
+
+export const avatarSchema = z.enum(AVATAR_IDS);
+const idSchema = z.string().uuid();
+const tokenSchema = z.string().min(20).max(128);
+
+export const settingsSchema = z
+  .object({
+    maxPlayers: z.number().int().min(LIMITS.players.min).max(LIMITS.players.max),
+    spyCount: z.number().int().min(1).max(3),
+    roundMinutes: z.number().int().min(LIMITS.roundMinutes.min).max(LIMITS.roundMinutes.max),
+    categories: z.array(z.string().min(1).max(40)).min(1).max(40),
+    mode: z.enum(GAME_MODES),
+    allowEarlyVote: z.boolean(),
+    voteSeconds: z.number().int().min(LIMITS.voteSeconds.min).max(LIMITS.voteSeconds.max),
+    tieRule: z.enum(TIE_RULES),
+  })
+  .strict();
+
+export const settingsPatchSchema = settingsSchema.partial().strict();
+
+export const createRoomSchema = z
+  .object({
+    nickname: nicknameSchema,
+    avatar: avatarSchema,
+    profileToken: tokenSchema.optional(),
+  })
+  .strict();
+
+export const joinRoomSchema = createRoomSchema.extend({ code: roomCodeSchema }).strict();
+
+export const resumeSchema = z
+  .object({ code: roomCodeSchema, playerId: idSchema, token: tokenSchema })
+  .strict();
+
+export const targetSchema = z.object({ targetId: idSchema }).strict();
+export const guessSchema = z.object({ locationId: z.string().min(1).max(60) }).strict();
+
+export const chatSchema = z
+  .object({
+    text: z
+      .string()
+      .max(LIMITS.chatMessage.max * 2)
+      .transform(sanitizeText)
+      .pipe(z.string().min(1).max(LIMITS.chatMessage.max)),
+  })
+  .strict();
+
+export const profileUpdateSchema = z
+  .object({ nickname: nicknameSchema.optional(), avatar: avatarSchema.optional() })
+  .strict();
+
+export type CreateRoomInput = z.infer<typeof createRoomSchema>;
+export type JoinRoomInput = z.infer<typeof joinRoomSchema>;
+export type SettingsPatch = z.infer<typeof settingsPatchSchema>;

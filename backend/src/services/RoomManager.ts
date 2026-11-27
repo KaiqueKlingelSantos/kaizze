@@ -1,0 +1,392 @@
+import {
+  LIMITS,
+  RECONNECT_GRACE_MS,
+  ROOM_CODE_ALPHABET,
+  ROOM_CODE_LENGTH,
+  type ChatMessage,
+  type CreateRoomInput,
+  type JoinRoomInput,
+  type SessionCredentials,
+} from '@kaizze/shared';
+import type { EngineEvent, GameEngine } from '../domain/game/GameEngine';
+import type { Player, Room } from '../domain/game/model';
+import { defaultSettings } from '../domain/game/settings';
+import type { LocationCatalog } from '../domain/locations/LocationCatalog';
+import { GameError } from '../lib/errors';
+import type { Logger } from '../lib/logger';
+import { generateToken, hashToken, safeEqualHex, type Clock, type Random } from '../lib/runtime';
+import type { MatchRecorder, ProfileRepository } from '../persistence/repositories';
+
+/** Saída de estado para a camada de transporte (Socket.IO). */
+export interface Broadcaster {
+  roomState(room: Room): void;
+  privateRole(room: Room, player: Player): void;
+  chat(room: Room, msg: ChatMessage): void;
+  /** Desliga um socket da sala (expulsão ou sessão assumida em outra aba). */
+  detach(socketId: string, roomCode: string, reason: string): void;
+}
+
+export interface JoinResult {
+  room: Room;
+  player: Player;
+  session: SessionCredentials;
+}
+
+interface Deps {
+  engine: GameEngine;
+  catalog: LocationCatalog;
+  broadcaster: Broadcaster;
+  profiles: ProfileRepository;
+  recorder: MatchRecorder;
+  clock: Clock;
+  random: Random;
+  logger: Logger;
+  maxRooms: number;
+}
+
+const IDLE_ROOM_TTL_MS = 10 * 60_000;
+const MAX_ROOM_AGE_MS = 12 * 60 * 60_000;
+
+/**
+ * Gerencia o ciclo de vida das salas: criação, entrada, reconexão,
+ * desconexão, timers e persistência dos resultados.
+ * Cada sala é isolada: nenhuma operação acessa estado de outra sala.
+ */
+export class RoomManager {
+  private readonly rooms = new Map<string, Room>();
+  private readonly deadlineTimers = new Map<string, NodeJS.Timeout>();
+  private readonly disconnectTimers = new Map<string, NodeJS.Timeout>();
+  private sweeper: NodeJS.Timeout | null = null;
+
+  constructor(private readonly deps: Deps) {}
+
+  start(): void {
+    this.sweeper = setInterval(() => this.sweep(), 60_000);
+    this.sweeper.unref();
+  }
+
+  shutdown(): void {
+    if (this.sweeper) clearInterval(this.sweeper);
+    for (const t of this.deadlineTimers.values()) clearTimeout(t);
+    for (const t of this.disconnectTimers.values()) clearTimeout(t);
+    this.deadlineTimers.clear();
+    this.disconnectTimers.clear();
+  }
+
+  get stats(): { rooms: number; players: number } {
+    let players = 0;
+    for (const r of this.rooms.values()) players += r.players.size;
+    return { rooms: this.rooms.size, players };
+  }
+
+  getRoom(code: string): Room | undefined {
+    return this.rooms.get(code);
+  }
+
+  // ───────────────────────── Entrada ─────────────────────────
+
+  async createRoom(input: CreateRoomInput, socketId: string): Promise<JoinResult> {
+    if (this.rooms.size >= this.deps.maxRooms) {
+      throw new GameError('rate_limited', 'O servidor atingiu o limite de salas. Tente em instantes.');
+    }
+    const now = this.deps.clock.now();
+    const room: Room = {
+      code: this.generateCode(),
+      hostId: '',
+      phase: 'lobby',
+      settings: defaultSettings(this.deps.catalog),
+      players: new Map(),
+      match: null,
+      chat: [],
+      createdAt: now,
+      lastActivityAt: now,
+    };
+    const result = await this.addPlayer(room, input, socketId);
+    room.hostId = result.player.id;
+    this.rooms.set(room.code, room);
+    this.deps.logger.info({ room: room.code }, 'sala criada');
+    this.systemMessage(room, `${result.player.nickname} criou a sala.`);
+    this.commit(room);
+    return result;
+  }
+
+  async joinRoom(input: JoinRoomInput, socketId: string): Promise<JoinResult> {
+    const room = this.rooms.get(input.code);
+    if (!room) throw new GameError('room_not_found');
+    if (room.phase !== 'lobby' && room.phase !== 'result') throw new GameError('match_in_progress');
+    if (room.players.size >= room.settings.maxPlayers) throw new GameError('room_full');
+    const nick = input.nickname.toLocaleLowerCase('pt-BR');
+    if ([...room.players.values()].some((p) => p.nickname.toLocaleLowerCase('pt-BR') === nick)) {
+      throw new GameError('nickname_taken');
+    }
+    const result = await this.addPlayer(room, input, socketId);
+    this.systemMessage(room, `${result.player.nickname} entrou na sala.`);
+    this.commit(room);
+    return result;
+  }
+
+  resume(creds: SessionCredentials, socketId: string): JoinResult {
+    const room = this.rooms.get(creds.code);
+    const player = room?.players.get(creds.playerId);
+    if (!room || !player || !safeEqualHex(hashToken(creds.token), player.tokenHash)) {
+      throw new GameError('invalid_session');
+    }
+    if (player.socketId && player.socketId !== socketId) {
+      this.deps.broadcaster.detach(player.socketId, room.code, 'Sua sessão foi retomada em outra aba.');
+    }
+    const wasDisconnected = !player.connected;
+    player.socketId = socketId;
+    player.connected = true;
+    player.disconnectedAt = null;
+    this.clearDisconnectTimer(player.id);
+    if (wasDisconnected) this.systemMessage(room, `${player.nickname} reconectou.`);
+    this.apply(room, this.deps.engine.onConnectionChange(room));
+    if (room.match) this.deps.broadcaster.privateRole(room, player);
+    return { room, player, session: creds };
+  }
+
+  // ───────────────────────── Saída e conexão ─────────────────────────
+
+  leave(code: string, playerId: string): void {
+    const room = this.rooms.get(code);
+    if (room) this.removePlayer(room, playerId, 'saiu da sala');
+  }
+
+  kick(code: string, hostId: string, targetId: string): void {
+    const room = this.requireRoom(code);
+    if (room.hostId !== hostId) throw new GameError('not_host');
+    if (room.phase !== 'lobby' && room.phase !== 'result') throw new GameError('invalid_phase');
+    const target = room.players.get(targetId);
+    if (!target || targetId === hostId) throw new GameError('invalid_target');
+    if (target.socketId) this.deps.broadcaster.detach(target.socketId, code, 'Você foi removido pelo anfitrião.');
+    this.removePlayer(room, targetId, 'foi removido pelo anfitrião');
+  }
+
+  /** Socket caiu: mantém o jogador por um período de tolerância. */
+  disconnect(code: string, playerId: string, socketId: string): void {
+    const room = this.rooms.get(code);
+    const player = room?.players.get(playerId);
+    if (!room || !player || player.socketId !== socketId) return;
+    player.connected = false;
+    player.socketId = null;
+    player.disconnectedAt = this.deps.clock.now();
+    const grace = room.phase === 'lobby' ? RECONNECT_GRACE_MS.lobby : RECONNECT_GRACE_MS.match;
+    this.clearDisconnectTimer(playerId);
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(playerId);
+      const current = this.rooms.get(code)?.players.get(playerId);
+      if (current && !current.connected) this.removePlayer(room, playerId, 'não reconectou a tempo');
+    }, grace);
+    timer.unref();
+    this.disconnectTimers.set(playerId, timer);
+    this.apply(room, this.deps.engine.onConnectionChange(room));
+  }
+
+  // ───────────────────────── Ações ─────────────────────────
+
+  /** Executa uma ação de jogo validada pelo motor e propaga o resultado. */
+  act(code: string, playerId: string, action: (engine: GameEngine, room: Room) => EngineEvent[]): void {
+    const room = this.requireRoom(code);
+    if (!room.players.has(playerId)) throw new GameError('not_in_room');
+    this.apply(room, action(this.deps.engine, room));
+  }
+
+  chat(code: string, playerId: string, text: string): void {
+    const room = this.requireRoom(code);
+    const player = room.players.get(playerId);
+    if (!player) throw new GameError('not_in_room');
+    this.pushChat(room, {
+      id: this.deps.random.uuid(),
+      playerId,
+      nickname: player.nickname,
+      text,
+      at: this.deps.clock.now(),
+    });
+    room.lastActivityAt = this.deps.clock.now();
+  }
+
+  // ───────────────────────── Internos ─────────────────────────
+
+  private async addPlayer(room: Room, input: CreateRoomInput, socketId: string): Promise<JoinResult> {
+    const token = generateToken();
+    const player: Player = {
+      id: this.deps.random.uuid(),
+      nickname: input.nickname,
+      avatar: input.avatar,
+      tokenHash: hashToken(token),
+      profileId: await this.resolveProfile(input.profileToken),
+      socketId,
+      connected: true,
+      joinedAt: this.deps.clock.now(),
+      disconnectedAt: null,
+    };
+    room.players.set(player.id, player);
+    return { room, player, session: { code: room.code, playerId: player.id, token } };
+  }
+
+  private async resolveProfile(token: string | undefined): Promise<string | null> {
+    if (!token || !this.deps.profiles.enabled) return null;
+    try {
+      return (await this.deps.profiles.findByToken(token))?.id ?? null;
+    } catch (err) {
+      this.deps.logger.warn({ err }, 'falha ao resolver perfil; seguindo como convidado');
+      return null;
+    }
+  }
+
+  private removePlayer(room: Room, playerId: string, reason: string): void {
+    const player = room.players.get(playerId);
+    if (!player) return;
+    this.clearDisconnectTimer(playerId);
+    player.connected = false;
+    const events = this.deps.engine.removeFromMatch(room, playerId);
+    room.players.delete(playerId);
+
+    if (room.players.size === 0) {
+      this.destroyRoom(room.code);
+      return;
+    }
+    this.systemMessage(room, `${player.nickname} ${reason}.`);
+    if (room.hostId === playerId) {
+      const next = [...room.players.values()].sort(
+        (a, b) => Number(b.connected) - Number(a.connected) || a.joinedAt - b.joinedAt,
+      )[0]!;
+      room.hostId = next.id;
+      this.systemMessage(room, `${next.nickname} agora é o anfitrião.`);
+    }
+    this.apply(room, events);
+  }
+
+  private apply(room: Room, events: EngineEvent[]): void {
+    for (const ev of events) {
+      switch (ev.type) {
+        case 'system':
+          this.systemMessage(room, ev.text);
+          break;
+        case 'rolesAssigned':
+        case 'rolesCleared':
+          for (const p of room.players.values()) this.deps.broadcaster.privateRole(room, p);
+          break;
+        case 'matchFinished':
+          void this.record(room);
+          break;
+      }
+    }
+    this.commit(room);
+  }
+
+  private commit(room: Room): void {
+    room.lastActivityAt = this.deps.clock.now();
+    this.scheduleDeadline(room);
+    this.deps.broadcaster.roomState(room);
+  }
+
+  private scheduleDeadline(room: Room): void {
+    const existing = this.deadlineTimers.get(room.code);
+    if (existing) clearTimeout(existing);
+    this.deadlineTimers.delete(room.code);
+    const deadline = this.deps.engine.nextDeadline(room);
+    if (deadline === null) return;
+    const delay = Math.max(0, deadline - this.deps.clock.now()) + 25;
+    const timer = setTimeout(() => {
+      this.deadlineTimers.delete(room.code);
+      if (this.rooms.get(room.code) !== room) return;
+      try {
+        this.apply(room, this.deps.engine.handleDeadline(room));
+      } catch (err) {
+        this.deps.logger.error({ err, room: room.code }, 'erro ao processar prazo');
+      }
+    }, delay);
+    timer.unref();
+    this.deadlineTimers.set(room.code, timer);
+  }
+
+  private async record(room: Room): Promise<void> {
+    const match = room.match;
+    if (!match?.result || match.recorded) return;
+    match.recorded = true;
+    const r = match.result;
+    try {
+      await this.deps.recorder.record({
+        id: match.id,
+        roomCode: room.code,
+        location: r.location,
+        mode: room.settings.mode,
+        winner: r.winner,
+        reason: r.reason,
+        spyCount: match.spyIds.size,
+        questions: r.stats.questions,
+        votingRounds: r.stats.votingRounds,
+        durationSec: r.stats.durationSec,
+        startedAt: new Date(match.createdAt),
+        participants: match.originalParticipants.map((p) => {
+          const wasSpy = match.spyIds.has(p.id);
+          return { ...p, wasSpy, won: (r.winner === 'spies') === wasSpy };
+        }),
+      });
+    } catch (err) {
+      this.deps.logger.error({ err, room: room.code }, 'falha ao registrar partida');
+    }
+  }
+
+  private systemMessage(room: Room, text: string): void {
+    this.pushChat(room, {
+      id: this.deps.random.uuid(),
+      playerId: 'system',
+      nickname: 'KAIZZE',
+      text,
+      at: this.deps.clock.now(),
+      system: true,
+    });
+  }
+
+  private pushChat(room: Room, msg: ChatMessage): void {
+    room.chat.push(msg);
+    if (room.chat.length > LIMITS.chatHistory) room.chat.splice(0, room.chat.length - LIMITS.chatHistory);
+    this.deps.broadcaster.chat(room, msg);
+  }
+
+  private requireRoom(code: string): Room {
+    const room = this.rooms.get(code);
+    if (!room) throw new GameError('room_not_found');
+    return room;
+  }
+
+  private clearDisconnectTimer(playerId: string): void {
+    const t = this.disconnectTimers.get(playerId);
+    if (t) clearTimeout(t);
+    this.disconnectTimers.delete(playerId);
+  }
+
+  private destroyRoom(code: string): void {
+    const t = this.deadlineTimers.get(code);
+    if (t) clearTimeout(t);
+    this.deadlineTimers.delete(code);
+    const room = this.rooms.get(code);
+    room?.players.forEach((p) => this.clearDisconnectTimer(p.id));
+    this.rooms.delete(code);
+    this.deps.logger.info({ room: code }, 'sala encerrada');
+  }
+
+  private generateCode(): string {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      let code = '';
+      for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
+        code += ROOM_CODE_ALPHABET[this.deps.random.int(ROOM_CODE_ALPHABET.length)];
+      }
+      if (!this.rooms.has(code)) return code;
+    }
+    throw new GameError('internal', 'Não foi possível gerar um código de sala.');
+  }
+
+  private sweep(): void {
+    const now = this.deps.clock.now();
+    for (const room of this.rooms.values()) {
+      const anyoneOnline = [...room.players.values()].some((p) => p.connected);
+      const idle = now - room.lastActivityAt;
+      if ((!anyoneOnline && idle > IDLE_ROOM_TTL_MS) || now - room.createdAt > MAX_ROOM_AGE_MS) {
+        this.destroyRoom(room.code);
+      }
+    }
+  }
+}

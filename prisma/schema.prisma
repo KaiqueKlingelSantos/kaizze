@@ -1,0 +1,101 @@
+// KAIZZE — modelo de dados
+// Migrações: `npm run db:migrate` (dev) / `npm run db:deploy` (produção)
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Conta autenticada (reservado para autenticação futura).
+/// Um perfil de convidado pode ser vinculado a uma conta sem perder o histórico.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  profile      Profile?
+}
+
+/// Perfil de jogador. Funciona sem cadastro: identificado por um token
+/// aleatório guardado no navegador (armazenamos apenas o hash SHA-256).
+model Profile {
+  id               String              @id @default(cuid())
+  tokenHash        String              @unique
+  nickname         String
+  avatar           String
+  gamesPlayed      Int                 @default(0)
+  gamesAsSpy       Int                 @default(0)
+  winsInvestigator Int                 @default(0)
+  winsSpy          Int                 @default(0)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  lastSeenAt       DateTime            @default(now())
+  userId           String?             @unique
+  user             User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  participations   MatchParticipant[]
+}
+
+enum Team {
+  investigators
+  spies
+}
+
+model Match {
+  id           String             @id
+  roomCode     String
+  locationId   String
+  locationName String
+  categoryName String
+  mode         String
+  winner       Team
+  reason       String
+  playerCount  Int
+  spyCount     Int
+  questions    Int
+  votingRounds Int
+  durationSec  Int
+  startedAt    DateTime
+  endedAt      DateTime           @default(now())
+  participants MatchParticipant[]
+
+  @@index([endedAt])
+}
+
+model MatchParticipant {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  profileId String?
+  profile   Profile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  nickname  String
+  wasSpy    Boolean
+  won       Boolean
+
+  @@index([profileId])
+  @@index([matchId])
+}
+
+/// Locais jogáveis. Novos locais podem ser inseridos aqui sem alterar código.
+model Location {
+  id          String   @id
+  name        String
+  categoryId  String
+  description String?
+  roles       String[]
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([categoryId])
+}
+
+model LocationCategory {
+  id    String @id
+  name  String
+  order Int    @default(0)
+}
