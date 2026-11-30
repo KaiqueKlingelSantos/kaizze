@@ -7,3 +7,6 @@ coverage
 *.log
 .DS_Store
 /scripts/.screens
+
+# Cópia acidental do repositório dentro dele mesmo (ex.: git clone no Codespace)
+/kaizze/
