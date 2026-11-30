@@ -36,7 +36,7 @@ Opção B — manual: *New → Web Service → repositório*:
 | --- | --- |
 | Runtime | Node |
 | Build Command | `npm ci --include=dev && npx prisma generate && npm run build --workspace @kaizze/backend` |
-| Start Command | `npx prisma migrate deploy && npx tsx prisma/seed.ts && node backend/dist/index.js` |
+| Start Command | `sh scripts/render-start.sh` |
 | Health Check Path | `/health` |
 
 Variáveis de ambiente:

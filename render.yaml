@@ -7,7 +7,7 @@ services:
     plan: free
     region: virginia
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build --workspace @kaizze/backend
-    startCommand: npx prisma migrate deploy && npx tsx prisma/seed.ts && node backend/dist/index.js
+    startCommand: sh scripts/render-start.sh
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
