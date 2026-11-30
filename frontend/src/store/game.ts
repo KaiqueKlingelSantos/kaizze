@@ -6,6 +6,23 @@ import { storage } from '@/lib/storage';
 
 type Connection = 'idle' | 'connecting' | 'online' | 'reconnecting';
 
+/**
+ * Tolera um servidor de versão anterior (ex.: durante uma publicação, quando a
+ * página nova chega antes do servidor novo): preenche campos que ele não envia.
+ */
+function normalize(state: PublicRoomState): PublicRoomState {
+  return {
+    ...state,
+    scores: state.scores ?? {},
+    settings: {
+      ...state.settings,
+      poolSize: state.settings.poolSize ?? 24,
+      spyLastChance: state.settings.spyLastChance ?? true,
+    },
+    match: state.match ? { ...state.match, lastChance: state.match.lastChance ?? null } : null,
+  };
+}
+
 interface GameStore {
   connection: Connection;
   presence: { online: number; rooms: number } | null;
@@ -41,7 +58,7 @@ export const useGame = create<GameStore>((set, get) => ({
 
   adopt({ session, state }) {
     storage.session.set(session);
-    set({ session, state, clockOffset: state.serverNow - Date.now() });
+    set({ session, state: normalize(state), clockOffset: state.serverNow - Date.now() });
   },
 
   async leave() {
@@ -94,7 +111,7 @@ export function connectRealtime() {
   socket.io.on('reconnect_attempt', () => useGame.setState({ connection: 'reconnecting' }));
 
   socket.on('room:state', (state) =>
-    useGame.setState({ state, clockOffset: state.serverNow - Date.now() }),
+    useGame.setState({ state: normalize(state), clockOffset: state.serverNow - Date.now() }),
   );
   socket.on('game:role', (role) => useGame.setState({ role }));
   socket.on('game:myVote', ({ targetId }) => useGame.setState({ myVote: targetId }));
