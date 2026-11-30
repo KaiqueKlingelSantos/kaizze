@@ -28,15 +28,15 @@ Alternativas: Neon (serverless, Free generoso), Railway PostgreSQL (crédito men
 
 ## 2. Backend — Render
 
-Opção A — Blueprint: *New → Blueprint*, aponte para o repositório; o `render.yaml` cria o serviço.
+Opção A — Blueprint (recomendado): *New → Blueprint*, aponte para o repositório. O `render.yaml` cria o serviço com tudo configurado; o Render só pede `CORS_ORIGINS` e `DATABASE_URL`.
 
 Opção B — manual: *New → Web Service → repositório*:
 
 | Campo | Valor |
 | --- | --- |
-| Runtime | Docker |
-| Dockerfile Path | `backend/Dockerfile` |
-| Docker Context | `.` |
+| Runtime | Node |
+| Build Command | `npm ci --include=dev && npx prisma generate && npm run build --workspace @kaizze/backend` |
+| Start Command | `npx prisma migrate deploy && npx tsx prisma/seed.ts && node backend/dist/index.js` |
 | Health Check Path | `/health` |
 
 Variáveis de ambiente:
@@ -44,13 +44,16 @@ Variáveis de ambiente:
 | Variável | Valor |
 | --- | --- |
 | `NODE_ENV` | `production` |
+| `NODE_VERSION` | `22` |
 | `DATABASE_URL` | URL do Supabase |
 | `CORS_ORIGINS` | `https://seu-app.vercel.app` (adicione domínios próprios separados por vírgula) |
 | `TRUST_PROXY` | `1` |
 
-O Render injeta `PORT` automaticamente. Teste em `https://<serviço>.onrender.com/health` — deve responder `"database":"up"`.
+O `--include=dev` é necessário: com `NODE_ENV=production` o npm pularia as ferramentas de build (Prisma CLI, tsup, tsx). O comando de início aplica migrações e carrega os locais antes de subir o servidor. O Render injeta `PORT` automaticamente. Teste em `https://<serviço>.onrender.com/health` — deve responder `"database":"up"`.
 
-**Limites do Free do Render:** o serviço hiberna após ~15 min sem tráfego e leva ~30–60 s para acordar (o primeiro acesso fica lento); 750 h/mês. Um redeploy ou hibernação encerra as salas em andamento (elas vivem em memória). Para evitar hibernação, use um plano pago ($7/mês) ou Railway.
+**Limites do Free do Render:** o serviço hiberna após ~15 min sem tráfego e leva ~30–60 s para acordar (o primeiro acesso fica lento); 750 h/mês. Um redeploy ou hibernação encerra as salas em andamento (elas vivem em memória). Para reduzir a hibernação, use um monitor de uptime (ver abaixo) ou um plano pago.
+
+> O `backend/Dockerfile` continua disponível para Railway, Fly.io ou VPS.
 
 ### Alternativa — Railway
 

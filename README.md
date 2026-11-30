@@ -220,7 +220,7 @@ Arquitetura recomendada, toda com planos gratuitos:
 | Parte | Serviço | Observação |
 | --- | --- | --- |
 | Frontend | **Vercel** ou **Cloudflare Pages** | Estático; `vercel.json` e `_redirects` já tratam as rotas da SPA |
-| Backend | **Render** (Docker) ou **Railway** | Precisa de WebSocket persistente — não use funções serverless |
+| Backend | **Render** (Node) ou **Railway** | Precisa de WebSocket persistente — não use funções serverless |
 | Banco | **Supabase** PostgreSQL | Use a connection string do *Session pooler* |
 
 Passo a passo completo, limitações dos planos gratuitos e checklist em **[docs/DEPLOY.md](docs/DEPLOY.md)**.
@@ -228,7 +228,7 @@ Passo a passo completo, limitações dos planos gratuitos e checklist em **[docs
 Resumo:
 
 1. Crie o banco no Supabase e copie a `DATABASE_URL`.
-2. Publique o backend no Render usando `render.yaml` (ou "New Web Service → Docker", `backend/Dockerfile`, contexto `.`). Defina `DATABASE_URL`, `CORS_ORIGINS` e `TRUST_PROXY=1`. O container aplica migrações e seed ao iniciar.
+2. Publique o backend no Render com *New → Blueprint* (usa o `render.yaml`, runtime Node). Informe `DATABASE_URL` e `CORS_ORIGINS`. O serviço aplica migrações e carrega os locais ao iniciar.
 3. Publique o frontend na Vercel com *Root Directory* `frontend`, build `npm run build` e `VITE_SERVER_URL=https://<seu-backend>.onrender.com`.
 4. Volte ao backend e coloque a URL final do frontend em `CORS_ORIGINS`.
 
