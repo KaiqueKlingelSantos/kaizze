@@ -27,6 +27,7 @@ try {
   for (let i = 0; i < NAMES.length; i++) {
     const ctx = await browser.newContext({
       viewport: i === 4 ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      deviceScaleFactor: 2,
     });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${NAMES[i]}: ${e.message}`));
