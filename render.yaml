@@ -1,16 +1,19 @@
-# Blueprint do Render para o backend (WebSocket persistente).
+# Blueprint do Render para o backend (Node nativo, WebSocket persistente).
 # Banco: recomenda-se Supabase (gratuito sem expiração); cole a URL em DATABASE_URL.
 services:
   - type: web
     name: kaizze-backend
-    runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: .
+    runtime: node
     plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build --workspace @kaizze/backend
+    startCommand: npx prisma migrate deploy && npx tsx prisma/seed.ts && node backend/dist/index.js
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: TRUST_PROXY
         value: "1"
       - key: CORS_ORIGINS
