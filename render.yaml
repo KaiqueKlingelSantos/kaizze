@@ -5,7 +5,7 @@ services:
     name: kaizze-backend
     runtime: node
     plan: free
-    region: oregon
+    region: virginia
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build --workspace @kaizze/backend
     startCommand: npx prisma migrate deploy && npx tsx prisma/seed.ts && node backend/dist/index.js
     healthCheckPath: /health
