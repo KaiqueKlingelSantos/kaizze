@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ChatMessage, JoinedPayload, PrivateRole, PublicRoomState, SessionCredentials } from '@kaizze/shared';
+import type { ChatMessage, JoinedPayload, PrivateRole, PublicRoomState, Reaction, SessionCredentials } from '@kaizze/shared';
 import { LIMITS } from '@kaizze/shared';
 import { request, socket } from '@/lib/socket';
 import { storage } from '@/lib/storage';
@@ -18,6 +18,8 @@ interface GameStore {
   clockOffset: number;
   notice: string | null;
   resuming: boolean;
+  /** Reações visíveis agora, por jogador (somem sozinhas). */
+  reactions: Record<string, { emoji: Reaction; key: number }>;
 
   adopt(payload: JoinedPayload): void;
   leave(): Promise<void>;
@@ -35,6 +37,7 @@ export const useGame = create<GameStore>((set, get) => ({
   clockOffset: 0,
   notice: null,
   resuming: false,
+  reactions: {},
 
   adopt({ session, state }) {
     storage.session.set(session);
@@ -100,6 +103,18 @@ export function connectRealtime() {
     useGame.setState((s) => ({ chat: [...s.chat, msg].slice(-LIMITS.chatHistory) })),
   );
   socket.on('presence:count', (presence) => useGame.setState({ presence }));
+  socket.on('room:reaction', ({ playerId, emoji, at }) => {
+    const key = at + Math.random();
+    useGame.setState((s) => ({ reactions: { ...s.reactions, [playerId]: { emoji, key } } }));
+    window.setTimeout(() => {
+      useGame.setState((s) => {
+        if (s.reactions[playerId]?.key !== key) return s;
+        const next = { ...s.reactions };
+        delete next[playerId];
+        return { reactions: next };
+      });
+    }, 3200);
+  });
   socket.on('room:kicked', ({ reason }) => {
     storage.session.set(null);
     useGame.setState({ session: null, state: null, role: null, chat: [], notice: reason });

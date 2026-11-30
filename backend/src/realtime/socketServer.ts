@@ -7,6 +7,7 @@ import {
   createRoomSchema,
   guessSchema,
   joinRoomSchema,
+  reactionSchema,
   resumeSchema,
   settingsPatchSchema,
   targetSchema,
@@ -60,6 +61,9 @@ export function createBroadcaster(getIo: () => IO, catalog: LocationCatalog, clo
     chat(room, msg) {
       getIo().to(channel(room.code)).emit('chat:message', msg);
     },
+    reaction(room, event) {
+      getIo().to(channel(room.code)).emit('room:reaction', event);
+    },
     detach(socketId, roomCode, reason) {
       const socket = getIo().sockets.sockets.get(socketId);
       if (!socket) return;
@@ -88,6 +92,7 @@ export function attachSocketServer(
     action: { capacity: 12, refillPerSecond: 4 },
     join: { capacity: 6, refillPerSecond: 0.2 },
     chat: { capacity: 5, refillPerSecond: 0.5 },
+    react: { capacity: 6, refillPerSecond: 1 },
   });
   const connectionsPerIp = new Map<string, number>();
 
@@ -122,7 +127,7 @@ export function attachSocketServer(
     function on<P, R>(
       event: keyof ClientToServerEvents,
       schema: ZodType<P, z.ZodTypeDef, unknown>,
-      bucket: 'action' | 'join' | 'chat',
+      bucket: 'action' | 'join' | 'chat' | 'react',
       handler: (payload: P) => R | Promise<R>,
     ) {
       socket.on(event as never, (async (raw: unknown, ack: unknown) => {
@@ -203,6 +208,14 @@ export function attachSocketServer(
     on('room:toLobby', empty, 'action', () => {
       const m = member();
       manager.act(m.code, m.playerId, (e, room) => e.toLobby(room, m.playerId));
+    });
+    on('room:resetScores', empty, 'action', () => {
+      const m = member();
+      manager.act(m.code, m.playerId, (e, room) => e.resetScores(room, m.playerId));
+    });
+    on('game:react', reactionSchema, 'react', (p) => {
+      const m = member();
+      manager.react(m.code, m.playerId, p.emoji);
     });
     on('game:start', empty, 'action', () => {
       const m = member();

@@ -1,6 +1,6 @@
 import type { AvatarId, GameMode, TieRule } from './constants';
 
-export type Phase = 'lobby' | 'reveal' | 'investigation' | 'voting' | 'result';
+export type Phase = 'lobby' | 'reveal' | 'investigation' | 'voting' | 'last_chance' | 'result';
 
 export interface GameSettings {
   maxPlayers: number;
@@ -11,6 +11,10 @@ export interface GameSettings {
   allowEarlyVote: boolean;
   voteSeconds: number;
   tieRule: TieRule;
+  /** Quantos locais aparecem na lista da partida (sorteados entre as categorias). */
+  poolSize: number;
+  /** Espião acusado ganha uma última tentativa de acertar o local. */
+  spyLastChance: boolean;
 }
 
 export interface PublicPlayer {
@@ -48,7 +52,8 @@ export type ResultReason =
   | 'no_consensus'
   | 'spy_guessed'
   | 'spy_wrong_guess'
-  | 'spy_left';
+  | 'spy_left'
+  | 'spy_last_guess';
 
 export interface VoteTallyEntry {
   playerId: string;
@@ -65,6 +70,8 @@ export interface MatchResult {
   tally: VoteTallyEntry[];
   /** Votos individuais, revelados apenas após o encerramento. */
   votes: Record<string, string>;
+  /** Pontos ganhos nesta partida, por jogador. */
+  points: Record<string, number>;
   stats: {
     durationSec: number;
     questions: number;
@@ -87,6 +94,8 @@ export interface PublicMatch {
   turn: TurnState | null;
   voting: PublicVoting | null;
   earlyVoteUsedBy: string[];
+  /** Espião acusado tentando acertar o local antes do resultado. */
+  lastChance: { spyId: string; endsAt: number } | null;
   result: MatchResult | null;
 }
 
@@ -97,6 +106,8 @@ export interface PublicRoomState {
   settings: GameSettings;
   players: PublicPlayer[];
   match: PublicMatch | null;
+  /** Placar acumulado da sala (pontos por jogador). */
+  scores: Record<string, number>;
   serverNow: number;
 }
 
@@ -159,4 +170,13 @@ export interface MatchHistoryEntry {
   reason: ResultReason;
   playerCount: number;
   durationSec: number;
+}
+
+export const REACTIONS = ['🤔', '😂', '😱', '👀', '🤫', '👏'] as const;
+export type Reaction = (typeof REACTIONS)[number];
+
+export interface ReactionEvent {
+  playerId: string;
+  emoji: Reaction;
+  at: number;
 }

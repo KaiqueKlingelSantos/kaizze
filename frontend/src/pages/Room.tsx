@@ -14,6 +14,7 @@ import { RevealScreen } from '@/components/game/screens/RevealScreen';
 import { InvestigationScreen } from '@/components/game/screens/InvestigationScreen';
 import { VotingScreen } from '@/components/game/screens/VotingScreen';
 import { ResultScreen } from '@/components/game/screens/ResultScreen';
+import { LastChanceScreen } from '@/components/game/screens/LastChanceScreen';
 import { Button } from '@/components/ui/Button';
 import { FileLabel, Panel } from '@/components/ui/primitives';
 import { toast } from '@/components/ui/Toast';
@@ -28,6 +29,7 @@ const SCREENS = {
   reveal: RevealScreen,
   investigation: InvestigationScreen,
   voting: VotingScreen,
+  last_chance: LastChanceScreen,
   result: ResultScreen,
 } as const;
 
@@ -66,6 +68,7 @@ function sceneFor(state: PublicRoomState): Scene {
     case 'investigation':
       return 'office';
     case 'voting':
+    case 'last_chance':
       return 'interrogation';
     case 'result':
       return state.match?.result?.winner === 'spies' ? 'city-violet' : 'city-dawn';
@@ -88,6 +91,8 @@ function introFor(state: PublicRoomState): IntroCopy | null {
       return m?.voting?.kind === 'early'
         ? { title: 'Votação convocada', subtitle: `${name(m.voting.calledBy)} acha que sabe quem é o espião`, tone: 'warn' }
         : { title: 'O tempo acabou', subtitle: 'Hora de apontar o espião', tone: 'warn' };
+    case 'last_chance':
+      return { title: 'Espião descoberto!', subtitle: `${name(m?.lastChance?.spyId)} tem 30 segundos para acertar o local`, tone: 'violet' };
     default:
       return null;
   }

@@ -1,4 +1,4 @@
-import type { ChatMessage, PrivateRole, PublicRoomState, SessionCredentials } from './types';
+import type { ChatMessage, PrivateRole, PublicRoomState, Reaction, ReactionEvent, SessionCredentials } from './types';
 import type { CreateRoomInput, JoinRoomInput, SettingsPatch } from './schemas';
 
 export type ErrorCode =
@@ -40,6 +40,8 @@ export interface ClientToServerEvents {
   'room:kick': (payload: { targetId: string }, ack: AckFn) => void;
   'room:settings': (payload: SettingsPatch, ack: AckFn) => void;
   'room:toLobby': (payload: Record<string, never>, ack: AckFn) => void;
+  'room:resetScores': (payload: Record<string, never>, ack: AckFn) => void;
+  'game:react': (payload: { emoji: Reaction }, ack: AckFn) => void;
   'game:start': (payload: Record<string, never>, ack: AckFn) => void;
   'game:ready': (payload: Record<string, never>, ack: AckFn) => void;
   'game:ask': (payload: { targetId: string }, ack: AckFn) => void;
@@ -60,4 +62,5 @@ export interface ServerToClientEvents {
   'chat:message': (msg: ChatMessage) => void;
   'chat:history': (msgs: ChatMessage[]) => void;
   'presence:count': (payload: { online: number; rooms: number }) => void;
+  'room:reaction': (payload: ReactionEvent) => void;
 }

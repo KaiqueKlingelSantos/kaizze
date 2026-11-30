@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AVATAR_IDS, GAME_MODES, LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, TIE_RULES } from './constants';
+import { REACTIONS } from './types';
 
 /** Remove caracteres de controle, de largura zero e normaliza espaços. */
 export function sanitizeText(input: string): string {
@@ -43,6 +44,8 @@ export const settingsSchema = z
     allowEarlyVote: z.boolean(),
     voteSeconds: z.number().int().min(LIMITS.voteSeconds.min).max(LIMITS.voteSeconds.max),
     tieRule: z.enum(TIE_RULES),
+    poolSize: z.number().int().min(LIMITS.poolSize.min).max(LIMITS.poolSize.max),
+    spyLastChance: z.boolean(),
   })
   .strict();
 
@@ -78,6 +81,8 @@ export const chatSchema = z
 export const profileUpdateSchema = z
   .object({ nickname: nicknameSchema.optional(), avatar: avatarSchema.optional() })
   .strict();
+
+export const reactionSchema = z.object({ emoji: z.enum(REACTIONS) }).strict();
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type JoinRoomInput = z.infer<typeof joinRoomSchema>;

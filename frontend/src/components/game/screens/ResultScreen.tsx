@@ -2,9 +2,13 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { ResultReason } from '@kaizze/shared';
-import { Avatar } from '@/components/brand/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/primitives';
+import { MagnifierArt } from '@/components/brand/Illustrations';
+import { Character } from '@/components/game/Character';
+import { Confetti } from '@/components/game/Confetti';
+import { Scoreboard } from '@/components/game/Scoreboard';
+import { ReactionBar } from '@/components/game/ReactionBar';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
@@ -12,12 +16,13 @@ import { cn, formatDuration } from '@/lib/cn';
 import { useGame } from '@/store/game';
 
 const REASONS: Record<ResultReason, string> = {
-  spy_caught: 'A votação acusou o espião.',
+  spy_caught: 'A votação desmascarou o espião.',
   wrong_accusation: 'A votação acusou um inocente.',
-  no_consensus: 'Sem acusação definida a tempo.',
-  spy_guessed: 'O espião descobriu o local.',
+  no_consensus: 'Ninguém foi acusado a tempo.',
+  spy_guessed: 'O espião descobriu o local secreto.',
   spy_wrong_guess: 'O espião arriscou o local e errou.',
   spy_left: 'O espião abandonou a partida.',
+  spy_last_guess: 'Descoberto, o espião acertou o local na última chance!',
 };
 
 const ease = [0.25, 1, 0.5, 1] as const;
@@ -34,133 +39,158 @@ export function ResultScreen() {
 
   const investigatorsWon = result.winner === 'investigators';
   const iWasSpy = result.spyIds.includes(myId);
-  const iWon = investigatorsWon !== iWasSpy && !!role;
+  const iWon = !!role && investigatorsWon !== iWasSpy;
   const maxVotes = Math.max(1, ...result.tally.map((t) => t.votes));
   const voteEntries = Object.entries(result.votes);
   const guessed = result.guessedLocationId ? match.locationPool.find((l) => l.id === result.guessedLocationId) : null;
 
   return (
-    <div className="mx-auto max-w-[980px]">
-      {/* Veredito */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col items-center text-center"
-      >
-        <div className="label-file">Caso encerrado</div>
+    <div className="mx-auto max-w-[1040px]">
+      {iWon && <Confetti />}
+
+      {/* Revelação do espião com carimbo */}
+      <div className="flex flex-col items-center text-center">
+        <div className="text-[13px] font-semibold text-fg-muted">Caso encerrado</div>
+        <div className="relative mt-6 flex flex-wrap items-end justify-center gap-8">
+          {result.spyIds.map((id, i) => {
+            const p = byId.get(id);
+            return (
+              <motion.div
+                key={id}
+                initial={{ opacity: 0, y: 30, scale: 0.8 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.2 + i * 0.15, type: 'spring', stiffness: 220, damping: 18 }}
+                className="relative"
+              >
+                <div aria-hidden className="absolute -inset-12 rounded-full bg-[radial-gradient(circle,rgb(255_233_168/0.22),transparent_65%)]" />
+                <Character
+                  playerId={id}
+                  avatar={p?.avatar ?? 'agente'}
+                  size={140}
+                  mood={investigatorsWon ? 'selected' : 'answering'}
+                  label={`${name(id)}${id === myId ? ' (você)' : ''}`}
+                  sublabel="era o espião"
+                />
+                <div
+                  className={cn(
+                    'kz-stamp absolute bottom-10 left-[58%] whitespace-nowrap rounded-xl border-4 bg-ink-950/85 px-3 py-1 font-display text-xl font-extrabold tracking-wide sm:text-2xl',
+                    investigatorsWon ? 'border-danger text-danger' : 'border-violet text-violet',
+                  )}
+                  style={{ animationDelay: `${0.7 + i * 0.15}s` }}
+                >
+                  {investigatorsWon ? 'CAPTURADO!' : 'ESCAPOU!'}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
         <motion.h1
-          initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.8, ease, delay: 0.1 }}
-          className="mt-4 text-[clamp(36px,6.2vw,68px)] font-extrabold leading-[1] tracking-[-0.035em]"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease, delay: 1.1 }}
+          className="mt-8 text-[clamp(34px,5.6vw,60px)] font-extrabold leading-none"
         >
           {investigatorsWon ? (
             <>
-              Investigadores <span className="text-signal">venceram.</span>
+              Investigadores <span className="text-signal">venceram!</span>
             </>
           ) : (
             <>
               {result.spyIds.length > 1 ? 'Os espiões' : 'O espião'}{' '}
-              <span className="text-violet">
-                {result.spyIds.length > 1 ? 'venceram.' : 'venceu.'}
-              </span>
+              <span className="text-violet">{result.spyIds.length > 1 ? 'venceram!' : 'venceu!'}</span>
             </>
           )}
         </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-4 text-[15px] text-fg-muted"
-        >
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }} className="mt-3 text-[15px] text-fg-muted">
           {REASONS[result.reason]}
           {role && (
-            <span className={cn('ml-2 font-medium', iWon ? 'text-ok' : 'text-fg-subtle')}>
-              {iWon ? 'Você venceu.' : 'Você perdeu.'}
-            </span>
+            <span className={cn('ml-2 font-semibold', iWon ? 'text-ok' : 'text-fg-subtle')}>{iWon ? 'Você venceu!' : 'Você perdeu.'}</span>
           )}
         </motion.p>
-      </motion.div>
-
-      {/* Revelações */}
-      <div className="mt-12 grid gap-4 md:grid-cols-2">
-        <Reveal delay={0.7} label={result.spyIds.length > 1 ? 'Os espiões eram' : 'O espião era'} tone="violet">
-          <div className="flex flex-col gap-3">
-            {result.spyIds.map((id) => {
-              const p = byId.get(id);
-              return (
-                <div key={id} className="flex items-center gap-3">
-                  {p ? <Avatar id={p.avatar} size={76} /> : <span className="size-[76px] rounded-[18px] bg-white/5" />}
-                  <RedactReveal delay={1.0} className="text-[26px] font-medium tracking-[-0.025em]">
-                    {name(id)}
-                    {id === myId && <span className="ml-2 align-middle text-sm font-normal text-fg-subtle">(você)</span>}
-                  </RedactReveal>
-                </div>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.85} label="O local era" tone="signal">
-          <RedactReveal delay={1.25} className="font-display text-[34px] font-bold leading-none tracking-[-0.02em]">
-            {result.location.name}
-          </RedactReveal>
-          <div className="mt-2 text-[13px] text-fg-subtle">{result.location.category}</div>
-          {guessed && (
-            <div className="mt-3 text-[13px] text-fg-muted">
-              Palpite do espião: <span className={result.reason === 'spy_guessed' ? 'text-ok' : 'text-danger'}>{guessed.name}</span>
-            </div>
-          )}
-        </Reveal>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-12">
-        {/* Votação */}
+      {/* Local + placar */}
+      <div className="mt-10 grid gap-4 md:grid-cols-12">
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 0.5, ease }}
+          transition={{ delay: 1.6, duration: 0.5, ease }}
+          className="md:col-span-5"
+        >
+          <div className="relative h-full overflow-hidden rounded-[var(--radius-card)] bg-signal-deep p-6 shadow-[0_4px_0_rgb(4_6_14/0.55)]">
+            <div
+              aria-hidden
+              className="absolute inset-0 opacity-20"
+              style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1.2px, transparent 0)', backgroundSize: '16px 16px' }}
+            />
+            <div className="relative text-[13px] font-semibold text-white/75">O local secreto era</div>
+            <div className="relative mt-2 font-display text-[34px] font-extrabold leading-tight text-white">{result.location.name}</div>
+            <div className="relative mt-1 text-[13px] text-white/70">{result.location.category}</div>
+            <div aria-hidden className="absolute -bottom-4 -right-2 rotate-[-12deg] opacity-90">
+              <MagnifierArt size={150} />
+            </div>
+            {guessed && (
+              <div className="relative mt-4 inline-flex rounded-full bg-ink-950/40 px-3 py-1 text-[13px] text-white">
+                Palpite do espião:&nbsp;
+                <span className={result.reason === 'spy_guessed' || result.reason === 'spy_last_guess' ? 'text-ok' : 'text-[#ffb3ba]'}>
+                  {guessed.name}
+                </span>
+              </div>
+            )}
+          </div>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.75, duration: 0.5, ease }}
           className="md:col-span-7"
         >
+          <Scoreboard players={state.players} scores={state.scores} deltas={result.points} myId={myId} className="h-full" />
+        </motion.div>
+      </div>
+
+      {/* Votação + estatísticas */}
+      <div className="mt-4 grid gap-4 md:grid-cols-12">
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.9, duration: 0.5, ease }} className="md:col-span-7">
           <Panel className="h-full p-5 sm:p-6">
-            <div className="label-file">Resultado da votação</div>
+            <h3 className="text-[17px]">Resultado da votação</h3>
             {voteEntries.length === 0 ? (
               <p className="mt-4 text-sm text-fg-subtle">Nenhum voto registrado nesta partida.</p>
             ) : (
               <>
-                <ul className="mt-5 space-y-3">
+                <ul className="mt-4 space-y-3">
                   {result.tally
                     .filter((t) => t.votes > 0)
                     .map((t, i) => {
                       const spy = result.spyIds.includes(t.playerId);
                       return (
                         <li key={t.playerId} className="grid grid-cols-[110px_1fr_28px] items-center gap-3 sm:grid-cols-[140px_1fr_28px]">
-                          <span className="truncate text-[13.5px]">
+                          <span className="truncate text-[13.5px] font-semibold">
                             {name(t.playerId)}
                             {spy && <span className="ml-1.5 text-[11px] text-violet">espião</span>}
                           </span>
-                          <div className="h-2 overflow-hidden rounded-full bg-white/[0.05]">
+                          <div className="h-3 overflow-hidden rounded-full bg-white/[0.06]">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${(t.votes / maxVotes) * 100}%` }}
-                              transition={{ delay: 1.7 + i * 0.08, duration: 0.6, ease }}
+                              transition={{ delay: 2.1 + i * 0.08, duration: 0.6, ease }}
                               className={cn('h-full rounded-full', spy ? 'bg-violet' : 'bg-fg-subtle')}
                             />
                           </div>
-                          <span className="text-right font-mono text-[13px] tabular-nums">{t.votes}</span>
+                          <span className="text-right font-display text-[15px] font-bold tabular-nums">{t.votes}</span>
                         </li>
                       );
                     })}
                 </ul>
-                <div className="mt-6 border-t border-[var(--line)] pt-4">
-                  <div className="label-file mb-3">Quem votou em quem</div>
+                <div className="mt-5 border-t border-[var(--line)] pt-4">
+                  <div className="label-file mb-2">Quem votou em quem</div>
                   <ul className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">
                     {voteEntries.map(([voter, target]) => (
                       <li key={voter} className="flex items-center gap-1.5 text-fg-muted">
                         <span className="truncate text-fg">{name(voter)}</span>
                         <span className="text-fg-subtle">→</span>
-                        <span className={cn('truncate', result.spyIds.includes(target) ? 'text-violet' : '')}>{name(target)}</span>
+                        <span className={cn('truncate', result.spyIds.includes(target) && 'text-violet')}>{name(target)}</span>
                       </li>
                     ))}
                   </ul>
@@ -169,107 +199,70 @@ export function ResultScreen() {
             )}
           </Panel>
         </motion.div>
-
-        {/* Estatísticas */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.6, duration: 0.5, ease }}
-          className="md:col-span-5"
-        >
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2, duration: 0.5, ease }} className="md:col-span-5">
           <Panel className="h-full p-5 sm:p-6">
-            <div className="label-file">Estatísticas da rodada</div>
-            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--line)]">
-              <Stat label="Duração" value={formatDuration(result.stats.durationSec)} />
-              <Stat label="Perguntas" value={String(result.stats.questions)} />
-              <Stat label="Rodadas" value={String(result.stats.rounds)} />
-              <Stat label="Votações" value={String(result.stats.votingRounds)} />
+            <h3 className="text-[17px]">Estatísticas da rodada</h3>
+            <dl className="mt-4 grid grid-cols-2 gap-2">
+              {[
+                ['Duração', formatDuration(result.stats.durationSec)],
+                ['Perguntas', String(result.stats.questions)],
+                ['Rodadas', String(result.stats.rounds)],
+                ['Votações', String(result.stats.votingRounds)],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-ink-950/60 p-3.5">
+                  <dt className="text-[12px] font-semibold text-fg-subtle">{label}</dt>
+                  <dd className="mt-1 font-display text-[22px] font-extrabold tabular-nums">{value}</dd>
+                </div>
+              ))}
             </dl>
-            <p className="mt-4 text-[12.5px] text-fg-subtle">
-              {state.players.length} na sala · modo {state.settings.mode === 'classic' ? 'clássico' : 'sem funções'}
-            </p>
           </Panel>
         </motion.div>
       </div>
 
-      {/* Ações */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.9 }}
-        className="mt-8 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center"
+        transition={{ delay: 2.2 }}
+        className="mt-8 flex flex-col items-center gap-4"
       >
-        {isHost ? (
-          <>
-            <Button variant="secondary" size="lg" icon={<ArrowLeft className="size-4" />} loading={toLobby.pending} onClick={() => toLobby.run()}>
-              Voltar ao lobby da sala
-            </Button>
-            <Button
-              variant="primary"
-              size="lg"
-              icon={<RotateCcw className="size-4" />}
-              loading={again.pending}
-              disabled={state.players.length < 3}
-              onClick={() => again.run()}
-            >
-              Jogar novamente
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button
-              variant="secondary"
-              size="lg"
-              icon={<ArrowLeft className="size-4" />}
-              onClick={async () => {
-                await leave();
-                navigate('/jogar');
-              }}
-            >
-              Voltar ao lobby
-            </Button>
-            <Button variant="primary" size="lg" icon={<RotateCcw className="size-4" />} disabled>
-              Jogar novamente — aguardando anfitrião
-            </Button>
-          </>
-        )}
+        <ReactionBar />
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          {isHost ? (
+            <>
+              <Button variant="secondary" size="lg" icon={<ArrowLeft className="size-4" />} loading={toLobby.pending} onClick={() => toLobby.run()}>
+                Voltar ao lobby da sala
+              </Button>
+              <Button
+                variant="primary"
+                size="lg"
+                icon={<RotateCcw className="size-4" />}
+                loading={again.pending}
+                disabled={state.players.length < 3}
+                onClick={() => again.run()}
+              >
+                Jogar novamente
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="secondary"
+                size="lg"
+                icon={<ArrowLeft className="size-4" />}
+                onClick={async () => {
+                  await leave();
+                  navigate('/jogar');
+                }}
+              >
+                Voltar ao lobby
+              </Button>
+              <Button variant="primary" size="lg" icon={<RotateCcw className="size-4" />} disabled>
+                Jogar novamente — aguardando anfitrião
+              </Button>
+            </>
+          )}
+        </div>
       </motion.div>
-    </div>
-  );
-}
-
-function Reveal({ label, children, delay, tone }: { label: string; children: React.ReactNode; delay: number; tone: 'signal' | 'violet' }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.6, ease }}>
-      <div className="relative h-full overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-ink-900/70 p-6">
-        <div className={cn('label-file relative', tone === 'signal' ? '!text-signal' : '!text-violet')}>{label}</div>
-        <div className="relative mt-5">{children}</div>
-      </div>
-    </motion.div>
-  );
-}
-
-/** Texto que surge debaixo de uma tarja de censura. */
-function RedactReveal({ children, delay, className }: { children: React.ReactNode; delay: number; className?: string }) {
-  return (
-    <span className={cn('relative inline-block', className)}>
-      {children}
-      <motion.span
-        aria-hidden
-        initial={{ scaleX: 1 }}
-        animate={{ scaleX: 0 }}
-        transition={{ delay, duration: 0.55, ease: [0.7, 0, 0.3, 1] }}
-        className="absolute inset-y-[8%] -inset-x-1 origin-right rounded-[3px] bg-fg"
-      />
-    </span>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-ink-950/80 p-4">
-      <dt className="label-file !text-[10px]">{label}</dt>
-      <dd className="mt-1.5 font-mono text-[20px] tabular-nums">{value}</dd>
     </div>
   );
 }

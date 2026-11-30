@@ -1,5 +1,7 @@
 import {
+  LAST_CHANCE_MS,
   REVEAL_TIMEOUT_MS,
+  SCORING,
   maxSpiesFor,
   type MatchResult,
   type ResultReason,
@@ -63,6 +65,12 @@ export class GameEngine {
 
     const now = this.clock.now();
     const location = pick(pool, this.random);
+    // A lista da partida tem o local secreto + outros sorteados, até poolSize.
+    const decoys = shuffle(
+      pool.filter((l) => l.id !== location.id),
+      this.random,
+    ).slice(0, Math.max(0, room.settings.poolSize - 1));
+    const matchPool = [location, ...decoys];
     const ids = players.map((p) => p.id);
     const spyCount = Math.min(room.settings.spyCount, maxSpiesFor(ids.length));
     const spyIds = new Set(shuffle(ids, this.random).slice(0, spyCount));
@@ -78,7 +86,7 @@ export class GameEngine {
     room.match = {
       id: this.random.uuid(),
       location,
-      pool: pool.map((l) => ({ id: l.id, name: l.name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+      pool: matchPool.map((l) => ({ id: l.id, name: l.name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
       spyIds,
       characters,
       participantIds: shuffle(ids, this.random),
@@ -95,6 +103,7 @@ export class GameEngine {
       votingRounds: 0,
       earlyVotes: 0,
       earlyVoteUsedBy: new Set(),
+      lastChance: null,
       lastVotes: new Map(),
       result: null,
       recorded: false,
@@ -186,11 +195,20 @@ export class GameEngine {
   }
 
   guess(room: Room, playerId: string, locationId: string): EngineEvent[] {
-    this.requirePhase(room, 'investigation');
+    this.requirePhase(room, 'investigation', 'last_chance');
     const match = this.requireParticipant(room, playerId);
     if (!match.spyIds.has(playerId)) throw new GameError('not_spy');
     if (!match.pool.some((l) => l.id === locationId)) throw new GameError('invalid_payload', 'Local fora da lista.');
     const correct = locationId === match.location.id;
+
+    if (room.phase === 'last_chance') {
+      const last = match.lastChance!;
+      if (last.spyId !== playerId) throw new GameError('not_spy', 'Apenas o espião acusado pode tentar agora.');
+      return this.finish(room, match, correct ? 'spies' : 'investigators', correct ? 'spy_last_guess' : 'spy_caught', {
+        accusedId: last.accusedId,
+        guessedLocationId: locationId,
+      });
+    }
     return this.finish(room, match, correct ? 'spies' : 'investigators', correct ? 'spy_guessed' : 'spy_wrong_guess', {
       guessedLocationId: locationId,
     });
@@ -200,8 +218,15 @@ export class GameEngine {
 
   cancelMatch(room: Room, playerId: string): EngineEvent[] {
     this.requireHost(room, playerId);
-    this.requirePhase(room, 'reveal', 'investigation', 'voting');
+    this.requirePhase(room, 'reveal', 'investigation', 'voting', 'last_chance');
     return this.resetToLobby(room, 'O anfitrião encerrou a partida.');
+  }
+
+  resetScores(room: Room, playerId: string): EngineEvent[] {
+    this.requireHost(room, playerId);
+    this.requirePhase(room, 'lobby', 'result');
+    room.scores.clear();
+    return [{ type: 'system', text: 'O anfitrião zerou o placar.' }];
   }
 
   toLobby(room: Room, playerId: string): EngineEvent[] {
@@ -222,6 +247,8 @@ export class GameEngine {
         return m.endsAt;
       case 'voting':
         return m.voting?.endsAt ?? null;
+      case 'last_chance':
+        return m.lastChance?.endsAt ?? null;
       default:
         return null;
     }
@@ -241,6 +268,11 @@ export class GameEngine {
         ];
       case 'voting':
         return this.closeVoting(room, match);
+      case 'last_chance':
+        return [
+          { type: 'system', text: 'O tempo da última chance acabou.' },
+          ...this.finish(room, match, 'investigators', 'spy_caught', { accusedId: match.lastChance!.accusedId }),
+        ];
       default:
         return [];
     }
@@ -261,6 +293,10 @@ export class GameEngine {
   removeFromMatch(room: Room, playerId: string): EngineEvent[] {
     const match = room.match;
     if (!match || room.phase === 'result' || !match.participantIds.includes(playerId)) return [];
+
+    if (room.phase === 'last_chance' && match.lastChance?.spyId === playerId) {
+      return this.finish(room, match, 'investigators', 'spy_caught', { accusedId: match.lastChance.accusedId });
+    }
 
     const nextAsker = match.turn?.askerId === playerId ? this.nextConnected(room, match, playerId) : null;
     match.participantIds = match.participantIds.filter((id) => id !== playerId);
@@ -352,6 +388,7 @@ export class GameEngine {
     if (top.length === 1) {
       const accusedId = top[0]!;
       const caught = match.spyIds.has(accusedId);
+      if (caught && room.settings.spyLastChance) return this.startLastChance(room, match, accusedId);
       return this.finish(room, match, caught ? 'investigators' : 'spies', caught ? 'spy_caught' : 'wrong_accusation', {
         accusedId,
       });
@@ -367,6 +404,14 @@ export class GameEngine {
     return voting.kind === 'early'
       ? this.resumeInvestigation(room, match, 'A votação terminou empatada. A investigação continua.')
       : this.finish(room, match, 'spies', 'no_consensus', {});
+  }
+
+  private startLastChance(room: Room, match: Match, spyId: string): EngineEvent[] {
+    match.voting = null;
+    match.lastChance = { spyId, accusedId: spyId, endsAt: this.clock.now() + LAST_CHANCE_MS };
+    room.phase = 'last_chance';
+    const name = room.players.get(spyId)?.nickname ?? 'O acusado';
+    return [{ type: 'system', text: `${name} era o espião! Última chance de adivinhar o local.` }];
   }
 
   private resumeInvestigation(room: Room, match: Match, message: string): EngineEvent[] {
@@ -409,6 +454,7 @@ export class GameEngine {
       guessedLocationId: extra.guessedLocationId ?? null,
       tally,
       votes: Object.fromEntries(match.lastVotes),
+      points: this.scorePoints(room, match, winner, reason),
       stats: {
         durationSec: Math.round((now - (match.investigationStartedAt ?? match.createdAt)) / 1000),
         questions: match.questions,
@@ -419,11 +465,34 @@ export class GameEngine {
       },
     };
     match.result = result;
+    for (const [id, pts] of Object.entries(result.points)) room.scores.set(id, (room.scores.get(id) ?? 0) + pts);
     match.voting = null;
+    match.lastChance = null;
     match.endsAt = null;
     room.phase = 'result';
     const label = winner === 'investigators' ? 'Os investigadores venceram.' : 'O espião venceu.';
     return [{ type: 'system', text: label }, { type: 'matchFinished' }];
+  }
+
+  /** Pontos da partida — apenas para quem ainda está na sala. */
+  private scorePoints(room: Room, match: Match, winner: Winner, reason: ResultReason): Record<string, number> {
+    const points: Record<string, number> = {};
+    const present = match.originalParticipants.map((p) => p.id).filter((id) => room.players.has(id));
+    if (winner === 'spies') {
+      const guessed = reason === 'spy_guessed' || reason === 'spy_last_guess';
+      for (const id of present) {
+        if (match.spyIds.has(id)) points[id] = guessed ? SCORING.spyGuess : SCORING.spySurvives;
+      }
+    } else {
+      for (const id of present) {
+        if (match.spyIds.has(id)) continue;
+        let pts = SCORING.investigatorWin;
+        const voted = match.lastVotes.get(id);
+        if (reason === 'spy_caught' && voted && match.spyIds.has(voted)) pts += SCORING.correctVote;
+        points[id] = pts;
+      }
+    }
+    return points;
   }
 
   private resetToLobby(room: Room, message: string | null): EngineEvent[] {

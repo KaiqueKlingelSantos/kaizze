@@ -12,6 +12,8 @@ export function defaultSettings(catalog: LocationCatalog): GameSettings {
     allowEarlyVote: true,
     voteSeconds: 45,
     tieRule: 'revote',
+    poolSize: 24,
+    spyLastChance: true,
   };
 }
 

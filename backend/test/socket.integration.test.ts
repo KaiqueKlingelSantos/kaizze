@@ -155,6 +155,7 @@ describe('salas', () => {
 describe('partida completa com 5 jogadores', () => {
   it('distribui papéis com sigilo, roda turnos, votação e resultado', async () => {
     const { players, host } = await createRoomWith(5);
+    await ok(host, 'room:settings', { spyLastChance: false });
     await ok(host, 'game:start');
     await waitFor(() => players.every((p) => p.role !== null && p.state?.phase === 'reveal'));
 
@@ -238,6 +239,51 @@ describe('partida completa com 5 jogadores', () => {
     await ok(spy, 'game:guess', { locationId: loc });
     await waitFor(() => host.state?.phase === 'result');
     expect(host.state!.match!.result).toMatchObject({ winner: 'spies', reason: 'spy_guessed' });
+  });
+});
+
+describe('novidades de jogo', () => {
+  it('última chance: espião acusado tenta o local e o placar é atualizado', async () => {
+    const { players, host } = await createRoomWith(4);
+    await ok(host, 'room:settings', { poolSize: 12 });
+    await ok(host, 'game:start');
+    await waitFor(() => players.every((p) => p.role));
+    expect(host.state!.match!.locationPool).toHaveLength(12);
+    for (const p of players) await ok(p, 'game:ready');
+    await waitFor(() => host.state?.phase === 'investigation');
+    const spy = players.find((p) => p.role!.role === 'spy')!;
+    const invs = players.filter((p) => p !== spy);
+    const loc = (invs[0]!.role as { location: { id: string } }).location.id;
+    await ok(invs[0]!, 'game:callVote');
+    await waitFor(() => players.every((p) => p.state?.phase === 'voting'));
+    for (const p of invs) await ok(p, 'game:vote', { targetId: spy.session!.playerId });
+    await ok(spy, 'game:vote', { targetId: invs[0]!.session!.playerId });
+    await waitFor(() => players.every((p) => p.state?.phase === 'last_chance'));
+    expect(host.state!.match!.lastChance!.spyId).toBe(spy.session!.playerId);
+    const notAccused = await emit(invs[1]!, 'game:guess', { locationId: loc });
+    expect(notAccused.ok === false && notAccused.error.code).toBe('not_spy');
+    await ok(spy, 'game:guess', { locationId: loc });
+    await waitFor(() => host.state?.phase === 'result');
+    expect(host.state!.match!.result).toMatchObject({ winner: 'spies', reason: 'spy_last_guess' });
+    expect(host.state!.scores[spy.session!.playerId]).toBe(3);
+  });
+
+  it('reações chegam a todos da sala e emojis fora da lista são recusados', async () => {
+    const { players, host } = await createRoomWith(3);
+    const got: unknown[] = [];
+    players[2]!.socket.on('room:reaction', (r) => got.push(r));
+    await ok(players[1]!, 'game:react', { emoji: '😱' });
+    await waitFor(() => got.length === 1);
+    expect(got[0]).toMatchObject({ playerId: players[1]!.session!.playerId, emoji: '😱' });
+    const bad = await emit(host, 'game:react', { emoji: '💣' });
+    expect(bad.ok === false && bad.error.code).toBe('invalid_payload');
+  });
+
+  it('somente o anfitrião zera o placar', async () => {
+    const { players, host } = await createRoomWith(3);
+    const r = await emit(players[1]!, 'room:resetScores', {});
+    expect(r.ok === false && r.error.code).toBe('not_host');
+    await ok(host, 'room:resetScores');
   });
 });
 

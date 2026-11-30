@@ -155,6 +155,24 @@
 .kz-dust { animation: kz-dust 14s linear infinite; transform-box: fill-box; }
 .kz-flicker { animation: kz-flicker 7s linear infinite; }
 .kz-steam { animation: kz-steam 3s ease-out infinite; }
+@keyframes kz-idle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-1.2deg); } }
+@keyframes kz-confetti {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--drift), 105vh) rotate(720deg); opacity: 0.9; }
+}
+@keyframes kz-stamp { 0% { transform: scale(2.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(0.92) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@keyframes kz-dash { to { stroke-dashoffset: -24; } }
+@keyframes kz-pulse-ring { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.5); opacity: 0; } }
+.kz-idle { animation: kz-idle 3.6s ease-in-out infinite; transform-origin: bottom center; }
+.kz-confetti { animation: kz-confetti 3s cubic-bezier(0.2, 0.6, 0.4, 1) forwards; }
+.kz-stamp { animation: kz-stamp 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.kz-dash { animation: kz-dash 0.8s linear infinite; }
+.kz-pulse-ring { animation: kz-pulse-ring 1.6s ease-out infinite; }
+
+/* Modo leve: aparelhos modestos ou economia de dados — sem animações contínuas. */
+.kz-lite [class*='kz-'] { animation: none !important; }
+.kz-lite .kz-confetti { display: none; }
+
 .kz-curtain-l, .kz-curtain-r { animation: kz-sway 8s ease-in-out infinite; transform-origin: top; transform-box: fill-box; }
 
 @layer components {

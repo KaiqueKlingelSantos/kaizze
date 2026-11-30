@@ -110,8 +110,9 @@ describe('turnos', () => {
 });
 
 describe('votação', () => {
-  it('investigadores vencem ao acusar o espião', () => {
+  it('investigadores vencem ao acusar o espião (sem última chance)', () => {
     const ctx = setupRoom(5);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { spyLastChance: false });
     const m = startInvestigation(ctx);
     const spy = [...m.spyIds][0]!;
     ctx.engine.callVote(ctx.room, ctx.ids[0]!);
@@ -215,6 +216,7 @@ describe('votação', () => {
 
   it('jogador desconectado não bloqueia o encerramento da votação', () => {
     const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { spyLastChance: false });
     const m = startInvestigation(ctx);
     const spy = [...m.spyIds][0]!;
     const innocents = ctx.ids.filter((id) => id !== spy);
@@ -305,5 +307,125 @@ describe('sigilo', () => {
     const role = toPrivateRole(m, spy, ctx.catalog);
     expect(role).toEqual({ matchId: m.id, role: 'spy', spyCount: 1 });
     expect(JSON.stringify(role)).not.toContain(m.location.name);
+  });
+});
+
+/** Leva a partida até a última chance: todos acusam o espião. */
+function catchSpy(ctx: ReturnType<typeof setupRoom>) {
+  const m = startInvestigation(ctx);
+  const spy = [...m.spyIds][0]!;
+  const innocents = ctx.ids.filter((id) => id !== spy);
+  ctx.engine.callVote(ctx.room, innocents[0]!);
+  for (const id of ctx.ids) ctx.engine.vote(ctx.room, id, id === spy ? innocents[0]! : spy);
+  return { m, spy, innocents };
+}
+
+describe('lista de locais da partida', () => {
+  it('sorteia poolSize locais e sempre inclui o local secreto', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { poolSize: 12 });
+    const m = startInvestigation(ctx);
+    expect(m.pool).toHaveLength(12);
+    expect(m.pool.some((l) => l.id === m.location.id)).toBe(true);
+    expect(new Set(m.pool.map((l) => l.id)).size).toBe(12);
+  });
+
+  it('usa todos os locais quando as categorias têm menos que poolSize', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { categories: ['ficticios'], poolSize: 30 });
+    expect(startInvestigation(ctx).pool).toHaveLength(10);
+  });
+
+  it('valida o tamanho da lista', () => {
+    const ctx = setupRoom(3);
+    expectCode(() => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { poolSize: 5 }), 'invalid_payload');
+    expectCode(() => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { poolSize: 99 }), 'invalid_payload');
+  });
+});
+
+describe('última chance do espião', () => {
+  it('espião acusado entra na última chance; acertar dá vitória ao espião', () => {
+    const ctx = setupRoom(5);
+    const { m, spy } = catchSpy(ctx);
+    expect(ctx.room.phase).toBe('last_chance');
+    expect(m.lastChance?.spyId).toBe(spy);
+    const pub = toPublicState(ctx.room, ctx.clock.now());
+    expect(pub.match!.lastChance!.spyId).toBe(spy);
+    expect(pub.match!.result).toBeNull();
+    ctx.engine.guess(ctx.room, spy, m.location.id);
+    expect(m.result).toMatchObject({ winner: 'spies', reason: 'spy_last_guess', accusedId: spy });
+  });
+
+  it('errar ou deixar o tempo acabar dá vitória aos investigadores', () => {
+    const a = setupRoom(4, 3);
+    const r1 = catchSpy(a);
+    const wrong = r1.m.pool.find((l) => l.id !== r1.m.location.id)!;
+    a.engine.guess(a.room, r1.spy, wrong.id);
+    expect(r1.m.result).toMatchObject({ winner: 'investigators', reason: 'spy_caught', guessedLocationId: wrong.id });
+
+    const b = setupRoom(4, 4);
+    const r2 = catchSpy(b);
+    b.clock.advance(31_000);
+    b.engine.handleDeadline(b.room);
+    expect(r2.m.result).toMatchObject({ winner: 'investigators', reason: 'spy_caught' });
+  });
+
+  it('só o espião acusado pode tentar, e só nessa fase', () => {
+    const ctx = setupRoom(4);
+    const { innocents } = catchSpy(ctx);
+    expectCode(() => ctx.engine.guess(ctx.room, innocents[0]!, ctx.room.match!.location.id), 'not_spy');
+    expectCode(() => ctx.engine.vote(ctx.room, innocents[0]!, innocents[1]!), 'invalid_phase');
+  });
+
+  it('se o espião acusado sai durante a última chance, os investigadores vencem', () => {
+    const ctx = setupRoom(4);
+    const { m, spy } = catchSpy(ctx);
+    ctx.engine.removeFromMatch(ctx.room, spy);
+    expect(m.result).toMatchObject({ winner: 'investigators', reason: 'spy_caught' });
+  });
+});
+
+describe('placar da sala', () => {
+  it('investigadores ganham 1 ponto e quem votou no espião ganha bônus', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { spyLastChance: false });
+    const m = startInvestigation(ctx);
+    const spy = [...m.spyIds][0]!;
+    const [a, b, c] = ctx.ids.filter((id) => id !== spy) as [string, string, string];
+    ctx.engine.callVote(ctx.room, a);
+    ctx.engine.vote(ctx.room, a, spy);
+    ctx.engine.vote(ctx.room, b, spy);
+    ctx.engine.vote(ctx.room, c, b);
+    ctx.engine.vote(ctx.room, spy, a);
+    expect(m.result!.points).toEqual({ [a]: 2, [b]: 2, [c]: 1 });
+    expect(toPublicState(ctx.room, ctx.clock.now()).scores).toEqual({ [a]: 2, [b]: 2, [c]: 1 });
+  });
+
+  it('espião que acerta o local ganha 3; que sobrevive ganha 2; placar acumula', () => {
+    const ctx = setupRoom(4);
+    const m1 = startInvestigation(ctx);
+    const spy1 = [...m1.spyIds][0]!;
+    ctx.engine.guess(ctx.room, spy1, m1.location.id);
+    expect(m1.result!.points).toEqual({ [spy1]: 3 });
+
+    ctx.engine.startMatch(ctx.room, ctx.room.hostId);
+    for (const id of ctx.ids) ctx.engine.markReady(ctx.room, id);
+    const m2 = ctx.room.match!;
+    const spy2 = [...m2.spyIds][0]!;
+    const innocent = ctx.ids.find((id) => id !== spy2)!;
+    ctx.engine.callVote(ctx.room, innocent);
+    // Todos acusam o mesmo inocente (que vota no espião): acusação errada.
+    for (const id of ctx.ids) ctx.engine.vote(ctx.room, id, id === innocent ? spy2 : innocent);
+    expect(m2.result).toMatchObject({ winner: 'spies', reason: 'wrong_accusation' });
+    expect(m2.result!.points[spy2]).toBe(2);
+    expect(ctx.room.scores.get(spy2)).toBe((spy1 === spy2 ? 3 : 0) + 2);
+  });
+
+  it('somente o anfitrião zera o placar', () => {
+    const ctx = setupRoom(3);
+    ctx.room.scores.set(ctx.ids[1]!, 5);
+    expectCode(() => ctx.engine.resetScores(ctx.room, ctx.ids[1]!), 'not_host');
+    ctx.engine.resetScores(ctx.room, ctx.room.hostId);
+    expect(ctx.room.scores.size).toBe(0);
   });
 });

@@ -1,0 +1,154 @@
+import type { ReactNode } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import type { AvatarId } from '@kaizze/shared';
+import { Avatar } from '@/components/brand/Avatar';
+import { cn } from '@/lib/cn';
+import { useGame } from '@/store/game';
+
+/** Atraso estável por jogador, para que ninguém "respire" em sincronia. */
+const delayFor = (seed: string) => {
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return `${(Math.abs(h) % 1600) / 1000}s`;
+};
+
+interface CharacterProps {
+  playerId?: string;
+  avatar: AvatarId | 'agente';
+  size?: number;
+  /** Destaque de estado: perguntando (azul), respondendo (violeta), escolhido (vermelho). */
+  mood?: 'idle' | 'asking' | 'answering' | 'selected' | 'away';
+  bubble?: ReactNode;
+  label?: ReactNode;
+  sublabel?: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+  bare?: boolean;
+  /** Nome acessível quando o personagem é clicável (ex.: "Acusar Ana"). */
+  ariaLabel?: string;
+}
+
+/**
+ * Personagem vivo: balança de leve quando parado, pula ao reagir e
+ * ganha anel colorido conforme o que está fazendo na partida.
+ */
+export function Character({
+  playerId,
+  avatar,
+  size = 72,
+  mood = 'idle',
+  bubble,
+  label,
+  sublabel,
+  onClick,
+  disabled,
+  className,
+  bare,
+  ariaLabel,
+}: CharacterProps) {
+  const reaction = useGame((s) => (playerId ? s.reactions[playerId] : undefined));
+  const ring = {
+    idle: 'ring-transparent',
+    asking: 'ring-signal shadow-[0_0_0_6px_rgb(79_125_255/0.25)]',
+    answering: 'ring-violet shadow-[0_0_0_6px_rgb(155_123_255/0.25)]',
+    selected: 'ring-danger shadow-[0_0_0_6px_rgb(255_93_108/0.25)]',
+    away: 'ring-transparent',
+  }[mood];
+  const Tag = onClick ? 'button' : 'div';
+
+  return (
+    <Tag
+      type={onClick ? 'button' : undefined}
+      onClick={onClick}
+      disabled={onClick ? disabled : undefined}
+      aria-label={onClick ? ariaLabel : undefined}
+      className={cn(
+        'group/char relative flex flex-col items-center',
+        onClick && !disabled && 'cursor-pointer',
+        onClick && disabled && 'cursor-not-allowed',
+        className,
+      )}
+    >
+      <div className="relative">
+        {/* Balão (pergunta, resposta, voto) */}
+        <AnimatePresence>
+          {bubble && (
+            <motion.div
+              key="bubble"
+              initial={{ opacity: 0, y: 6, scale: 0.6 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+              className="absolute -right-3 -top-3 z-10"
+            >
+              {bubble}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Reação (emoji) */}
+        <AnimatePresence>
+          {reaction && (
+            <motion.div
+              key={reaction.key}
+              initial={{ opacity: 0, y: 10, scale: 0.4 }}
+              animate={{ opacity: 1, y: -6, scale: 1 }}
+              exit={{ opacity: 0, y: -24, scale: 0.8 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+              className="absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-2xl bg-white px-2 py-1 text-2xl leading-none shadow-[0_4px_0_rgb(4_6_14/0.5)]"
+            >
+              {reaction.emoji}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <motion.div
+          key={reaction?.key ?? 'still'}
+          animate={reaction ? { y: [0, -14, 0, -6, 0] } : undefined}
+          transition={{ duration: 0.6 }}
+        >
+          <div
+            className={cn('kz-idle rounded-[22px] ring-4 transition-[box-shadow] duration-300', ring)}
+            style={{ animationDelay: delayFor(playerId ?? String(avatar)) }}
+          >
+            <Avatar
+              id={avatar}
+              size={size}
+              bare={bare}
+              dimmed={mood === 'away'}
+              className={cn(onClick && !disabled && 'transition-transform duration-150 group-hover/char:-translate-y-1 group-hover/char:scale-[1.04]')}
+            />
+          </div>
+        </motion.div>
+      </div>
+      {label && (
+        <div className="mt-2 max-w-[120px] truncate rounded-full bg-ink-950/80 px-2.5 py-0.5 text-center text-[13px] font-semibold text-fg ring-1 ring-white/10">
+          {label}
+        </div>
+      )}
+      {sublabel && <div className="mt-1 text-[11.5px] font-semibold text-fg-muted">{sublabel}</div>}
+    </Tag>
+  );
+}
+
+/** Balões prontos usados nas cenas. */
+export function Bubble({ children, tone = 'warn' }: { children: ReactNode; tone?: 'warn' | 'signal' | 'violet' | 'danger' | 'ok' }) {
+  const tones = {
+    warn: 'bg-warn text-ink-950',
+    signal: 'bg-signal text-white',
+    violet: 'bg-violet text-white',
+    danger: 'bg-danger text-white',
+    ok: 'bg-ok text-ink-950',
+  } as const;
+  return (
+    <span
+      className={cn(
+        'grid min-w-8 place-items-center rounded-2xl rounded-bl-sm px-2 py-1 font-display text-[15px] font-extrabold leading-none shadow-[0_3px_0_rgb(4_6_14/0.5)]',
+        tones[tone],
+      )}
+    >
+      {children}
+    </span>
+  );
+}

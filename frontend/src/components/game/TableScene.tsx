@@ -1,0 +1,168 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import type { PublicPlayer, TurnState } from '@kaizze/shared';
+import { Bubble, Character } from './Character';
+import { cn } from '@/lib/cn';
+
+export type Note = 'suspect' | 'trusted';
+
+interface TableSceneProps {
+  players: PublicPlayer[];
+  turn: TurnState;
+  myId: string;
+  /** Jogadores que posso escolher para responder (vazio se não é minha vez). */
+  choosable: Set<string>;
+  onChoose: (id: string) => void;
+  notes: Record<string, Note>;
+  onToggleNote: (id: string) => void;
+  headline: React.ReactNode;
+  subline: React.ReactNode;
+}
+
+function useCompact() {
+  const [compact, setCompact] = useState(() => window.innerWidth < 640);
+  useEffect(() => {
+    const onResize = () => setCompact(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return compact;
+}
+
+/**
+ * Mesa de interrogatório vista de cima: os agentes sentados em volta,
+ * quem pergunta e quem responde em destaque, ligados por uma linha animada.
+ */
+export function TableScene({ players, turn, myId, choosable, onChoose, notes, onToggleNote, headline, subline }: TableSceneProps) {
+  const compact = useCompact();
+  const size = compact ? (players.length > 7 ? 48 : 56) : players.length > 8 ? 64 : 76;
+
+  // Posição de cada jogador numa elipse ao redor da mesa (eu sempre embaixo).
+  const seats = useMemo(() => {
+    const meIndex = Math.max(0, players.findIndex((p) => p.id === myId));
+    const ordered = [...players.slice(meIndex), ...players.slice(0, meIndex)];
+    return ordered.map((p, i) => {
+      const angle = Math.PI / 2 + (i / ordered.length) * Math.PI * 2;
+      return { player: p, x: 50 + 41 * Math.cos(angle), y: 50 + 37 * Math.sin(angle) };
+    });
+  }, [players, myId]);
+
+  const pos = (id: string | null) => seats.find((s) => s.player.id === id);
+  const asker = pos(turn.askerId);
+  const target = pos(turn.targetId);
+
+  return (
+    <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
+      {/* Escurece o cenário em volta para os jogadores se destacarem */}
+      <div aria-hidden className="pointer-events-none absolute -inset-x-10 -inset-y-6 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgb(10_14_29/0.88)_35%,rgb(10_14_29/0.55)_70%,transparent_100%)]" />
+      {/* Mesa */}
+      <div className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
+        <div className="absolute inset-0 rounded-[50%] bg-[#2a1a10] shadow-[0_18px_0_#160d07,0_30px_60px_rgb(0_0_0/0.5)]" />
+        <div className="absolute inset-[3%] rounded-[50%] bg-[radial-gradient(ellipse_at_40%_35%,#7a5236,#4a2f1d_70%)]" />
+        <div
+          className="absolute inset-[3%] rounded-[50%] opacity-25"
+          style={{ backgroundImage: 'repeating-linear-gradient(100deg, transparent 0 18px, rgb(0 0 0 / 0.35) 18px 20px)' }}
+        />
+        {/* Objetos sobre a mesa */}
+        <div className="absolute left-[14%] top-[22%] h-[30%] w-[22%] rotate-[-10deg] rounded-sm bg-[#e9e5da] shadow-md">
+          <div className="m-[12%] space-y-[10%]">
+            <div className="h-1 w-full rounded bg-[#a39d8c]" />
+            <div className="h-1 w-3/4 rounded bg-[#a39d8c]" />
+            <div className="h-1 w-5/6 rounded bg-[#a39d8c]" />
+          </div>
+        </div>
+        <div className="absolute bottom-[20%] right-[16%] h-[26%] w-[20%] rotate-[8deg] rounded-sm bg-[#d9c79a] shadow-md">
+          <div className="absolute inset-[18%] rounded-full border-2 border-dashed border-[#a8894f]/70" />
+        </div>
+        <div className="absolute right-[24%] top-[18%] size-[11%] min-h-6 min-w-6 rounded-full border-[5px] border-[#bcc5d7] bg-[#d7e4ff]/20 shadow" />
+        <div className="absolute inset-[-10%] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_45%,rgb(255_233_168/0.22),transparent_60%)]" />
+
+        {/* Placa central com o andamento do turno */}
+        <div className="absolute inset-0 grid place-items-center px-[12%] text-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${turn.turnCount}-${turn.targetId ?? 'choose'}`}
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className="rounded-2xl bg-ink-950/75 px-4 py-2.5 shadow-[0_4px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10 backdrop-blur-sm sm:px-5 sm:py-3"
+            >
+              <div className="font-display text-[15px] font-bold leading-tight sm:text-[19px]">{headline}</div>
+              <div className="mt-1 text-[12px] text-fg-muted sm:text-[13px]">{subline}</div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Linha animada: quem pergunta → quem responde */}
+      {asker && target && (
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id="ask-line" x1={`${asker.x}%`} y1={`${asker.y}%`} x2={`${target.x}%`} y2={`${target.y}%`} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#4f7dff" />
+              <stop offset="1" stopColor="#9b7bff" />
+            </linearGradient>
+          </defs>
+          <line
+            x1={asker.x}
+            y1={asker.y}
+            x2={target.x}
+            y2={target.y}
+            stroke="url(#ask-line)"
+            strokeWidth="3"
+            strokeDasharray="8 8"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="kz-dash"
+          />
+        </svg>
+      )}
+
+      {/* Agentes */}
+      {seats.map(({ player, x, y }) => {
+        const isAsker = player.id === turn.askerId;
+        const isTarget = player.id === turn.targetId;
+        const can = choosable.has(player.id);
+        const note = notes[player.id];
+        return (
+          <div
+            key={player.id}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${x}%`, top: `${y}%` }}
+          >
+            {can && (
+              <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[24px] ring-4 ring-signal/60" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
+            )}
+            <Character
+              playerId={player.id}
+              avatar={player.avatar}
+              size={size}
+              mood={!player.connected ? 'away' : isAsker ? 'asking' : isTarget ? 'answering' : 'idle'}
+              bubble={isAsker ? <Bubble>?</Bubble> : isTarget ? <Bubble tone="violet">!</Bubble> : undefined}
+              label={player.id === myId ? 'Você' : player.nickname}
+              onClick={can ? () => onChoose(player.id) : undefined}
+              ariaLabel={`Perguntar para ${player.nickname}`}
+            />
+            {player.id !== myId && (
+              <button
+                type="button"
+                onClick={() => onToggleNote(player.id)}
+                className={cn(
+                  'absolute -left-2 top-0 grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-ink-950 transition-colors',
+                  note === 'suspect' && 'bg-danger text-white',
+                  note === 'trusted' && 'bg-ok text-ink-950',
+                  !note && 'bg-ink-700 text-fg-subtle opacity-0 hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-70',
+                )}
+                title={note === 'suspect' ? 'Suspeito (só você vê)' : note === 'trusted' ? 'Confiável (só você vê)' : 'Anotar: suspeito ou confiável'}
+                aria-label={`Anotação sobre ${player.nickname}`}
+              >
+                {note === 'suspect' ? '!' : note === 'trusted' ? '✓' : '?'}
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

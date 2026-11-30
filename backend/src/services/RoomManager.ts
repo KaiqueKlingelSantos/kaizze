@@ -6,6 +6,8 @@ import {
   type ChatMessage,
   type CreateRoomInput,
   type JoinRoomInput,
+  type Reaction,
+  type ReactionEvent,
   type SessionCredentials,
 } from '@kaizze/shared';
 import type { EngineEvent, GameEngine } from '../domain/game/GameEngine';
@@ -22,6 +24,7 @@ export interface Broadcaster {
   roomState(room: Room): void;
   privateRole(room: Room, player: Player): void;
   chat(room: Room, msg: ChatMessage): void;
+  reaction(room: Room, event: ReactionEvent): void;
   /** Desliga um socket da sala (expulsão ou sessão assumida em outra aba). */
   detach(socketId: string, roomCode: string, reason: string): void;
 }
@@ -98,6 +101,7 @@ export class RoomManager {
       players: new Map(),
       match: null,
       chat: [],
+      scores: new Map(),
       createdAt: now,
       lastActivityAt: now,
     };
@@ -205,6 +209,13 @@ export class RoomManager {
     room.lastActivityAt = this.deps.clock.now();
   }
 
+  /** Reação rápida (emoji) — efêmera, não entra no histórico. */
+  react(code: string, playerId: string, emoji: Reaction): void {
+    const room = this.requireRoom(code);
+    if (!room.players.has(playerId)) throw new GameError('not_in_room');
+    this.deps.broadcaster.reaction(room, { playerId, emoji, at: this.deps.clock.now() });
+  }
+
   // ───────────────────────── Internos ─────────────────────────
 
   private async addPlayer(room: Room, input: CreateRoomInput, socketId: string): Promise<JoinResult> {
@@ -241,6 +252,7 @@ export class RoomManager {
     player.connected = false;
     const events = this.deps.engine.removeFromMatch(room, playerId);
     room.players.delete(playerId);
+    room.scores.delete(playerId);
 
     if (room.players.size === 0) {
       this.destroyRoom(room.code);

@@ -53,6 +53,7 @@ export interface Match {
   votingRounds: number;
   earlyVotes: number;
   earlyVoteUsedBy: Set<string>;
+  lastChance: { spyId: string; endsAt: number; accusedId: string } | null;
   lastVotes: Map<string, string>;
   result: MatchResult | null;
   recorded: boolean;
@@ -66,6 +67,8 @@ export interface Room {
   players: Map<string, Player>;
   match: Match | null;
   chat: ChatMessage[];
+  /** Placar acumulado entre partidas da mesma sala. */
+  scores: Map<string, number>;
   createdAt: number;
   lastActivityAt: number;
 }

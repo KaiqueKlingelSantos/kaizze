@@ -58,6 +58,7 @@ export function setupRoom(playerCount: number, seed = 7) {
     players,
     match: null,
     chat: [],
+    scores: new Map(),
     createdAt: clock.now(),
     lastActivityAt: clock.now(),
   };

@@ -9,6 +9,17 @@ services:
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build --workspace @kaizze/backend
     startCommand: sh scripts/render-start.sh
     healthCheckPath: /health
+    # Só republica o servidor quando algo dele muda (evita derrubar partidas à toa).
+    buildFilter:
+      paths:
+        - backend/**
+        - shared/**
+        - prisma/**
+        - scripts/render-start.sh
+        - package.json
+        - package-lock.json
+        - render.yaml
+        - .nvmrc
     envVars:
       - key: NODE_ENV
         value: production

@@ -6,6 +6,7 @@ export const LIMITS = {
   players: { min: 3, max: 10 },
   roundMinutes: { min: 3, max: 15 },
   voteSeconds: { min: 20, max: 120 },
+  poolSize: { min: 10, max: 40 },
   nickname: { min: 2, max: 20 },
   chatMessage: { max: 240 },
   chatHistory: 60,
@@ -81,3 +82,18 @@ export const RECONNECT_GRACE_MS = {
 
 /** Tempo máximo na tela de revelação antes de iniciar automaticamente (ms). */
 export const REVEAL_TIMEOUT_MS = 90_000;
+
+/** Tempo da última chance do espião (ms). */
+export const LAST_CHANCE_MS = 30_000;
+
+/** Pontuação do placar da sala. */
+export const SCORING = {
+  /** Cada investigador quando o time vence. */
+  investigatorWin: 1,
+  /** Bônus para quem votou no espião na votação que o pegou. */
+  correctVote: 1,
+  /** Cada espião que sobrevive (acusação errada, sem consenso). */
+  spySurvives: 2,
+  /** Espião que acerta o local. */
+  spyGuess: 3,
+} as const;

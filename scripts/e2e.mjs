@@ -50,7 +50,7 @@ try {
     await g.page.getByRole('button', { name: 'Entrar na sala' }).click();
     await g.page.getByText('Código da sala').waitFor();
   }
-  await host.page.getByText('5/8').waitFor();
+  await host.page.getByText('5/8 agentes').waitFor();
   step('5 jogadores na sala de espera');
   await shot(host.page, 'e2e-01-sala-espera');
   await shot(guests[3].page, 'e2e-01-sala-espera-mobile');
@@ -88,18 +88,25 @@ try {
   // 4. Dois turnos de pergunta e resposta
   let previousAsker = null;
   for (let t = 0; t < 2; t++) {
+    // As telas entram com animação: procura quem está com a vez por até 5 s.
     let asker = null;
-    for (const p of players) {
-      if (await p.page.getByText('Sua vez de perguntar.').count()) asker = p;
+    for (let tries = 0; !asker && tries < 25; tries++) {
+      for (const p of players) {
+        if (await p.page.getByText('Sua vez de perguntar!').count()) asker = p;
+      }
+      if (!asker) await host.page.waitForTimeout(200);
     }
     if (!asker) throw new Error('ninguém está com a vez');
     const target = players.find((p) => p !== asker && p !== previousAsker);
-    await asker.page.getByRole('button', { name: new RegExp(`${target.name}$`) }).click();
+    await asker.page.getByRole('button', { name: `Perguntar para ${target.name}` }).click();
     await target.page.getByRole('button', { name: /Respondi/ }).waitFor();
-    if (t === 0) await shot(host.page, 'e2e-03-investigacao');
+    if (t === 0) {
+      await host.page.waitForTimeout(1800); // espera a vinheta sair
+      await shot(host.page, 'e2e-03-investigacao');
+    }
     await target.page.getByRole('button', { name: /Respondi/ }).click();
     previousAsker = asker;
-    await target.page.getByText('Sua vez de perguntar.').waitFor();
+    await target.page.getByText('Sua vez de perguntar!').waitFor();
     step(`turno ${t + 1}: ${asker.name} → ${target.name}`);
   }
   await shot(guests[3].page, 'e2e-03-investigacao-mobile');
@@ -113,12 +120,28 @@ try {
 
   for (const p of players) {
     const accused = p.isSpy ? investigators[0].name : spy.name;
-    await p.page.getByRole('button', { name: new RegExp(`\\b${accused} (Suspeito|Offline)$`) }).click();
+    await p.page.getByRole('button', { name: `Acusar ${accused}` }).click();
     if (p === investigators[1]) await shot(p.page, 'e2e-04-votacao');
     await p.page.getByRole('button', { name: 'Confirmar voto' }).click();
     if (p !== players[players.length - 1]) await p.page.getByText('Voto registrado').waitFor();
   }
   step('5 votos registrados');
+
+  // 5b. Última chance: o espião descoberto arrisca um local errado
+  await spy.page.getByText('Última chance: onde vocês estão?').waitFor();
+  await host.page.getByText(/era o espião!|Última chance/).first().waitFor();
+  await shot(spy.page, 'e2e-04b-ultima-chance-espiao');
+  await shot(investigators[0].page, 'e2e-04c-ultima-chance-investigador');
+  const options = spy.page.locator('div.grid button');
+  const total = await options.count();
+  for (let i = 0; i < total; i++) {
+    if ((await options.nth(i).innerText()).trim() !== location) {
+      await options.nth(i).click();
+      break;
+    }
+  }
+  await spy.page.getByRole('button', { name: 'Confirmar palpite' }).click();
+  step('última chance: espião arriscou um local errado');
 
   // 6. Resultado
   for (const p of players) await p.page.getByText('Caso encerrado').waitFor();

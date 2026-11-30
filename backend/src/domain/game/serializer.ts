@@ -27,6 +27,7 @@ export function toPublicState(room: Room, now: number): PublicRoomState {
         joinedAt: p.joinedAt,
       })),
     match: room.match ? toPublicMatch(room.match, room.phase, now) : null,
+    scores: Object.fromEntries(room.scores),
     serverNow: now,
   };
 }
@@ -54,6 +55,7 @@ function toPublicMatch(match: Match, phase: Room['phase'], now: number): PublicM
         }
       : null,
     earlyVoteUsedBy: [...match.earlyVoteUsedBy],
+    lastChance: match.lastChance ? { spyId: match.lastChance.spyId, endsAt: match.lastChance.endsAt } : null,
     result: match.result,
   };
 }

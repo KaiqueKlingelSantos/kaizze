@@ -101,6 +101,20 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
             onChange={(v) => update({ voteSeconds: v })}
           />
         </Row>
+        <Row label="Locais na lista" hint="Menos locais = espião mais forte">
+          <Stepper
+            label="locais na lista"
+            value={settings.poolSize}
+            min={LIMITS.poolSize.min}
+            max={LIMITS.poolSize.max}
+            step={2}
+            disabled={!editable}
+            onChange={(v) => update({ poolSize: v })}
+          />
+        </Row>
+        <Row label="Última chance do espião" hint="Acusado, ele ainda pode acertar o local">
+          <Switch label="Última chance do espião" checked={settings.spyLastChance} disabled={!editable} onChange={(v) => update({ spyLastChance: v })} />
+        </Row>
         <Row label="Votação antecipada" hint="Uma convocação por jogador">
           <Switch label="Votação antecipada" checked={settings.allowEarlyVote} disabled={!editable} onChange={(v) => update({ allowEarlyVote: v })} />
         </Row>

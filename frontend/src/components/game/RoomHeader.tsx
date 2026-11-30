@@ -20,8 +20,8 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
   const navigate = useNavigate();
   const leave = useGame((s) => s.leave);
   const [confirm, setConfirm] = useState(false);
-  const inMatch = phase === 'reveal' || phase === 'investigation' || phase === 'voting';
-  const current = STEPS.findIndex((s) => s.phase === phase);
+  const inMatch = phase === 'reveal' || phase === 'investigation' || phase === 'voting' || phase === 'last_chance';
+  const current = STEPS.findIndex((s) => s.phase === (phase === 'last_chance' ? 'voting' : phase));
 
   return (
     <>
