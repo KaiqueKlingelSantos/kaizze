@@ -10,6 +10,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { request } from '@/lib/socket';
 import { cn, formatClock } from '@/lib/cn';
 import { useGame } from '@/store/game';
+import { sfx } from '@/lib/sfx';
 
 export function RevealScreen() {
   const { match, myId, participants } = useRoom();
@@ -19,6 +20,10 @@ export function RevealScreen() {
   const remaining = useCountdown(match?.revealEndsAt);
   const iAmReady = !!match?.readyIds.includes(myId);
   const readyCount = match?.readyIds.length ?? 0;
+
+  useEffect(() => {
+    if (revealed) sfx.reveal();
+  }, [revealed]);
 
   // Esconde o cartão se a aba perder o foco (ex.: alguém pegou o celular).
   useEffect(() => {

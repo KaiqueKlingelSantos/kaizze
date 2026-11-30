@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { sfx } from '@/lib/sfx';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'signal' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
@@ -33,7 +34,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'secondary', size = 'md', loading, icon, trailing, className, children, disabled, ...props },
+  { variant = 'secondary', size = 'md', loading, icon, trailing, className, children, disabled, onClick, ...props },
   ref,
 ) {
   return (
@@ -48,6 +49,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         sizes[size],
         className,
       )}
+      onClick={(e) => {
+        sfx.click();
+        onClick?.(e);
+      }}
       {...props}
     >
       {loading ? <Loader2 className="size-4 animate-spin" /> : icon}

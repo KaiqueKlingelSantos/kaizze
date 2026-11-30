@@ -16,6 +16,8 @@ import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn } from '@/lib/cn';
 import { useGame } from '@/store/game';
+import { useCountdown } from '@/hooks/useCountdown';
+import { useTickSound } from '@/hooks/useGameAudio';
 
 export function InvestigationScreen() {
   const room = useRoom();
@@ -27,6 +29,7 @@ export function InvestigationScreen() {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const callVote = useAction(() => request('game:callVote', {}));
   const endMatch = useAction(() => request('game:end', {}));
+  useTickSound(useCountdown(match?.endsAt, match?.remainingMs ?? 0), 10);
 
   if (!match?.turn) return null;
   const turn = match.turn;

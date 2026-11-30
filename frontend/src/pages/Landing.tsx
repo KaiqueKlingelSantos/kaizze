@@ -1,3 +1,4 @@
+import { Backdrop } from '@/components/brand/Backdrops';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -31,7 +32,11 @@ export default function Landing() {
     <>
       <SiteHeader />
       <main>
-        <Hero />
+        <div className="relative">
+          <Backdrop scene="city" position="absolute" veil={0.5} className="-top-16" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-80 bg-gradient-to-b from-transparent via-ink-950/70 to-ink-950" />
+          <Hero />
+        </div>
         <LocationTicker />
         <HowToPlay />
         <Rules />

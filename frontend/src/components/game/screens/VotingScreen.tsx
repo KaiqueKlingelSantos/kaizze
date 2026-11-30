@@ -10,13 +10,20 @@ import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn } from '@/lib/cn';
 import { useGame } from '@/store/game';
+import { sfx } from '@/lib/sfx';
+import { useCountdown } from '@/hooks/useCountdown';
+import { useTickSound } from '@/hooks/useGameAudio';
 
 export function VotingScreen() {
   const { match, state, myId, byId, name } = useRoom();
   const myVote = useGame((s) => s.myVote);
   const [selected, setSelected] = useState<string | null>(null);
-  const vote = useAction((targetId: string) => request('game:vote', { targetId }));
+  const vote = useAction(async (targetId: string) => {
+    await request('game:vote', { targetId });
+    sfx.vote();
+  });
   const voting = match?.voting;
+  useTickSound(useCountdown(voting?.endsAt), 5);
 
   // Nova rodada (desempate): limpa a seleção.
   useEffect(() => setSelected(null), [voting?.round]);
@@ -67,13 +74,16 @@ export function VotingScreen() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04, duration: 0.3 }}
               disabled={self || hasVoted || !canVote}
-              onClick={() => setSelected(p.id)}
+              onClick={() => {
+                sfx.select();
+                setSelected(p.id);
+              }}
               aria-pressed={isSelected}
               className={cn(
                 'relative flex flex-col items-center gap-3 rounded-[14px] border px-3 py-5 transition-all duration-150',
                 isSelected
                   ? 'border-danger/50 bg-danger/[0.07] shadow-[0_0_0_4px_rgb(234_103_98/0.08)]'
-                  : 'border-[var(--line)] bg-ink-900/50 enabled:hover:-translate-y-0.5 enabled:hover:border-white/15',
+                  : 'border-[var(--line-strong)] bg-ink-850 shadow-[0_4px_0_rgb(4_6_14/0.55)] enabled:hover:-translate-y-0.5 enabled:hover:border-white/15',
                 (self || (hasVoted && !isSelected)) && 'opacity-45',
               )}
             >

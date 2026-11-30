@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Volume2, VolumeX } from 'lucide-react';
+import { setMuted, sfx, useMuted } from '@/lib/sfx';
 import { Logo } from '@/components/brand/Logo';
 import { useGame } from '@/store/game';
 import { cn } from '@/lib/cn';
@@ -14,10 +16,29 @@ export function AppHeader({ children, className }: { children?: ReactNode; class
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
           {children}
+          <SoundToggle />
           <ConnectionBadge />
         </div>
       </div>
     </header>
+  );
+}
+
+export function SoundToggle() {
+  const muted = useMuted();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setMuted(!muted);
+        if (muted) sfx.select();
+      }}
+      className="grid size-8 shrink-0 place-items-center rounded-full border border-white/10 text-fg-muted transition-colors hover:text-fg"
+      aria-label={muted ? 'Ativar sons' : 'Silenciar sons'}
+      title={muted ? 'Ativar sons' : 'Silenciar sons'}
+    >
+      {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+    </button>
   );
 }
 

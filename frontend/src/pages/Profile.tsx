@@ -1,3 +1,4 @@
+import { Backdrop } from '@/components/brand/Backdrops';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, DatabaseZap, Loader2, Save, UserPlus } from 'lucide-react';
@@ -95,6 +96,7 @@ export default function Profile() {
 
   return (
     <div className="min-h-dvh">
+      <Backdrop scene="city" veil={0.62} />
       <AppHeader>
         <Link to="/jogar">
           <Button size="sm" variant="primary" trailing={<ArrowRight className="size-3.5" />}>

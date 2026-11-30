@@ -2,7 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Loader2 } from 'lucide-react';
-import { roomCodeSchema } from '@kaizze/shared';
+import { roomCodeSchema, type PrivateRole, type PublicRoomState } from '@kaizze/shared';
+import { Backdrop, type Scene } from '@/components/brand/Backdrops';
+import { PhaseIntro, type IntroCopy } from '@/components/game/PhaseIntro';
+import { useGameAudio } from '@/hooks/useGameAudio';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { RoomHeader } from '@/components/game/RoomHeader';
 import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
@@ -52,10 +55,65 @@ export default function Room() {
     return <JoinInvite code={code} />;
   }
   if (!state) return <Connecting />;
+  return <LiveRoom state={state} />;
+}
 
+/** Cenário de fundo de cada momento da partida. */
+function sceneFor(state: PublicRoomState): Scene {
+  switch (state.phase) {
+    case 'reveal':
+      return 'stage';
+    case 'investigation':
+      return 'office';
+    case 'voting':
+      return 'interrogation';
+    case 'result':
+      return state.match?.result?.winner === 'spies' ? 'city-violet' : 'city-dawn';
+    default:
+      return 'city';
+  }
+}
+
+function introFor(state: PublicRoomState): IntroCopy | null {
+  const m = state.match;
+  const name = (id: string | null | undefined) => state.players.find((p) => p.id === id)?.nickname ?? 'Alguém';
+  switch (state.phase) {
+    case 'reveal':
+      return { title: 'Cartas na mesa', subtitle: 'Revele seu papel — em segredo', tone: 'violet' };
+    case 'investigation':
+      return m?.turn && m.turn.turnCount === 0 && !m.earlyVoteUsedBy.length
+        ? { title: 'A investigação começou', subtitle: `${name(m.turn.askerId)} faz a primeira pergunta`, tone: 'signal' }
+        : { title: 'A investigação continua', subtitle: 'Ninguém foi acusado. Ainda.', tone: 'signal' };
+    case 'voting':
+      return m?.voting?.kind === 'early'
+        ? { title: 'Votação convocada', subtitle: `${name(m.voting.calledBy)} acha que sabe quem é o espião`, tone: 'warn' }
+        : { title: 'O tempo acabou', subtitle: 'Hora de apontar o espião', tone: 'warn' };
+    default:
+      return null;
+  }
+}
+
+function LiveRoom({ state }: { state: PublicRoomState }) {
+  const session = useGame((s) => s.session)!;
+  const role: PrivateRole | null = useGame((s) => s.role);
+  useGameAudio(state, role, session.playerId);
+  const scene = sceneFor(state);
   const Screen = SCREENS[state.phase];
   return (
     <div className="min-h-dvh">
+      <AnimatePresence>
+        <motion.div
+          key={scene}
+          className="fixed inset-0 -z-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.9 }}
+        >
+          <Backdrop scene={scene} position="absolute" veil={state.phase === 'result' ? 0.5 : 0.62} />
+        </motion.div>
+      </AnimatePresence>
+      <PhaseIntro phase={state.phase} copy={introFor(state)} />
       <RoomHeader code={state.code} phase={state.phase} />
       <main className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6 sm:py-10">
         <AnimatePresence mode="wait">
@@ -77,6 +135,7 @@ export default function Room() {
 function Connecting() {
   return (
     <div className="min-h-dvh">
+      <Backdrop scene="city" veil={0.7} />
       <AppHeader />
       <div className="flex flex-col items-center justify-center gap-3 py-32 text-fg-muted">
         <Loader2 className="size-5 animate-spin" />
@@ -89,6 +148,7 @@ function Connecting() {
 function InvalidRoom() {
   return (
     <div className="min-h-dvh">
+      <Backdrop scene="interrogation" veil={0.7} />
       <AppHeader />
       <main className="mx-auto max-w-md px-4 py-24">
         <div className="label-file">Convite inválido</div>
@@ -136,6 +196,7 @@ function JoinInvite({ code }: { code: string }) {
 
   return (
     <div className="min-h-dvh">
+      <Backdrop scene="city" veil={0.6} />
       <AppHeader />
       <main className="mx-auto max-w-[520px] px-4 py-12 sm:py-20">
         <FileLabel index="Convite">Sala {splitCode(code)}</FileLabel>

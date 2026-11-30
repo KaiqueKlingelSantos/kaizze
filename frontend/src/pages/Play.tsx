@@ -1,3 +1,4 @@
+import { Backdrop } from '@/components/brand/Backdrops';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -79,6 +80,7 @@ export default function Play() {
 
   return (
     <div className="min-h-dvh">
+      <Backdrop scene="city" veil={0.62} />
       <AppHeader>
         <Link to="/#como-jogar" className="hidden text-[13px] text-fg-muted hover:text-fg sm:block">
           Como jogar
