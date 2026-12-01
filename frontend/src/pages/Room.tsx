@@ -115,7 +115,8 @@ function LiveRoom({ state }: { state: PublicRoomState }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.9 }}
         >
-          <Backdrop scene={scene} position="absolute" veil={state.phase === 'result' ? 0.5 : 0.62} />
+          <Backdrop scene={scene} position="absolute" veil={state.phase === 'result' ? 0.5 : 0.62}
+            dim={state.phase === 'investigation' ? 0.4 : 0} />
         </motion.div>
       </AnimatePresence>
       <PhaseIntro phase={state.phase} copy={introFor(state)} />

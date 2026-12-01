@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCheck, Gavel, MapPinned, MessageSquare, SkipForward, Square } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { CheckCheck, Eye, EyeOff, Gavel, MapPinned, MessageSquare, SkipForward, Square } from 'lucide-react';
+import { OverflowMenu, type MenuItem } from '@/components/ui/Menu';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Panel, Segmented } from '@/components/ui/primitives';
@@ -110,18 +112,57 @@ export function InvestigationScreen() {
         : 'Toque em um agente para escolher quem responde.'
       : 'Aguardando a escolha de quem responde.';
 
+  // Ação principal em destaque; o resto vai para o menu "⋯".
+  const canMarkAnswered = !!turn.targetId && !(textMode && iAnswer) && (iAnswer || iAsk || isHost);
+  const markLabel = textMode ? 'Encerrar sem resposta' : 'Marcar como respondida';
+  const primary =
+    canMarkAnswered && iAnswer ? (
+      <Button variant="primary" size="lg" icon={<CheckCheck className="size-4" />} loading={answered.pending} onClick={() => answered.run()} aria-label="Respondi — minha vez de perguntar">
+        <span className="lg:hidden">Respondi</span>
+        <span className="hidden lg:inline">Respondi — minha vez de perguntar</span>
+      </Button>
+    ) : canMarkAnswered && iAsk ? (
+      <Button variant="secondary" icon={<CheckCheck className="size-4" />} loading={answered.pending} onClick={() => answered.run()}>
+        {markLabel}
+      </Button>
+    ) : null;
+  const showPassInline = canPass && iAsk && !turn.targetId;
+  const menu: MenuItem[] = [];
+  if (canMarkAnswered && !iAnswer && !iAsk) menu.push({ label: markLabel, icon: <CheckCheck className="size-4" />, onSelect: () => answered.run() });
+  if (canPass && !showPassInline) menu.push({ label: 'Passar a vez', icon: <SkipForward className="size-4" />, onSelect: () => pass.run() });
+  if (isHost) menu.push({ label: 'Encerrar partida', icon: <Square className="size-3.5" />, tone: 'danger', onSelect: () => setConfirmEnd(true) });
+
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <section className="space-y-4 lg:col-span-8">
-        {/* Barra superior compacta no celular */}
-        <div className="flex items-center justify-between gap-3 lg:hidden">
-          <Panel className="flex-1 px-4 py-3">
-            <Timer endsAt={match.endsAt} remainingMs={match.remainingMs} totalMs={state.settings.roundMinutes * 60_000} />
-          </Panel>
+      <section className="space-y-4 pb-24 lg:col-span-8 lg:pb-0">
+        {/* Celular: barra fixa com tempo, rodada e papel */}
+        <div className="sticky top-14 z-30 -mx-4 flex items-center gap-3 border-b border-[var(--line)] bg-ink-950/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
+          <Timer compact endsAt={match.endsAt} remainingMs={match.remainingMs} totalMs={state.settings.roundMinutes * 60_000} />
+          <span className="text-[12px] font-semibold text-fg-subtle">
+            R{turn.round} · Vez {turn.turnCount + 1}
+          </span>
+          {role && (
+            <button
+              type="button"
+              onClick={() => setPeek((v) => !v)}
+              aria-pressed={peek}
+              aria-label={peek ? 'Esconder meu papel' : 'Ver meu papel'}
+              className="ml-auto flex min-w-0 items-center gap-2 rounded-full bg-white/[0.06] py-1.5 pl-3 pr-2.5 text-[13px] ring-1 ring-white/10"
+            >
+              <span className="min-w-0 truncate">
+                {peek ? (
+                  isSpy ? <span className="text-violet">Espião</span> : <span className="font-semibold">{role.role === 'investigator' ? role.location.name : ''}</span>
+                ) : (
+                  <span className="text-fg-muted">Meu papel</span>
+                )}
+              </span>
+              {peek ? <EyeOff className="size-4 shrink-0 text-fg-muted" /> : <Eye className="size-4 shrink-0 text-fg-muted" />}
+            </button>
+          )}
         </div>
 
         <div className="flex items-center justify-between px-1">
-          <span className="rounded-full bg-ink-950/70 px-3 py-1 text-[13px] font-semibold ring-1 ring-white/10">
+          <span className="hidden rounded-full lg:inline bg-ink-950/70 px-3 py-1 text-[13px] font-semibold ring-1 ring-white/10">
             Rodada {turn.round} · Vez {turn.turnCount + 1}
           </span>
           <HowToAsk />
@@ -175,22 +216,13 @@ export function InvestigationScreen() {
           </div>
         )}
 
-        {/* Ações do turno */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {turn.targetId && !(textMode && iAnswer) && (iAnswer || iAsk || isHost) && (
-            <Button
-              variant={iAnswer ? 'primary' : 'secondary'}
-              size={iAnswer ? 'lg' : 'md'}
-              icon={<CheckCheck className="size-4" />}
-              loading={answered.pending}
-              onClick={() => answered.run()}
-            >
-              {iAnswer ? 'Respondi — minha vez de perguntar' : textMode ? 'Encerrar sem resposta' : 'Marcar como respondida'}
-            </Button>
-          )}
-          {canPass && (
-            <Button variant="secondary" icon={<SkipForward className="size-4" />} loading={pass.pending} onClick={() => pass.run()}>
-              Passar a vez
+        {/* Ações do turno: no celular ficam fixas embaixo, ao alcance do polegar */}
+        <TurnActions>
+          {primary}
+          {showPassInline && (
+            <Button variant="secondary" icon={<SkipForward className="size-4" />} loading={pass.pending} onClick={() => pass.run()} aria-label="Passar a vez">
+              <span className="lg:hidden">Passar</span>
+              <span className="hidden lg:inline">Passar a vez</span>
             </Button>
           )}
           {state.settings.allowEarlyVote && (
@@ -200,16 +232,14 @@ export function InvestigationScreen() {
               disabled={!canCallVote}
               onClick={() => setConfirmVote(true)}
               title={canCallVote ? undefined : 'Você já convocou uma votação nesta partida'}
+              aria-label="Convocar votação"
             >
-              Convocar votação
+              <span className="lg:hidden">Votação</span>
+              <span className="hidden lg:inline">Convocar votação</span>
             </Button>
           )}
-          {isHost && (
-            <Button variant="ghost" icon={<Square className="size-3.5" />} onClick={() => setConfirmEnd(true)}>
-              Encerrar
-            </Button>
-          )}
-        </div>
+          <OverflowMenu items={menu} />
+        </TurnActions>
         <div className="flex justify-center">
           <ReactionBar />
         </div>
@@ -226,7 +256,7 @@ export function InvestigationScreen() {
             ]}
           />
         </div>
-        <Panel className={cn('h-[300px] flex-col p-4', mobileTab === 'chat' ? 'flex' : 'hidden lg:flex')}>
+        <Panel className={cn('h-[300px] flex-col p-4', mobileTab === 'chat' ? 'flex' : 'hidden', textMode ? 'lg:hidden' : 'lg:flex')}>
           <div className="label-file mb-3 flex items-center gap-2 px-1">
             <MessageSquare className="size-3.5" /> Canal da sala
           </div>
@@ -250,15 +280,18 @@ export function InvestigationScreen() {
             </p>
           )}
         </Panel>
-        <Panel className="flex h-[480px] p-4">
+        {textMode && (
+          <Panel className="flex h-[300px] flex-col p-4">
+            <div className="label-file mb-3 flex items-center gap-2 px-1">
+              <MessageSquare className="size-3.5" /> Canal da sala
+            </div>
+            <ChatPanel myId={myId} className="flex-1" />
+          </Panel>
+        )}
+        <Panel className={cn('flex p-4', textMode ? 'h-[360px]' : 'h-[480px]')}>
           <LocationsPanel pool={match.locationPool} isSpy={isSpy} canGuess className="flex-1" />
         </Panel>
       </aside>
-
-      {/* Papel no celular */}
-      <div className="lg:hidden">
-        <RolePeek role={role} shown={peek} onToggle={() => setPeek((v) => !v)} />
-      </div>
 
       <Dialog
         open={confirmVote}
@@ -305,5 +338,24 @@ export function InvestigationScreen() {
         }
       />
     </div>
+  );
+}
+
+/** Barra de ações: inline no computador, fixa no rodapé no celular. */
+function TurnActions({ children }: { children: React.ReactNode }) {
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 1023px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const on = () => setMobile(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  if (!mobile) return <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>;
+  // Portal: ancestrais animados com transform quebrariam o position: fixed.
+  return createPortal(
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-ink-950/90 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[640px] items-center justify-center gap-2 [&>button:first-child]:flex-1">{children}</div>
+    </div>,
+    document.body,
   );
 }

@@ -65,46 +65,9 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
           className="absolute inset-[3%] rounded-[50%] opacity-25"
           style={{ backgroundImage: 'repeating-linear-gradient(100deg, transparent 0 18px, rgb(0 0 0 / 0.35) 18px 20px)' }}
         />
-        {/* Objetos sobre a mesa */}
-        <div className="absolute left-[14%] top-[22%] h-[30%] w-[22%] rotate-[-10deg] rounded-sm bg-[#e9e5da] shadow-md">
-          <div className="m-[12%] space-y-[10%]">
-            <div className="h-1 w-full rounded bg-[#a39d8c]" />
-            <div className="h-1 w-3/4 rounded bg-[#a39d8c]" />
-            <div className="h-1 w-5/6 rounded bg-[#a39d8c]" />
-          </div>
-        </div>
-        <div className="absolute bottom-[20%] right-[16%] h-[26%] w-[20%] rotate-[8deg] rounded-sm bg-[#d9c79a] shadow-md">
-          <div className="absolute inset-[18%] rounded-full border-2 border-dashed border-[#a8894f]/70" />
-        </div>
-        <div className="absolute right-[24%] top-[18%] size-[11%] min-h-6 min-w-6 rounded-full border-[5px] border-[#bcc5d7] bg-[#d7e4ff]/20 shadow" />
+        {/* Pasta do caso sob a placa: único objeto, sem competir com os jogadores */}
+        <div aria-hidden className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-md bg-[#c9a66b]/35 shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
         <div className="absolute inset-[-10%] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_45%,rgb(255_233_168/0.22),transparent_60%)]" />
-
-        {/* Placa central com o andamento do turno */}
-        <div className="absolute inset-0 grid place-items-center px-[12%] text-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${turn.turnCount}-${turn.targetId ?? 'choose'}`}
-              initial={{ opacity: 0, y: 8, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25 }}
-              className="rounded-2xl bg-ink-950/75 px-4 py-2.5 shadow-[0_4px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10 backdrop-blur-sm sm:px-5 sm:py-3"
-            >
-              <div className={cn('font-display font-bold leading-tight', turn.question ? 'text-[14px] sm:text-[17px]' : 'text-[15px] sm:text-[19px]')}>{headline}</div>
-              <div className="mt-1 text-[12px] text-fg-muted sm:text-[13px]">{subline}</div>
-              {turn.endsAt !== null && (
-                <div
-                  className={cn(
-                    'mx-auto mt-2 w-fit rounded-full px-2.5 py-0.5 font-display text-[13px] font-bold tabular-nums',
-                    turnLeft <= 10_000 ? 'bg-warn text-ink-950' : 'bg-white/10 text-fg',
-                  )}
-                >
-                  ⏱ {formatClock(turnLeft)}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
       </div>
 
       {/* Linha animada: quem pergunta → quem responde */}
@@ -130,6 +93,33 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
           />
         </svg>
       )}
+
+      {/* Placa central com o andamento do turno (acima da linha da pergunta) */}
+      <div className="pointer-events-none absolute inset-[16%_14%] grid place-items-center px-[8%] text-center sm:inset-[17%_15%]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${turn.turnCount}-${turn.targetId ?? 'choose'}`}
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="rounded-2xl bg-ink-950/85 px-4 py-2.5 shadow-[0_4px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10 backdrop-blur-sm sm:px-5 sm:py-3"
+          >
+            <div className={cn('font-display font-bold leading-tight', turn.question ? 'text-[14px] sm:text-[17px]' : 'text-[15px] sm:text-[19px]')}>{headline}</div>
+            <div className="mt-1 text-[12px] text-fg-muted sm:text-[13px]">{subline}</div>
+            {turn.endsAt !== null && (
+              <div
+                className={cn(
+                  'mx-auto mt-2 w-fit rounded-full px-2.5 py-0.5 font-display text-[13px] font-bold tabular-nums',
+                  turnLeft <= 10_000 ? 'bg-warn text-ink-950' : 'bg-white/10 text-fg',
+                )}
+              >
+                ⏱ {formatClock(turnLeft)}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       {/* Agentes */}
       {seats.map(({ player, x, y }) => {

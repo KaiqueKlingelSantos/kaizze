@@ -6,6 +6,37 @@ import { request } from '@/lib/socket';
 import { toast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
 
+type ChatItem = ReturnType<typeof useGame.getState>['chat'][number];
+const JOINED = / entrou na sala\.$/;
+
+/** Junta avisos seguidos de "fulano entrou na sala." em uma linha só. */
+function groupJoins(chat: ChatItem[]): (ChatItem & { grouped?: string })[] {
+  const out: (ChatItem & { grouped?: string })[] = [];
+  let names: string[] = [];
+  let first: ChatItem | null = null;
+  const flush = () => {
+    if (!first) return;
+    if (names.length === 1) out.push(first);
+    else {
+      const shown = names.length > 3 ? `${names.slice(0, 2).join(', ')} e mais ${names.length - 2}` : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
+      out.push({ ...first, grouped: `${shown} entraram na sala.` });
+    }
+    names = [];
+    first = null;
+  };
+  for (const m of chat) {
+    if (m.system && JOINED.test(m.text)) {
+      first ??= m;
+      names.push(m.text.replace(JOINED, ''));
+    } else {
+      flush();
+      out.push(m);
+    }
+  }
+  flush();
+  return out;
+}
+
 export function ChatPanel({ className, myId }: { className?: string; myId: string }) {
   const chat = useGame((s) => s.chat);
   const [text, setText] = useState('');
@@ -36,11 +67,11 @@ export function ChatPanel({ className, myId }: { className?: string; myId: strin
     <div className={cn('flex min-h-0 flex-col', className)}>
       <div ref={listRef} className="scrollbar-thin min-h-0 flex-1 space-y-2.5 overflow-y-auto px-1 pb-2" aria-live="polite">
         {chat.length === 0 && <p className="py-6 text-center text-[13px] text-fg-subtle">Nenhuma mensagem ainda.</p>}
-        {chat.map((m) =>
+        {groupJoins(chat).map((m) =>
           m.system ? (
             <div key={m.id} className="flex items-center gap-2 py-0.5 text-[12.5px] leading-snug text-fg-subtle">
               <span className="size-1.5 shrink-0 rounded-full bg-signal/60" />
-              <span>{m.text}</span>
+              <span>{m.grouped ?? m.text}</span>
             </div>
           ) : (
             <div key={m.id} className="text-[13.5px] leading-snug">

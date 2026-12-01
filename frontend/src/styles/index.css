@@ -227,3 +227,8 @@
     scrollbar-color: var(--color-ink-600) transparent;
   }
 }
+
+/* Cronômetro em alerta: pulso nos últimos 30 s */
+@keyframes kz-urgent { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.kz-urgent { animation: kz-urgent 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kz-urgent { animation: none; } }

@@ -26,19 +26,27 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
   return (
     <>
       <AppHeader className="sticky top-0 z-40">
-        <ol className="mr-auto hidden items-center gap-1 pl-4 lg:flex" aria-label="Etapas da partida">
+        {/* Linha do tempo da partida (informativa, não é navegação) */}
+        <ol className="mr-auto hidden items-center pl-6 lg:flex" aria-label="Etapas da partida">
           {STEPS.map((s, i) => (
-            <li key={s.phase} className="flex items-center gap-1">
-              <span
-                className={cn(
-                  'rounded-full px-2.5 py-1 text-[12.5px] font-semibold transition-colors',
-                  i === current ? 'bg-signal text-white' : i < current ? 'text-fg-muted' : 'text-fg-subtle/70',
-                )}
-                aria-current={i === current ? 'step' : undefined}
-              >
-                {s.label}
+            <li key={s.phase} className="flex items-center" aria-current={i === current ? 'step' : undefined}>
+              <span className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    'size-2 rounded-full transition-colors',
+                    i === current ? 'bg-signal ring-4 ring-signal/25' : i < current ? 'bg-fg-muted' : 'bg-white/15',
+                  )}
+                />
+                <span
+                  className={cn(
+                    'text-[12.5px] transition-colors',
+                    i === current ? 'font-semibold text-fg' : i < current ? 'text-fg-muted' : 'text-fg-subtle/70',
+                  )}
+                >
+                  {s.label}
+                </span>
               </span>
-              {i < STEPS.length - 1 && <span className="h-px w-3 bg-white/10" />}
+              {i < STEPS.length - 1 && <span className={cn('mx-3 h-px w-6', i < current ? 'bg-fg-muted/50' : 'bg-white/10')} />}
             </li>
           ))}
         </ol>

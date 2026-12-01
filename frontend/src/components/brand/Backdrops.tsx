@@ -562,10 +562,12 @@ interface BackdropProps {
   position?: 'fixed' | 'absolute';
   /** Intensidade do véu escuro sobre o cenário (0–1). */
   veil?: number;
+  /** Escurecimento uniforme extra (0–1), para cenas que não podem competir com o conteúdo. */
+  dim?: number;
   className?: string;
 }
 
-export function Backdrop({ scene, position = 'fixed', veil = 0.55, className }: BackdropProps) {
+export function Backdrop({ scene, position = 'fixed', veil = 0.55, dim = 0, className }: BackdropProps) {
   return (
     <div aria-hidden className={cn(position, 'inset-0 -z-10 overflow-hidden', className)}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="h-full w-full">
@@ -578,6 +580,7 @@ export function Backdrop({ scene, position = 'fixed', veil = 0.55, className }: 
           background: `radial-gradient(ellipse 70% 65% at 50% 45%, rgb(10 14 29 / ${veil}), rgb(10 14 29 / ${veil * 0.45}) 70%, rgb(10 14 29 / ${Math.min(1, veil + 0.25)}) 100%)`,
         }}
       />
+      {dim > 0 && <div className="absolute inset-0" style={{ background: `rgb(10 14 29 / ${dim})` }} />}
       <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink-950/80 to-transparent" />
     </div>
   );
