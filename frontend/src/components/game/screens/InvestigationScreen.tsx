@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCheck, Eye, EyeOff, Gavel, MapPinned, MessageSquare, SkipForward, Square } from 'lucide-react';
+import { CheckCheck, Eye, EyeOff, Gavel, History, MapPinned, MessageSquare, SkipForward, Square } from 'lucide-react';
+import { HistoryPanel } from '@/components/game/HistoryPanel';
 import { OverflowMenu, type MenuItem } from '@/components/ui/Menu';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -57,7 +58,8 @@ export function InvestigationScreen() {
   const { match, state, myId, isHost, participants, byId, name } = room;
   const role = useGame((s) => s.role);
   const [peek, setPeek] = useState(false);
-  const [mobileTab, setMobileTab] = useState<'chat' | 'locais'>('chat');
+  const [mobileTab, setMobileTab] = useState<'chat' | 'locais' | 'historico'>('chat');
+  const [deskTab, setDeskTab] = useState<'chat' | 'historico'>('chat');
   const [confirmVote, setConfirmVote] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const callVote = useAction(() => request('game:callVote', {}));
@@ -134,7 +136,7 @@ export function InvestigationScreen() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <section className="space-y-4 pb-24 lg:col-span-8 lg:pb-0">
+      <section className="min-w-0 space-y-4 pb-24 lg:col-span-8 lg:pb-0">
         {/* Celular: barra fixa com tempo, rodada e papel */}
         <div className="sticky top-14 z-30 -mx-4 flex items-center gap-3 border-b border-[var(--line)] bg-ink-950/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
           <Timer compact endsAt={match.endsAt} remainingMs={match.remainingMs} totalMs={state.settings.roundMinutes * 60_000} />
@@ -244,7 +246,7 @@ export function InvestigationScreen() {
           <ReactionBar />
         </div>
 
-        {/* Celular: abas Chat / Locais */}
+        {/* Celular: abas Chat / Locais / Histórico */}
         <div className="lg:hidden">
           <Segmented
             className="w-full"
@@ -253,21 +255,36 @@ export function InvestigationScreen() {
             options={[
               { value: 'chat', label: 'Chat' },
               { value: 'locais', label: `Locais (${match.locationPool.length})` },
+              { value: 'historico', label: `Histórico (${match.history.length})` },
             ]}
           />
         </div>
-        <Panel className={cn('h-[300px] flex-col p-4', mobileTab === 'chat' ? 'flex' : 'hidden', textMode ? 'lg:hidden' : 'lg:flex')}>
-          <div className="label-file mb-3 flex items-center gap-2 px-1">
+        <Panel className={cn('h-[300px] flex-col p-4', mobileTab === 'chat' ? 'flex' : 'hidden', textMode || deskTab !== 'chat' ? 'lg:hidden' : 'lg:flex')}>
+          <div className={cn('label-file mb-3 flex items-center gap-2 px-1', !textMode && 'lg:hidden')}>
             <MessageSquare className="size-3.5" /> Canal da sala
           </div>
+          {!textMode && <PanelTabs value={deskTab} onChange={setDeskTab} historyCount={match.history.length} />}
           <ChatPanel myId={myId} className="flex-1" />
+        </Panel>
+        <Panel
+          className={cn(
+            'h-[300px] flex-col p-4',
+            mobileTab === 'historico' ? 'flex' : 'hidden',
+            textMode || deskTab === 'historico' ? 'lg:flex' : 'lg:hidden',
+          )}
+        >
+          <div className={cn('label-file mb-3 flex items-center gap-2 px-1', !textMode && 'lg:hidden')}>
+            <History className="size-3.5" /> Histórico da rodada
+          </div>
+          {!textMode && <PanelTabs value={deskTab} onChange={setDeskTab} historyCount={match.history.length} />}
+          <HistoryPanel history={match.history} byId={byId} participantIds={match.participantIds} myId={myId} follow className="flex-1" />
         </Panel>
         <Panel className={cn('h-[420px] p-4 lg:hidden', mobileTab === 'locais' ? 'flex' : 'hidden')}>
           <LocationsPanel pool={match.locationPool} isSpy={isSpy} canGuess className="flex-1" />
         </Panel>
       </section>
 
-      <aside className="hidden space-y-5 lg:col-span-4 lg:block">
+      <aside className="hidden min-w-0 space-y-5 lg:col-span-4 lg:block">
         <Panel className="p-5">
           <Timer endsAt={match.endsAt} remainingMs={match.remainingMs} totalMs={state.settings.roundMinutes * 60_000} />
           <div className="mt-4">
@@ -357,5 +374,38 @@ function TurnActions({ children }: { children: React.ReactNode }) {
       <div className="mx-auto flex max-w-[640px] items-center justify-center gap-2 [&>button:first-child]:flex-1">{children}</div>
     </div>,
     document.body,
+  );
+}
+
+/** Abas do painel inferior no computador: conversa ou histórico. */
+function PanelTabs({
+  value,
+  onChange,
+  historyCount,
+}: {
+  value: 'chat' | 'historico';
+  onChange: (v: 'chat' | 'historico') => void;
+  historyCount: number;
+}) {
+  const tab = (v: 'chat' | 'historico', label: string, icon: React.ReactNode) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={value === v}
+      onClick={() => onChange(v)}
+      className={cn(
+        'label-file flex items-center gap-2 rounded-lg px-2.5 py-1.5 transition-colors',
+        value === v ? 'bg-white/[0.07] text-fg' : 'text-fg-subtle hover:text-fg-muted',
+      )}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+  return (
+    <div role="tablist" className="-mt-1 mb-2.5 hidden items-center gap-1 lg:flex">
+      {tab('chat', 'Canal da sala', <MessageSquare className="size-3.5" />)}
+      {tab('historico', historyCount ? `Histórico · ${historyCount}` : 'Histórico', <History className="size-3.5" />)}
+    </div>
   );
 }

@@ -58,7 +58,7 @@ export function QAComposer({ label, placeholder, submitLabel, pending, onSubmit,
           autoComplete="off"
           className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--line-strong)] bg-ink-950/70 px-3.5 text-[16px] outline-none placeholder:text-fg-subtle focus:border-signal/70"
         />
-        <Button type="submit" variant={tone === 'signal' ? 'primary' : 'signal'} size="lg" disabled={!valid} loading={pending} icon={<SendHorizontal className="size-4" />}>
+        <Button type="submit" variant={tone === 'signal' ? 'primary' : 'signal'} size="lg" disabled={!valid} loading={pending} icon={<SendHorizontal className="size-4" />} aria-label={submitLabel}>
           <span className="hidden sm:inline">{submitLabel}</span>
         </Button>
       </div>

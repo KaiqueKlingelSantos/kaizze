@@ -3,6 +3,7 @@ import {
   REVEAL_TIMEOUT_MS,
   SCORING,
   maxSpiesFor,
+  type ExchangeEntry,
   type MatchResult,
   type ResultReason,
   type SettingsPatch,
@@ -14,6 +15,9 @@ import { pick, shuffle, type Clock, type Random } from '../../lib/runtime';
 import type { LocationCatalog } from '../locations/LocationCatalog';
 import type { Match, Room, Voting } from './model';
 import { applySettingsPatch } from './settings';
+
+/** Máximo de trocas guardadas por partida (memória limitada). */
+const HISTORY_MAX = 100;
 
 /** Efeitos colaterais que o motor pede para a camada de serviço executar. */
 export type EngineEvent =
@@ -100,6 +104,7 @@ export class GameEngine {
       endsAt: null,
       remainingMs: room.settings.roundMinutes * 60_000,
       turn: null,
+      history: [],
       questions: 0,
       voting: null,
       votingRounds: 0,
@@ -159,6 +164,7 @@ export class GameEngine {
     if (turn.question) {
       turn.lastExchange = { askerId: turn.askerId, targetId: turn.targetId, question: turn.question, answer };
     }
+    this.recordExchange(match, 'answered', answer);
     turn.question = null;
     turn.previousAskerId = turn.askerId;
     turn.askerId = turn.targetId;
@@ -550,6 +556,7 @@ export class GameEngine {
     const who = room.players.get(turn.targetId ?? turn.askerId)?.nickname ?? 'Alguém';
     if (turn.targetId) {
       if (turn.question) turn.lastExchange = { askerId: turn.askerId, targetId: turn.targetId, question: turn.question, answer: null };
+      this.recordExchange(match, 'timeout', null);
       turn.question = null;
       turn.previousAskerId = turn.askerId;
       turn.askerId = turn.targetId;
@@ -561,6 +568,22 @@ export class GameEngine {
     this.advanceTurnCounter(match);
     this.resetTurnTimer(room, match);
     return [{ type: 'system', text: `Tempo esgotado para ${who}. A vez seguiu.` }];
+  }
+
+  /** Guarda a troca que acabou de terminar (chamar antes de avançar a vez). */
+  private recordExchange(match: Match, outcome: ExchangeEntry['outcome'], answer: string | null): void {
+    const turn = match.turn!;
+    if (!turn.targetId) return;
+    match.history.push({
+      round: turn.round,
+      askerId: turn.askerId,
+      targetId: turn.targetId,
+      question: turn.question,
+      answer,
+      outcome,
+      at: this.clock.now(),
+    });
+    if (match.history.length > HISTORY_MAX) match.history.splice(0, match.history.length - HISTORY_MAX);
   }
 
   private advanceTurnCounter(match: Match): void {

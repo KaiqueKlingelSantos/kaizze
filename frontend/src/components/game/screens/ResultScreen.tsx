@@ -9,6 +9,7 @@ import { Character } from '@/components/game/Character';
 import { Confetti } from '@/components/game/Confetti';
 import { Scoreboard } from '@/components/game/Scoreboard';
 import { ReactionBar } from '@/components/game/ReactionBar';
+import { HistoryPanel } from '@/components/game/HistoryPanel';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
@@ -220,6 +221,28 @@ export function ResultScreen() {
           </Panel>
         </motion.div>
       </div>
+
+      {/* Linha do tempo: quem perguntou para quem, agora com os espiões revelados */}
+      {match.history.length > 0 && (
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1, duration: 0.5, ease }} className="mt-4">
+          <Panel className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-[17px]">Linha do tempo do caso</h3>
+              <span className="text-[12.5px] text-fg-subtle">
+                {match.history.length} {match.history.length === 1 ? 'troca' : 'trocas'} · espiões marcados
+              </span>
+            </div>
+            <HistoryPanel
+              history={match.history}
+              byId={byId}
+              participantIds={match.participantIds}
+              myId={myId}
+              spyIds={result.spyIds}
+              className="mt-4 max-h-[440px]"
+            />
+          </Panel>
+        </motion.div>
+      )}
 
       <motion.div
         initial={{ opacity: 0 }}

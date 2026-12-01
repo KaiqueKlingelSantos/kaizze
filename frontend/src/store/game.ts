@@ -26,6 +26,7 @@ function normalize(state: PublicRoomState): PublicRoomState {
       ? {
           ...state.match,
           lastChance: state.match.lastChance ?? null,
+          history: state.match.history ?? [],
           turn: state.match.turn
             ? { ...state.match.turn, endsAt: state.match.turn.endsAt ?? null, question: state.match.turn.question ?? null, lastExchange: state.match.turn.lastExchange ?? null }
             : null,

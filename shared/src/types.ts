@@ -46,6 +46,19 @@ export interface TurnState {
   lastExchange: { askerId: string; targetId: string; question: string; answer: string | null } | null;
 }
 
+/** Uma troca concluída da investigação: quem perguntou para quem. */
+export interface ExchangeEntry {
+  round: number;
+  askerId: string;
+  targetId: string;
+  /** Modo texto: a pergunta escrita. */
+  question: string | null;
+  /** Modo texto: a resposta (nula sem texto, por tempo esgotado ou encerrada por outro). */
+  answer: string | null;
+  outcome: 'answered' | 'timeout';
+  at: number;
+}
+
 export interface PublicVoting {
   kind: 'early' | 'final';
   round: number;
@@ -104,6 +117,8 @@ export interface PublicMatch {
   endsAt: number | null;
   remainingMs: number;
   turn: TurnState | null;
+  /** Trocas concluídas, da mais antiga para a mais recente (as últimas 40). */
+  history: ExchangeEntry[];
   voting: PublicVoting | null;
   earlyVoteUsedBy: string[];
   /** Espião acusado tentando acertar o local antes do resultado. */

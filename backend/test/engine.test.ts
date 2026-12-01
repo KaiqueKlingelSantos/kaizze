@@ -509,3 +509,54 @@ describe('tempo por vez', () => {
     expectCode(() => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { turnSeconds: 17 }), 'invalid_payload');
   });
 });
+
+describe('histórico da rodada', () => {
+  it('registra cada troca concluída, com rodada e desfecho', () => {
+    const ctx = setupRoom(4);
+    const m = startInvestigation(ctx);
+    const a = m.turn!.askerId;
+    const b = ctx.ids.find((id) => id !== a)!;
+    ctx.engine.ask(ctx.room, a, b);
+    expect(m.history).toHaveLength(0);
+    ctx.engine.answered(ctx.room, b);
+    expect(m.history).toEqual([
+      expect.objectContaining({ round: 1, askerId: a, targetId: b, question: null, answer: null, outcome: 'answered' }),
+    ]);
+    expect(toPublicState(ctx.room, ctx.clock.now()).match!.history).toHaveLength(1);
+  });
+
+  it('no modo texto guarda pergunta e resposta; tempo esgotado fica marcado', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { textMode: true, turnSeconds: 30 });
+    const m = startInvestigation(ctx);
+    const a = m.turn!.askerId;
+    const b = ctx.ids.find((id) => id !== a)!;
+    ctx.engine.ask(ctx.room, a, b, 'Que cheiro tem aqui?');
+    ctx.engine.answered(ctx.room, b, 'Cheiro de café');
+    const c = ctx.ids.find((id) => id !== a && id !== b)!;
+    ctx.engine.ask(ctx.room, b, c, 'Está calor?');
+    ctx.clock.advance(30_001);
+    ctx.engine.handleDeadline(ctx.room);
+    expect(m.history.map((h) => [h.question, h.answer, h.outcome])).toEqual([
+      ['Que cheiro tem aqui?', 'Cheiro de café', 'answered'],
+      ['Está calor?', null, 'timeout'],
+    ]);
+  });
+
+  it('passar a vez não entra no histórico e a lista pública tem limite', () => {
+    const ctx = setupRoom(3);
+    const m = startInvestigation(ctx);
+    ctx.engine.pass(ctx.room, m.turn!.askerId);
+    expect(m.history).toHaveLength(0);
+    for (let i = 0; i < 70; i++) {
+      const a = m.turn!.askerId;
+      const b = ctx.ids.find((id) => id !== a)!;
+      ctx.engine.ask(ctx.room, a, b);
+      ctx.engine.answered(ctx.room, b);
+    }
+    expect(m.history.length).toBeLessThanOrEqual(100);
+    const pub = toPublicState(ctx.room, ctx.clock.now()).match!.history;
+    expect(pub).toHaveLength(40);
+    expect(pub.at(-1)).toEqual(m.history.at(-1));
+  });
+});

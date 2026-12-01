@@ -1,6 +1,7 @@
 import type {
   AvatarId,
   ChatMessage,
+  ExchangeEntry,
   GameSettings,
   Location,
   MatchResult,
@@ -48,6 +49,8 @@ export interface Match {
   endsAt: number | null;
   remainingMs: number;
   turn: TurnState | null;
+  /** Trocas concluídas (limitado a HISTORY_MAX). */
+  history: ExchangeEntry[];
   questions: number;
   voting: Voting | null;
   votingRounds: number;

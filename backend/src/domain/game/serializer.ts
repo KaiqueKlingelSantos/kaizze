@@ -2,6 +2,9 @@ import type { PrivateRole, PublicMatch, PublicRoomState } from '@kaizze/shared';
 import type { LocationCatalog } from '../locations/LocationCatalog';
 import type { Match, Room } from './model';
 
+/** Quantas trocas recentes vão no estado público (mantém a mensagem leve). */
+const PUBLIC_HISTORY = 40;
+
 /**
  * Converte o estado interno em estado público.
  *
@@ -43,6 +46,7 @@ function toPublicMatch(match: Match, phase: Room['phase'], now: number): PublicM
     endsAt: match.endsAt,
     remainingMs: match.endsAt !== null ? Math.max(0, match.endsAt - now) : match.remainingMs,
     turn: match.turn ? { ...match.turn } : null,
+    history: match.history.slice(-PUBLIC_HISTORY).map((h) => ({ ...h })),
     voting: v
       ? {
           kind: v.kind,
