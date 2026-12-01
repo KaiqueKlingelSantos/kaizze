@@ -20,8 +20,12 @@ let muted = (() => {
 })();
 const listeners = new Set<() => void>();
 
-function audio(): AudioContext | null {
-  if (muted || typeof window === 'undefined') return null;
+/**
+ * Contexto de áudio compartilhado por efeitos e música. Cada um tem seu
+ * próprio liga/desliga; este acesso não depende de nenhum dos dois.
+ */
+export function audioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
@@ -32,6 +36,10 @@ function audio(): AudioContext | null {
   }
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
+}
+
+function audio(): AudioContext | null {
+  return muted ? null : audioContext();
 }
 
 function tone(freq: number, opts: { to?: number; dur?: number; type?: Wave; gain?: number; delay?: number } = {}) {
@@ -119,7 +127,6 @@ export function setMuted(value: boolean) {
   } catch {
     /* armazenamento indisponível */
   }
-  if (value && ctx) void ctx.suspend();
   listeners.forEach((l) => l());
 }
 

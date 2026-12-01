@@ -1,10 +1,30 @@
 import { useEffect, useRef } from 'react';
-import type { PrivateRole, PublicRoomState } from '@kaizze/shared';
+import type { Phase, PrivateRole, PublicRoomState } from '@kaizze/shared';
+import { music, type Track } from '@/lib/music';
 import { sfx } from '@/lib/sfx';
 import { useGame } from '@/store/game';
 
-/** Sons ligados aos eventos da partida (troca de fase, sua vez, mensagens). */
+const TRACK_FOR: Partial<Record<Phase, Track>> = {
+  lobby: 'lobby',
+  reveal: 'reveal',
+  investigation: 'investigation',
+  voting: 'voting',
+  last_chance: 'tension',
+};
+
+/** Sons ligados aos eventos da partida (troca de fase, sua vez, mensagens) e trilha de cada fase. */
 export function useGameAudio(state: PublicRoomState, role: PrivateRole | null, myId: string) {
+  // Trilha: no resultado, silêncio para a vinheta e depois a sala de espera, mais baixa.
+  useEffect(() => {
+    if (state.phase === 'result') {
+      music.play(null);
+      const id = window.setTimeout(() => music.play('lobby', 0.6), 3500);
+      return () => window.clearTimeout(id);
+    }
+    music.play(TRACK_FOR[state.phase] ?? null);
+  }, [state.phase]);
+  useEffect(() => () => music.stop(), []);
+
   const phase = useRef(state.phase);
   const wasMyTurn = useRef(false);
   const chatLength = useRef(useGame.getState().chat.length);
