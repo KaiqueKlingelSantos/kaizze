@@ -128,7 +128,7 @@ export function attachSocketServer(
      */
     function on<P, R>(
       event: keyof ClientToServerEvents,
-      schema: ZodType<P, z.ZodTypeDef, unknown>,
+      schema: ZodType<P, unknown>,
       bucket: 'action' | 'join' | 'chat' | 'react',
       handler: (payload: P) => R | Promise<R>,
     ) {

@@ -32,7 +32,7 @@ export const nicknameSchema = z
       .refine((n) => !containsProfanity(n), 'Escolha outro apelido'),
   );
 
-export const avatarSchema = z.enum(AVATAR_IDS, { errorMap: () => ({ message: 'Avatar inválido' }) });
+export const avatarSchema = z.enum(AVATAR_IDS, { error: 'Avatar inválido' });
 const idSchema = z.string().uuid();
 const tokenSchema = z.string().min(20).max(128);
 
