@@ -429,3 +429,43 @@ describe('placar da sala', () => {
     expect(ctx.room.scores.size).toBe(0);
   });
 });
+
+describe('modo texto', () => {
+  it('exige pergunta e resposta escritas e guarda a última troca', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { textMode: true });
+    const m = startInvestigation(ctx);
+    const asker = m.turn!.askerId;
+    const target = ctx.ids.find((id) => id !== asker)!;
+    expectCode(() => ctx.engine.ask(ctx.room, asker, target), 'invalid_payload');
+    const ev = ctx.engine.ask(ctx.room, asker, target, 'Que cheiro tem aqui?');
+    expect(m.turn!.question).toBe('Que cheiro tem aqui?');
+    expect(ev).toContainEqual(expect.objectContaining({ type: 'say', playerId: asker }));
+    expect(toPublicState(ctx.room, ctx.clock.now()).match!.turn!.question).toBe('Que cheiro tem aqui?');
+    expectCode(() => ctx.engine.answered(ctx.room, target), 'invalid_payload');
+    ctx.engine.answered(ctx.room, target, 'Cheiro de café');
+    expect(m.turn!.question).toBeNull();
+    expect(m.turn!.lastExchange).toEqual({ askerId: asker, targetId: target, question: 'Que cheiro tem aqui?', answer: 'Cheiro de café' });
+    expect(m.turn!.askerId).toBe(target);
+  });
+
+  it('quem perguntou pode encerrar a vez sem resposta (jogador ausente)', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { textMode: true });
+    const m = startInvestigation(ctx);
+    const asker = m.turn!.askerId;
+    const target = ctx.ids.find((id) => id !== asker)!;
+    ctx.engine.ask(ctx.room, asker, target, 'Você vem sempre aqui?');
+    ctx.engine.answered(ctx.room, asker);
+    expect(m.turn!.lastExchange!.answer).toBeNull();
+  });
+
+  it('sem modo texto, o texto enviado é ignorado', () => {
+    const ctx = setupRoom(4);
+    const m = startInvestigation(ctx);
+    const asker = m.turn!.askerId;
+    const target = ctx.ids.find((id) => id !== asker)!;
+    expect(ctx.engine.ask(ctx.room, asker, target, 'oi')).toEqual([]);
+    expect(m.turn!.question).toBeNull();
+  });
+});

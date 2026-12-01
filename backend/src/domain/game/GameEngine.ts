@@ -20,7 +20,9 @@ export type EngineEvent =
   | { type: 'system'; text: string }
   | { type: 'rolesAssigned' }
   | { type: 'rolesCleared' }
-  | { type: 'matchFinished' };
+  | { type: 'matchFinished' }
+  /** Fala de um jogador no canal da sala (modo texto). */
+  | { type: 'say'; playerId: string; text: string };
 
 /**
  * Motor de regras do KAIZZE. Opera sobre o estado da sala em memória,
@@ -121,7 +123,7 @@ export class GameEngine {
 
   // ───────────────────────── Turnos ─────────────────────────
 
-  ask(room: Room, playerId: string, targetId: string): EngineEvent[] {
+  ask(room: Room, playerId: string, targetId: string, text?: string): EngineEvent[] {
     this.requirePhase(room, 'investigation');
     const match = this.requireParticipant(room, playerId);
     const turn = match.turn!;
@@ -132,22 +134,36 @@ export class GameEngine {
     if (match.participantIds.length > 3 && targetId === turn.previousAskerId) {
       throw new GameError('invalid_target', 'Você não pode devolver a pergunta para quem acabou de te perguntar.');
     }
+    if (room.settings.textMode && !text) throw new GameError('invalid_payload', 'Escreva a sua pergunta.');
     turn.targetId = targetId;
+    turn.question = room.settings.textMode ? text! : null;
     match.questions += 1;
-    return [];
+    if (!turn.question) return [];
+    const to = room.players.get(targetId)?.nickname ?? 'alguém';
+    return [{ type: 'say', playerId, text: `❓ Para ${to}: ${turn.question}` }];
   }
 
-  answered(room: Room, playerId: string): EngineEvent[] {
+  answered(room: Room, playerId: string, text?: string): EngineEvent[] {
     this.requirePhase(room, 'investigation');
     const match = this.requireParticipant(room, playerId);
     const turn = match.turn!;
     if (!turn.targetId) throw new GameError('invalid_phase', 'Nenhuma pergunta em andamento.');
     if (![turn.targetId, turn.askerId, room.hostId].includes(playerId)) throw new GameError('not_your_turn');
+    // No modo texto, quem responde escreve; quem perguntou ou o anfitrião
+    // ainda podem encerrar a vez sem texto (ex.: jogador ausente).
+    const isTarget = playerId === turn.targetId;
+    if (room.settings.textMode && isTarget && !text) throw new GameError('invalid_payload', 'Escreva a sua resposta.');
+    const answer = room.settings.textMode && isTarget ? text! : null;
+    const events: EngineEvent[] = answer ? [{ type: 'say', playerId, text: `💬 ${answer}` }] : [];
+    if (turn.question) {
+      turn.lastExchange = { askerId: turn.askerId, targetId: turn.targetId, question: turn.question, answer };
+    }
+    turn.question = null;
     turn.previousAskerId = turn.askerId;
     turn.askerId = turn.targetId;
     turn.targetId = null;
     this.advanceTurnCounter(match);
-    return [];
+    return events;
   }
 
   pass(room: Room, playerId: string): EngineEvent[] {
@@ -161,6 +177,7 @@ export class GameEngine {
     const from = room.players.get(turn.askerId)?.nickname ?? 'Jogador';
     turn.askerId = this.nextConnected(room, match, turn.askerId);
     turn.targetId = null;
+    turn.question = null;
     turn.previousAskerId = null;
     this.advanceTurnCounter(match);
     return [{ type: 'system', text: `${from} passou a vez.` }];
@@ -314,8 +331,12 @@ export class GameEngine {
       if (nextAsker) {
         match.turn.askerId = nextAsker === playerId ? match.participantIds[0]! : nextAsker;
         match.turn.targetId = null;
+        match.turn.question = null;
       }
-      if (match.turn.targetId === playerId) match.turn.targetId = null;
+      if (match.turn.targetId === playerId) {
+        match.turn.targetId = null;
+        match.turn.question = null;
+      }
       if (match.turn.previousAskerId === playerId) match.turn.previousAskerId = null;
     }
 
@@ -338,7 +359,7 @@ export class GameEngine {
     match.endsAt = now + match.remainingMs;
     const connected = match.participantIds.filter((id) => room.players.get(id)?.connected);
     const askerId = pick(connected.length ? connected : match.participantIds, this.random);
-    match.turn = { askerId, targetId: null, previousAskerId: null, turnCount: 0, round: 1 };
+    match.turn = { askerId, targetId: null, previousAskerId: null, turnCount: 0, round: 1, question: null, lastExchange: null };
     const name = room.players.get(askerId)?.nickname ?? 'Alguém';
     return [{ type: 'system', text: `Investigação aberta. ${name} faz a primeira pergunta.` }];
   }

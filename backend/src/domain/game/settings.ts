@@ -14,6 +14,7 @@ export function defaultSettings(catalog: LocationCatalog): GameSettings {
     tieRule: 'revote',
     poolSize: 24,
     spyLastChance: true,
+    textMode: false,
   };
 }
 

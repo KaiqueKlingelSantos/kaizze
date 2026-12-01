@@ -46,6 +46,7 @@ export const settingsSchema = z
     tieRule: z.enum(TIE_RULES),
     poolSize: z.number().int().min(LIMITS.poolSize.min).max(LIMITS.poolSize.max),
     spyLastChance: z.boolean(),
+    textMode: z.boolean(),
   })
   .strict();
 
@@ -66,6 +67,20 @@ export const resumeSchema = z
   .strict();
 
 export const targetSchema = z.object({ targetId: idSchema }).strict();
+
+const qaText = z
+  .string()
+  .max(LIMITS.questionText.max * 2)
+  .transform(sanitizeText)
+  .pipe(
+    z
+      .string()
+      .min(LIMITS.questionText.min, 'Escreva um pouco mais')
+      .max(LIMITS.questionText.max, `Use no máximo ${LIMITS.questionText.max} caracteres`),
+  );
+
+export const askSchema = z.object({ targetId: idSchema, text: qaText.optional() }).strict();
+export const answerSchema = z.object({ text: qaText.optional() }).strict();
 export const guessSchema = z.object({ locationId: z.string().min(1).max(60) }).strict();
 
 export const chatSchema = z

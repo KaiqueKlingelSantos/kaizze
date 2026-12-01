@@ -282,6 +282,11 @@ export class RoomManager {
         case 'matchFinished':
           void this.record(room);
           break;
+        case 'say': {
+          const p = room.players.get(ev.playerId);
+          this.pushChat(room, { id: this.deps.random.uuid(), playerId: ev.playerId, nickname: p?.nickname ?? 'Jogador', text: ev.text, at: this.deps.clock.now() });
+          break;
+        }
       }
     }
     this.commit(room);

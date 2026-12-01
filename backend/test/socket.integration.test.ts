@@ -279,6 +279,27 @@ describe('novidades de jogo', () => {
     expect(bad.ok === false && bad.error.code).toBe('invalid_payload');
   });
 
+  it('modo texto: pergunta e resposta escritas vão para o canal, limpas e limitadas', async () => {
+    const { players, host } = await createRoomWith(3);
+    const chats: string[] = [];
+    players[2]!.socket.on('chat:message', (m) => chats.push(m.text));
+    await ok(host, 'room:settings', { textMode: true });
+    await ok(host, 'game:start');
+    await waitFor(() => players.every((p) => p.role));
+    for (const p of players) await ok(p, 'game:ready');
+    await waitFor(() => host.state?.phase === 'investigation');
+    const turn = host.state!.match!.turn!;
+    const asker = players.find((p) => p.session!.playerId === turn.askerId)!;
+    const target = players.find((p) => p !== asker)!;
+    const long = await emit(asker, 'game:ask', { targetId: target.session!.playerId, text: 'x'.repeat(200) });
+    expect(long.ok === false && long.error.code).toBe('invalid_payload');
+    await ok(asker, 'game:ask', { targetId: target.session!.playerId, text: '  Você   trabalha\u200B aqui? ' });
+    await waitFor(() => target.state!.match!.turn!.question === 'Você trabalha aqui?');
+    await ok(target, 'game:answered', { text: 'Só nos fins de semana' });
+    await waitFor(() => host.state!.match!.turn!.lastExchange?.answer === 'Só nos fins de semana');
+    await waitFor(() => chats.some((t) => t.includes('Você trabalha aqui?')) && chats.some((t) => t.includes('fins de semana')));
+  });
+
   it('somente o anfitrião zera o placar', async () => {
     const { players, host } = await createRoomWith(3);
     const r = await emit(players[1]!, 'room:resetScores', {});

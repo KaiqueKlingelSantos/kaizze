@@ -7,6 +7,8 @@ import {
   createRoomSchema,
   guessSchema,
   joinRoomSchema,
+  askSchema,
+  answerSchema,
   reactionSchema,
   resumeSchema,
   settingsPatchSchema,
@@ -225,13 +227,13 @@ export function attachSocketServer(
       const m = member();
       manager.act(m.code, m.playerId, (e, room) => e.markReady(room, m.playerId));
     });
-    on('game:ask', targetSchema, 'action', (p) => {
+    on('game:ask', askSchema, 'action', (p) => {
       const m = member();
-      manager.act(m.code, m.playerId, (e, room) => e.ask(room, m.playerId, p.targetId));
+      manager.act(m.code, m.playerId, (e, room) => e.ask(room, m.playerId, p.targetId, p.text));
     });
-    on('game:answered', empty, 'action', () => {
+    on('game:answered', answerSchema, 'action', (p) => {
       const m = member();
-      manager.act(m.code, m.playerId, (e, room) => e.answered(room, m.playerId));
+      manager.act(m.code, m.playerId, (e, room) => e.answered(room, m.playerId, p.text));
     });
     on('game:pass', empty, 'action', () => {
       const m = member();

@@ -44,8 +44,8 @@ export interface ClientToServerEvents {
   'game:react': (payload: { emoji: Reaction }, ack: AckFn) => void;
   'game:start': (payload: Record<string, never>, ack: AckFn) => void;
   'game:ready': (payload: Record<string, never>, ack: AckFn) => void;
-  'game:ask': (payload: { targetId: string }, ack: AckFn) => void;
-  'game:answered': (payload: Record<string, never>, ack: AckFn) => void;
+  'game:ask': (payload: { targetId: string; text?: string }, ack: AckFn) => void;
+  'game:answered': (payload: { text?: string }, ack: AckFn) => void;
   'game:pass': (payload: Record<string, never>, ack: AckFn) => void;
   'game:callVote': (payload: Record<string, never>, ack: AckFn) => void;
   'game:vote': (payload: { targetId: string }, ack: AckFn) => void;

@@ -88,7 +88,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
               transition={{ duration: 0.25 }}
               className="rounded-2xl bg-ink-950/75 px-4 py-2.5 shadow-[0_4px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10 backdrop-blur-sm sm:px-5 sm:py-3"
             >
-              <div className="font-display text-[15px] font-bold leading-tight sm:text-[19px]">{headline}</div>
+              <div className={cn('font-display font-bold leading-tight', turn.question ? 'text-[14px] sm:text-[17px]' : 'text-[15px] sm:text-[19px]')}>{headline}</div>
               <div className="mt-1 text-[12px] text-fg-muted sm:text-[13px]">{subline}</div>
             </motion.div>
           </AnimatePresence>

@@ -9,6 +9,8 @@ export const LIMITS = {
   poolSize: { min: 10, max: 40 },
   nickname: { min: 2, max: 20 },
   chatMessage: { max: 240 },
+  /** Tamanho máximo de pergunta/resposta no modo texto (mantém o ritmo). */
+  questionText: { min: 2, max: 140 },
   chatHistory: 60,
 } as const;
 

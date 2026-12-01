@@ -9,6 +9,8 @@ import { RolePeek } from '@/components/game/RoleCard';
 import { Timer } from '@/components/game/Timer';
 import { TableScene, type Note } from '@/components/game/TableScene';
 import { ReactionBar } from '@/components/game/ReactionBar';
+import { QAComposer } from '@/components/game/QAComposer';
+import { HowToAsk } from '@/components/game/HowToAsk';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -58,8 +60,12 @@ export function InvestigationScreen() {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const callVote = useAction(() => request('game:callVote', {}));
   const endMatch = useAction(() => request('game:end', {}));
-  const ask = useAction((targetId: string) => request('game:ask', { targetId }));
-  const answered = useAction(() => request('game:answered', {}));
+  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
+  const ask = useAction(async (targetId: string, text?: string) => {
+    await request('game:ask', text ? { targetId, text } : { targetId });
+    setPendingTarget(null);
+  });
+  const answered = useAction((text?: string) => request('game:answered', text ? { text } : {}));
   const pass = useAction(() => request('game:pass', {}));
   const { notes, toggle } = useNotes(match?.id ?? 'none');
   useTickSound(useCountdown(match?.endsAt, match?.remainingMs ?? 0), 10);
@@ -82,19 +88,26 @@ export function InvestigationScreen() {
   const canPass = iAsk || isHost || askerOffline;
   const canCallVote = state.settings.allowEarlyVote && !match.earlyVoteUsedBy.includes(myId);
 
-  const headline = turn.targetId
+  const textMode = state.settings.textMode;
+  const headline = turn.question
+    ? `“${turn.question}”`
+    : turn.targetId
     ? iAnswer
       ? 'Sua vez de responder!'
       : `${name(turn.askerId)} pergunta para ${name(turn.targetId)}`
     : iAsk
       ? 'Sua vez de perguntar!'
       : `${name(turn.askerId)} vai perguntar`;
-  const subline = turn.targetId
+  const subline = turn.question
+    ? `${name(turn.askerId)} pergunta para ${iAnswer ? 'você' : name(turn.targetId)}`
+    : turn.targetId
     ? iAnswer
       ? 'Responda em voz alta — sem entregar o local.'
       : 'Observe a resposta com atenção.'
     : iAsk
-      ? 'Toque em um agente para escolher quem responde.'
+      ? textMode
+        ? 'Toque em um agente e escreva a pergunta.'
+        : 'Toque em um agente para escolher quem responde.'
       : 'Aguardando a escolha de quem responde.';
 
   return (
@@ -111,7 +124,7 @@ export function InvestigationScreen() {
           <span className="rounded-full bg-ink-950/70 px-3 py-1 text-[13px] font-semibold ring-1 ring-white/10">
             Rodada {turn.round} · Vez {turn.turnCount + 1}
           </span>
-          <span className="hidden text-[12px] text-fg-subtle sm:block">Toque no “?” de um agente para anotar suspeitas</span>
+          <HowToAsk />
         </div>
 
         <TableScene
@@ -119,16 +132,52 @@ export function InvestigationScreen() {
           turn={turn}
           myId={myId}
           choosable={choosable}
-          onChoose={(id) => !ask.pending && ask.run(id)}
+          onChoose={(id) => (textMode ? setPendingTarget(id) : !ask.pending && ask.run(id))}
           notes={notes}
           onToggleNote={toggle}
           headline={headline}
           subline={subline}
         />
 
+        {/* Modo texto: escrever a pergunta / a resposta */}
+        {textMode && iAsk && !turn.targetId && pendingTarget && (
+          <QAComposer
+            key={pendingTarget}
+            label={`Sua pergunta para ${name(pendingTarget)}`}
+            placeholder="Ex.: Que cheiro você sente aqui?"
+            submitLabel="Perguntar"
+            pending={ask.pending}
+            onSubmit={(text) => ask.run(pendingTarget, text)}
+            onCancel={() => setPendingTarget(null)}
+          />
+        )}
+        {textMode && iAnswer && turn.question && (
+          <QAComposer
+            key={`a-${turn.turnCount}`}
+            label="Sua resposta"
+            placeholder="Responda sem entregar o local…"
+            submitLabel="Responder"
+            tone="violet"
+            pending={answered.pending}
+            onSubmit={(text) => answered.run(text)}
+          />
+        )}
+        {textMode && turn.lastExchange && (
+          <div className="mx-auto w-full max-w-[620px] rounded-2xl bg-ink-950/70 px-4 py-3 text-[14px] ring-1 ring-white/10">
+            <div className="text-[12px] font-semibold text-fg-subtle">Última troca</div>
+            <p className="mt-1">
+              <b className="text-signal">{name(turn.lastExchange.askerId)}:</b> {turn.lastExchange.question}
+            </p>
+            <p className="mt-0.5">
+              <b className="text-violet">{name(turn.lastExchange.targetId)}:</b>{' '}
+              {turn.lastExchange.answer ?? <span className="text-fg-subtle">(sem resposta)</span>}
+            </p>
+          </div>
+        )}
+
         {/* Ações do turno */}
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {turn.targetId && (iAnswer || iAsk || isHost) && (
+          {turn.targetId && !(textMode && iAnswer) && (iAnswer || iAsk || isHost) && (
             <Button
               variant={iAnswer ? 'primary' : 'secondary'}
               size={iAnswer ? 'lg' : 'md'}
@@ -136,7 +185,7 @@ export function InvestigationScreen() {
               loading={answered.pending}
               onClick={() => answered.run()}
             >
-              {iAnswer ? 'Respondi — minha vez de perguntar' : 'Marcar como respondida'}
+              {iAnswer ? 'Respondi — minha vez de perguntar' : textMode ? 'Encerrar sem resposta' : 'Marcar como respondida'}
             </Button>
           )}
           {canPass && (

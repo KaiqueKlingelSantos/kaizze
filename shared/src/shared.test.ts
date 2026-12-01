@@ -46,7 +46,7 @@ describe('validação', () => {
   it('rejeita campos extras nas configurações', () => {
     const base = {
       maxPlayers: 8, spyCount: 1, roundMinutes: 8, categories: ['publicos'],
-      mode: 'classic', allowEarlyVote: true, voteSeconds: 45, tieRule: 'revote', poolSize: 24, spyLastChance: true,
+      mode: 'classic', allowEarlyVote: true, voteSeconds: 45, tieRule: 'revote', poolSize: 24, spyLastChance: true, textMode: false,
     };
     expect(settingsSchema.safeParse(base).success).toBe(true);
     expect(settingsSchema.safeParse({ ...base, hack: true }).success).toBe(false);

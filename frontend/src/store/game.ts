@@ -18,8 +18,17 @@ function normalize(state: PublicRoomState): PublicRoomState {
       ...state.settings,
       poolSize: state.settings.poolSize ?? 24,
       spyLastChance: state.settings.spyLastChance ?? true,
+      textMode: state.settings.textMode ?? false,
     },
-    match: state.match ? { ...state.match, lastChance: state.match.lastChance ?? null } : null,
+    match: state.match
+      ? {
+          ...state.match,
+          lastChance: state.match.lastChance ?? null,
+          turn: state.match.turn
+            ? { ...state.match.turn, question: state.match.turn.question ?? null, lastExchange: state.match.turn.lastExchange ?? null }
+            : null,
+        }
+      : null,
   };
 }
 

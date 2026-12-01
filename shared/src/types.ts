@@ -15,6 +15,8 @@ export interface GameSettings {
   poolSize: number;
   /** Espião acusado ganha uma última tentativa de acertar o local. */
   spyLastChance: boolean;
+  /** Perguntas e respostas digitadas na tela, em vez de faladas por voz. */
+  textMode: boolean;
 }
 
 export interface PublicPlayer {
@@ -32,6 +34,10 @@ export interface TurnState {
   previousAskerId: string | null;
   turnCount: number;
   round: number;
+  /** Modo texto: a pergunta em andamento. */
+  question: string | null;
+  /** Modo texto: a última troca concluída, para todos lerem. */
+  lastExchange: { askerId: string; targetId: string; question: string; answer: string | null } | null;
 }
 
 export interface PublicVoting {

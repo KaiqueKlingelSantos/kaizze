@@ -115,6 +115,9 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
         <Row label="Última chance do espião" hint="Acusado, ele ainda pode acertar o local">
           <Switch label="Última chance do espião" checked={settings.spyLastChance} disabled={!editable} onChange={(v) => update({ spyLastChance: v })} />
         </Row>
+        <Row label="Modo texto" hint="Perguntas e respostas digitadas, sem voz">
+          <Switch label="Modo texto" checked={settings.textMode} disabled={!editable} onChange={(v) => update({ textMode: v })} />
+        </Row>
         <Row label="Votação antecipada" hint="Uma convocação por jogador">
           <Switch label="Votação antecipada" checked={settings.allowEarlyVote} disabled={!editable} onChange={(v) => update({ allowEarlyVote: v })} />
         </Row>
