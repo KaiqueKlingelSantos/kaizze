@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { DEFAULT_COSMETICS } from '@kaizze/shared';
 import { GameEngine } from '../src/domain/game/GameEngine';
 import type { Player, Room } from '../src/domain/game/model';
 import { defaultSettings } from '../src/domain/game/settings';
@@ -41,6 +42,7 @@ export function setupRoom(playerCount: number, seed = 7) {
       id,
       nickname: `Agente ${i + 1}`,
       avatar: 'et-verde',
+      cosmetics: { ...DEFAULT_COSMETICS },
       tokenHash: 'x',
       profileId: null,
       socketId: `s${i}`,

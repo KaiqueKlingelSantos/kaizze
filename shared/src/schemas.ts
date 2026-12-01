@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AVATAR_IDS, GAME_MODES, LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, TIE_RULES, TURN_SECONDS } from './constants';
 import { REACTIONS } from './types';
 import { censor, containsProfanity } from './moderation';
+import { FRAMES, STICKERS, TITLES } from './cosmetics';
 
 /** Remove caracteres de controle, de largura zero e normaliza espaços. */
 export function sanitizeText(input: string): string {
@@ -56,11 +57,17 @@ export const settingsSchema = z
 
 export const settingsPatchSchema = settingsSchema.partial().strict();
 
+/** Escolha de personalização; o servidor ainda confere se cada item foi desbloqueado. */
+export const cosmeticsSchema = z
+  .object({ frame: z.enum(FRAMES).optional(), sticker: z.enum(STICKERS).optional(), title: z.enum(TITLES).optional() })
+  .strict();
+
 export const createRoomSchema = z
   .object({
     nickname: nicknameSchema,
     avatar: avatarSchema,
     profileToken: tokenSchema.optional(),
+    cosmetics: cosmeticsSchema.optional(),
   })
   .strict();
 

@@ -78,3 +78,24 @@ A qualquer momento da investigação, o espião pode arriscar o local:
 ## Fim de partida
 
 A tela de resultado mostra vencedor, motivo, espião(ões), local, contagem de votos, quem votou em quem e estatísticas (duração, perguntas, rodadas, votações). O anfitrião pode **jogar novamente** (novo sorteio, mesmas regras) ou **voltar ao lobby da sala**.
+
+## Personalização (conquistas)
+
+Quem tem perfil desbloqueia itens jogando. A escolha fica salva no aparelho
+e vai junto ao entrar numa sala; o servidor confere as estatísticas do perfil
+e mostra aos outros **apenas** o que já foi conquistado (convidados sem perfil
+ficam com o visual padrão). Regras em `shared/src/cosmetics.ts`.
+
+| Tipo | Item | Como desbloquear |
+|---|---|---|
+| Moldura | Bronze / Prata / Ouro | Jogue 1 / 10 / 30 partidas |
+| Moldura | Neon | Vença 5 vezes como investigador |
+| Moldura | Sombra | Vença 3 vezes como espião |
+| Adesivo | Lupa / Estrela | Jogue 3 / 20 partidas |
+| Adesivo | Distintivo / Raio | Vença 1 / 15 vezes como investigador |
+| Adesivo | Máscara | Vença 1 vez como espião |
+| Adesivo | Coroa | Some 25 vitórias |
+| Título | Recruta / Interrogador / Lenda | Jogue 1 / 15 / 50 partidas |
+| Título | Detetive | Vença 3 vezes como investigador |
+| Título | Mestre do disfarce | Vença 5 vezes como espião |
+| Título | Agente duplo | Vença 5 vezes de cada lado |

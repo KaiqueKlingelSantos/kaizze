@@ -72,6 +72,7 @@ export function ResultScreen() {
                   mood={investigatorsWon ? 'selected' : 'answering'}
                   label={`${name(id)}${id === myId ? ' (você)' : ''}`}
                   sublabel="era o espião"
+                  cosmetics={p?.cosmetics}
                 />
                 <div
                   className={cn(

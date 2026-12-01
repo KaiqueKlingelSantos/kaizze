@@ -1,3 +1,4 @@
+import type { Cosmetics } from './cosmetics';
 import type { AvatarId, GameMode, TieRule } from './constants';
 
 export type Phase = 'lobby' | 'reveal' | 'investigation' | 'voting' | 'last_chance' | 'result';
@@ -27,6 +28,8 @@ export interface PublicPlayer {
   id: string;
   nickname: string;
   avatar: AvatarId;
+  /** Personalização já conferida pelo servidor. */
+  cosmetics: Cosmetics;
   isHost: boolean;
   connected: boolean;
   joinedAt: number;

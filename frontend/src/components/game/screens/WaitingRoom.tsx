@@ -7,6 +7,7 @@ import { Panel } from '@/components/ui/primitives';
 import { toast } from '@/components/ui/Toast';
 import { Avatar } from '@/components/brand/Avatar';
 import { Character } from '@/components/game/Character';
+import { titleLabel } from '@/lib/cosmetics';
 import { SettingsPanel } from '@/components/game/SettingsPanel';
 import { ChatPanel } from '@/components/game/ChatPanel';
 import { Scoreboard } from '@/components/game/Scoreboard';
@@ -102,7 +103,16 @@ export function WaitingRoom() {
                     size={86}
                     mood={p.connected ? 'idle' : 'away'}
                     label={p.id === myId ? `${p.nickname} (você)` : p.nickname}
-                    sublabel={p.connected ? undefined : 'Reconectando…'}
+                    cosmetics={p.cosmetics}
+                    sublabel={
+                      !p.connected ? (
+                        'Reconectando…'
+                      ) : titleLabel(p.cosmetics?.title) ? (
+                        <span className="rounded-full bg-warn/10 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-warn">
+                          {titleLabel(p.cosmetics?.title)}
+                        </span>
+                      ) : undefined
+                    }
                   />
                   {isHost && p.id !== myId && (
                     <button

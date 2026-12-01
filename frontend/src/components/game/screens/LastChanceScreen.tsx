@@ -36,7 +36,7 @@ export function LastChanceScreen() {
         className="relative mx-auto w-fit"
       >
         <div aria-hidden className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgb(255_233_168/0.25),transparent_65%)]" />
-        {spy && <Character playerId={spy.id} avatar={spy.avatar} size={132} mood="answering" label={iAmSpy ? 'Você' : spy.nickname} />}
+        {spy && <Character playerId={spy.id} avatar={spy.avatar} size={132} mood="answering" label={iAmSpy ? 'Você' : spy.nickname} cosmetics={spy.cosmetics} />}
         <div className="kz-stamp absolute -bottom-2 left-[62%] whitespace-nowrap rounded-xl border-4 border-danger bg-ink-950/85 px-3 py-1 font-display text-lg font-extrabold tracking-wide text-danger sm:text-xl">
           DESCOBERTO!
         </div>

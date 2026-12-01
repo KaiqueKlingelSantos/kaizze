@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/Toast';
 import { useIdentity } from '@/hooks/useIdentity';
 import { request } from '@/lib/socket';
 import { storage } from '@/lib/storage';
+import { getCosmeticsChoice } from '@/lib/cosmetics';
 import { splitCode } from '@/lib/cn';
 import { useGame } from '@/store/game';
 
@@ -69,6 +70,7 @@ export default function Play() {
         nickname: identity.nickname,
         avatar: identity.avatar,
         ...(storage.profileToken.get() ? { profileToken: storage.profileToken.get()! } : {}),
+        cosmetics: getCosmeticsChoice(),
       };
       const data =
         mode === 'create'

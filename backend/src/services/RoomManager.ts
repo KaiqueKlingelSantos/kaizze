@@ -3,9 +3,11 @@ import {
   RECONNECT_GRACE_MS,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
+  sanitizeCosmetics,
   type ChatMessage,
   type CreateRoomInput,
   type JoinRoomInput,
+  type Progress,
   type PublicRoomSummary,
   type Reaction,
   type ReactionEvent,
@@ -242,12 +244,15 @@ export class RoomManager {
 
   private async addPlayer(room: Room, input: CreateRoomInput, socketId: string): Promise<JoinResult> {
     const token = generateToken();
+    const profile = await this.resolveProfile(input.profileToken);
     const player: Player = {
       id: this.deps.random.uuid(),
       nickname: input.nickname,
       avatar: input.avatar,
+      // Só entra o que o perfil já desbloqueou; convidados ficam com o padrão.
+      cosmetics: sanitizeCosmetics(input.cosmetics, profile.progress),
       tokenHash: hashToken(token),
-      profileId: await this.resolveProfile(input.profileToken),
+      profileId: profile.id,
       socketId,
       connected: true,
       joinedAt: this.deps.clock.now(),
@@ -257,13 +262,15 @@ export class RoomManager {
     return { room, player, session: { code: room.code, playerId: player.id, token } };
   }
 
-  private async resolveProfile(token: string | undefined): Promise<string | null> {
-    if (!token || !this.deps.profiles.enabled) return null;
+  /** Perfil vinculado (para estatísticas) e progresso (para as conquistas). */
+  private async resolveProfile(token: string | undefined): Promise<{ id: string | null; progress: Progress | null }> {
+    if (!token || !this.deps.profiles.enabled) return { id: null, progress: null };
     try {
-      return (await this.deps.profiles.findByToken(token))?.id ?? null;
+      const [record, stats] = await Promise.all([this.deps.profiles.findByToken(token), this.deps.profiles.stats(token)]);
+      return { id: record?.id ?? null, progress: record && stats ? stats : null };
     } catch (err) {
       this.deps.logger.warn({ err }, 'falha ao resolver perfil; seguindo como convidado');
-      return null;
+      return { id: null, progress: null };
     }
   }
 

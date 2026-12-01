@@ -101,6 +101,7 @@ export function VotingScreen() {
                     onClick={!self && !hasVoted && canVote ? () => { sfx.select(); setSelected(p.id); } : undefined}
                     disabled={self || hasVoted || !canVote}
                     ariaLabel={`Acusar ${p.nickname}`}
+                    cosmetics={p.cosmetics}
                   />
                 </div>
                 {/* Placa numerada */}

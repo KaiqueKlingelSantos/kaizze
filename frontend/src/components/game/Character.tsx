@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { AvatarId } from '@kaizze/shared';
+import type { AvatarId, Cosmetics } from '@kaizze/shared';
+import { FRAME_STYLE, STICKER_STYLE } from '@/lib/cosmetics';
 import { Avatar } from '@/components/brand/Avatar';
 import { cn } from '@/lib/cn';
 import { useGame } from '@/store/game';
@@ -27,6 +28,8 @@ interface CharacterProps {
   bare?: boolean;
   /** Nome acessível quando o personagem é clicável (ex.: "Acusar Ana"). */
   ariaLabel?: string;
+  /** Moldura e adesivo desbloqueados pelo jogador. */
+  cosmetics?: Cosmetics;
 }
 
 /**
@@ -46,7 +49,12 @@ export function Character({
   className,
   bare,
   ariaLabel,
+  cosmetics,
 }: CharacterProps) {
+  const frame = cosmetics && cosmetics.frame !== 'nenhuma' ? FRAME_STYLE[cosmetics.frame] : null;
+  const sticker = cosmetics && cosmetics.sticker !== 'nenhum' ? STICKER_STYLE[cosmetics.sticker] : null;
+  const radius = Math.round(size * 0.28);
+  const pad = Math.max(2, Math.round(size / 26));
   const reaction = useGame((s) => (playerId ? s.reactions[playerId] : undefined));
   const ring = {
     idle: 'ring-transparent',
@@ -109,16 +117,29 @@ export function Character({
           transition={{ duration: 0.6 }}
         >
           <div
-            className={cn('kz-idle rounded-[22px] ring-4 transition-[box-shadow] duration-300', ring)}
-            style={{ animationDelay: delayFor(playerId ?? String(avatar)) }}
+            className={cn('kz-idle relative rounded-[22px] ring-4 transition-[box-shadow] duration-300', ring)}
+            style={{ animationDelay: delayFor(playerId ?? String(avatar)), borderRadius: frame ? radius + pad + 1 : undefined }}
           >
-            <Avatar
-              id={avatar}
-              size={size}
-              bare={bare}
-              dimmed={mood === 'away'}
-              className={cn(onClick && !disabled && 'transition-transform duration-150 group-hover/char:-translate-y-1 group-hover/char:scale-[1.04]')}
-            />
+            {frame ? (
+              <div style={{ padding: pad, borderRadius: radius + pad, background: frame.background, boxShadow: frame.glow }}>
+                <Avatar
+                  id={avatar}
+                  size={size}
+                  bare={bare}
+                  dimmed={mood === 'away'}
+                  className={cn(onClick && !disabled && 'transition-transform duration-150 group-hover/char:-translate-y-1 group-hover/char:scale-[1.04]')}
+                />
+              </div>
+            ) : (
+              <Avatar
+                id={avatar}
+                size={size}
+                bare={bare}
+                dimmed={mood === 'away'}
+                className={cn(onClick && !disabled && 'transition-transform duration-150 group-hover/char:-translate-y-1 group-hover/char:scale-[1.04]')}
+              />
+            )}
+            {sticker && <StickerBadge sticker={sticker} size={size} />}
           </div>
         </motion.div>
       </div>
@@ -129,6 +150,21 @@ export function Character({
       )}
       {sublabel && <div className="mt-1 text-[11.5px] font-semibold text-fg-muted">{sublabel}</div>}
     </Tag>
+  );
+}
+
+/** Adesivo redondo no canto inferior direito do retrato. */
+export function StickerBadge({ sticker, size }: { sticker: (typeof STICKER_STYLE)[keyof typeof STICKER_STYLE]; size: number }) {
+  const s = Math.min(34, Math.max(18, Math.round(size * 0.34)));
+  const Icon = sticker.icon;
+  return (
+    <span
+      aria-hidden
+      className="absolute -bottom-1.5 -right-1.5 grid place-items-center rounded-full ring-2 ring-ink-950"
+      style={{ width: s, height: s, background: sticker.color, boxShadow: `0 2px 0 ${sticker.step}` }}
+    >
+      <Icon size={Math.round(s * 0.56)} strokeWidth={2.5} color="#fff" />
+    </span>
   );
 }
 

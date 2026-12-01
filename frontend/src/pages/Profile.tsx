@@ -8,6 +8,7 @@ import { Avatar } from '@/components/brand/Avatar';
 import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
 import { Button } from '@/components/ui/Button';
 import { FileLabel, Panel, Tag } from '@/components/ui/primitives';
+import { CosmeticsPanel } from '@/components/game/CosmeticsPanel';
 import { toast } from '@/components/ui/Toast';
 import { Dialog } from '@/components/ui/Dialog';
 import { useIdentity } from '@/hooks/useIdentity';
@@ -169,6 +170,7 @@ export default function Profile() {
                 <li>Vitórias como investigador e como espião</li>
                 <li>Taxa de vitória</li>
                 <li>Histórico das últimas 20 partidas</li>
+                <li>Conquistas: molduras, adesivos e títulos para usar nas salas</li>
               </ul>
               <p className="mt-6 text-xs text-fg-subtle">
                 Login com conta será adicionado em uma versão futura; seu histórico poderá ser vinculado a ela.
@@ -187,6 +189,8 @@ export default function Profile() {
               <BigStat label="Vitórias · espião" value={stats.winsSpy} />
               <BigStat label="Partidas como espião" value={stats.gamesAsSpy} />
             </div>
+
+            <CosmeticsPanel progress={stats} avatar={identity.avatar} nickname={stats.nickname} />
 
             <div className="grid gap-6 lg:grid-cols-12">
               <Panel className="p-5 sm:p-6 lg:col-span-8">

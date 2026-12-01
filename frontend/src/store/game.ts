@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { ChatMessage, JoinedPayload, PrivateRole, PublicRoomState, Reaction, SessionCredentials } from '@kaizze/shared';
-import { LIMITS } from '@kaizze/shared';
+import { DEFAULT_COSMETICS, LIMITS } from '@kaizze/shared';
 import { request, socket } from '@/lib/socket';
 import { storage } from '@/lib/storage';
 
@@ -14,6 +14,7 @@ function normalize(state: PublicRoomState): PublicRoomState {
   return {
     ...state,
     scores: state.scores ?? {},
+    players: state.players.map((p) => ({ ...p, cosmetics: p.cosmetics ?? DEFAULT_COSMETICS })),
     settings: {
       ...state.settings,
       poolSize: state.settings.poolSize ?? 24,

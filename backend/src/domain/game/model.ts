@@ -1,6 +1,7 @@
 import type {
   AvatarId,
   ChatMessage,
+  Cosmetics,
   ExchangeEntry,
   GameSettings,
   Location,
@@ -14,6 +15,8 @@ export interface Player {
   id: string;
   nickname: string;
   avatar: AvatarId;
+  /** Personalização já conferida contra as conquistas do perfil. */
+  cosmetics: Cosmetics;
   tokenHash: string;
   profileId: string | null;
   socketId: string | null;

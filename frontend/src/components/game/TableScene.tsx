@@ -205,6 +205,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
                 label={player.id === myId ? 'Você' : player.nickname}
                 onClick={can ? () => onChoose(player.id) : undefined}
                 ariaLabel={`Perguntar para ${player.nickname}`}
+                cosmetics={player.cosmetics}
               />
               {player.id !== myId && (
                 <button

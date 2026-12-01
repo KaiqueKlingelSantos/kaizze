@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES, LOCATIONS } from './locations/catalog';
-import { chatSchema, nicknameSchema, roomCodeSchema, sanitizeText, settingsSchema } from './schemas';
+import { chatSchema, createRoomSchema, nicknameSchema, roomCodeSchema, sanitizeText, settingsSchema } from './schemas';
+import { DEFAULT_COSMETICS, FRAME_RULES, STICKER_RULES, TITLE_RULES, isUnlocked, requirementText, sanitizeCosmetics } from './cosmetics';
 import { maxSpiesFor } from './constants';
 
 describe('catálogo de locais', () => {
@@ -77,5 +78,42 @@ describe('moderação', () => {
   });
   it('recusa apelido ofensivo', () => {
     expect(nicknameSchema.safeParse('Babaca').success).toBe(false);
+  });
+});
+
+describe('personalização desbloqueável', () => {
+  const zero = { gamesPlayed: 0, gamesAsSpy: 0, winsInvestigator: 0, winsSpy: 0 };
+
+  it('sem perfil (ou sem partidas) só os itens padrão ficam', () => {
+    const want = { frame: 'ouro', sticker: 'coroa', title: 'lenda' } as const;
+    expect(sanitizeCosmetics(want, null)).toEqual(DEFAULT_COSMETICS);
+    expect(sanitizeCosmetics(want, zero)).toEqual(DEFAULT_COSMETICS);
+    expect(sanitizeCosmetics(undefined, null)).toEqual(DEFAULT_COSMETICS);
+  });
+
+  it('libera cada item ao atingir a meta, item por item', () => {
+    const p = { gamesPlayed: 10, gamesAsSpy: 4, winsInvestigator: 3, winsSpy: 1 };
+    expect(sanitizeCosmetics({ frame: 'prata', sticker: 'mascara', title: 'detetive' }, p)).toEqual({
+      frame: 'prata',
+      sticker: 'mascara',
+      title: 'detetive',
+    });
+    // Ouro pede 30 partidas: volta ao padrão, mas os outros itens continuam.
+    expect(sanitizeCosmetics({ frame: 'ouro', sticker: 'mascara' }, p)).toEqual({ frame: 'nenhuma', sticker: 'mascara', title: 'nenhum' });
+  });
+
+  it('métricas compostas: total de vitórias e vitórias dos dois lados', () => {
+    expect(isUnlocked(STICKER_RULES.coroa, { ...zero, winsInvestigator: 20, winsSpy: 5 })).toBe(true);
+    expect(isUnlocked(TITLE_RULES['agente-duplo'], { ...zero, winsInvestigator: 30, winsSpy: 4 })).toBe(false);
+    expect(isUnlocked(TITLE_RULES['agente-duplo'], { ...zero, winsInvestigator: 5, winsSpy: 5 })).toBe(true);
+    expect(requirementText(TITLE_RULES['agente-duplo'])).toBe('Vença 5 vezes de cada lado');
+    expect(requirementText(FRAME_RULES.bronze)).toBe('Jogue 1 partida');
+  });
+
+  it('o pedido de entrada aceita só itens conhecidos, sem campos extras', () => {
+    const base = { nickname: 'Ana', avatar: 'robo' };
+    expect(createRoomSchema.safeParse({ ...base, cosmetics: { frame: 'ouro' } }).success).toBe(true);
+    expect(createRoomSchema.safeParse({ ...base, cosmetics: { frame: 'diamante' } }).success).toBe(false);
+    expect(createRoomSchema.safeParse({ ...base, cosmetics: { frame: 'ouro', hack: 1 } }).success).toBe(false);
   });
 });

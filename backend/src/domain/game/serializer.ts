@@ -25,6 +25,7 @@ export function toPublicState(room: Room, now: number): PublicRoomState {
         id: p.id,
         nickname: p.nickname,
         avatar: p.avatar,
+        cosmetics: { ...p.cosmetics },
         isHost: p.id === room.hostId,
         connected: p.connected,
         joinedAt: p.joinedAt,
