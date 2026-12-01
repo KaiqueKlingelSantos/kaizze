@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { PublicPlayer, TurnState } from '@kaizze/shared';
 import { Bubble, Character } from './Character';
 import { cn, formatClock } from '@/lib/cn';
+import { sfx } from '@/lib/sfx';
 import { useCountdown } from '@/hooks/useCountdown';
 
 export type Note = 'suspect' | 'trusted';
@@ -52,11 +53,18 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
   const pos = (id: string | null) => seats.find((s) => s.player.id === id);
   const asker = pos(turn.askerId);
   const target = pos(turn.targetId);
+  /** Holofote: alguém foi escolhido e a dupla da pergunta vira o centro da cena. */
+  const focus = !!(asker && target);
+  const focusKey = focus ? `${turn.turnCount}-${turn.targetId}` : null;
+
+  useEffect(() => {
+    if (focusKey) sfx.spotlight();
+  }, [focusKey]);
 
   return (
     <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
       {/* Escurece o cenário em volta para os jogadores se destacarem */}
-      <div aria-hidden className="pointer-events-none absolute -inset-x-10 -inset-y-6 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgb(10_14_29/0.88)_35%,rgb(10_14_29/0.55)_70%,transparent_100%)]" />
+      <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(10_14_29/0.88)_35%,rgb(10_14_29/0.55)_70%,transparent_100%)]" />
       {/* Mesa */}
       <div className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
         <div className="absolute inset-0 rounded-[50%] bg-[#2a1a10] shadow-[0_18px_0_#160d07,0_30px_60px_rgb(0_0_0/0.5)]" />
@@ -69,6 +77,46 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
         <div aria-hidden className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-md bg-[#c9a66b]/35 shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
         <div className="absolute inset-[-10%] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_45%,rgb(255_233_168/0.22),transparent_60%)]" />
       </div>
+
+      {/* Holofote: escurece a cena e abre dois focos de luz sobre a dupla */}
+      <AnimatePresence>
+        {focus && asker && target && (
+          <motion.svg
+            key={focusKey}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+          >
+            <defs>
+              <radialGradient id="kz-spot-hole">
+                <stop offset="0" stopColor="#000" />
+                <stop offset="0.5" stopColor="#000" />
+                <stop offset="1" stopColor="#fff" />
+              </radialGradient>
+              <radialGradient id="kz-spot-fade">
+                <stop offset="0" stopColor="rgb(4 6 14)" stopOpacity="0.62" />
+                <stop offset="0.72" stopColor="rgb(4 6 14)" stopOpacity="0.5" />
+                <stop offset="1" stopColor="rgb(4 6 14)" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="kz-spot-light">
+                <stop offset="0" stopColor="#ffe9a8" stopOpacity="0.22" />
+                <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+              </radialGradient>
+              <mask id="kz-spot-mask">
+                <rect width="100%" height="100%" fill="#fff" />
+                <circle cx={`${asker.x}%`} cy={`${asker.y}%`} r="17%" fill="url(#kz-spot-hole)" />
+                <circle cx={`${target.x}%`} cy={`${target.y}%`} r="17%" fill="url(#kz-spot-hole)" />
+              </mask>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#kz-spot-fade)" mask="url(#kz-spot-mask)" />
+            <circle cx={`${asker.x}%`} cy={`${asker.y}%`} r="15%" fill="url(#kz-spot-light)" />
+            <circle cx={`${target.x}%`} cy={`${target.y}%`} r="15%" fill="url(#kz-spot-light)" />
+          </motion.svg>
+        )}
+      </AnimatePresence>
 
       {/* Linha animada: quem pergunta → quem responde */}
       {asker && target && (
@@ -130,38 +178,51 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
         return (
           <div
             key={player.id}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
+            className={cn('absolute -translate-x-1/2 -translate-y-1/2', (isAsker || isTarget) && 'z-10')}
             style={{ left: `${x}%`, top: `${y}%` }}
           >
-            {can && (
-              <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[24px] ring-4 ring-signal/60" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
-            )}
-            <Character
-              playerId={player.id}
-              avatar={player.avatar}
-              size={size}
-              mood={!player.connected ? 'away' : isAsker ? 'asking' : isTarget ? 'answering' : 'idle'}
-              bubble={isAsker ? <Bubble>?</Bubble> : isTarget ? <Bubble tone="violet">!</Bubble> : undefined}
-              label={player.id === myId ? 'Você' : player.nickname}
-              onClick={can ? () => onChoose(player.id) : undefined}
-              ariaLabel={`Perguntar para ${player.nickname}`}
-            />
-            {player.id !== myId && (
-              <button
-                type="button"
-                onClick={() => onToggleNote(player.id)}
-                className={cn(
-                  'absolute -left-2 top-0 grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-ink-950 transition-colors',
-                  note === 'suspect' && 'bg-danger text-white',
-                  note === 'trusted' && 'bg-ok text-ink-950',
-                  !note && 'bg-ink-700 text-fg-subtle opacity-0 hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-70',
-                )}
-                title={note === 'suspect' ? 'Suspeito (só você vê)' : note === 'trusted' ? 'Confiável (só você vê)' : 'Anotar: suspeito ou confiável'}
-                aria-label={`Anotação sobre ${player.nickname}`}
-              >
-                {note === 'suspect' ? '!' : note === 'trusted' ? '✓' : '?'}
-              </button>
-            )}
+            <motion.div
+              className="relative"
+              initial={false}
+              animate={
+                focus
+                  ? isAsker || isTarget
+                    ? { scale: 1.12, opacity: 1, filter: 'saturate(1) brightness(1)' }
+                    : { scale: 0.93, opacity: 0.55, filter: 'saturate(0.4) brightness(0.85)' }
+                  : { scale: 1, opacity: 1, filter: 'saturate(1) brightness(1)' }
+              }
+              transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+            >
+              {can && (
+                <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[24px] ring-4 ring-signal/60" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
+              )}
+              <Character
+                playerId={player.id}
+                avatar={player.avatar}
+                size={size}
+                mood={!player.connected ? 'away' : isAsker ? 'asking' : isTarget ? 'answering' : 'idle'}
+                bubble={isAsker ? <Bubble>?</Bubble> : isTarget ? <Bubble tone="violet">!</Bubble> : undefined}
+                label={player.id === myId ? 'Você' : player.nickname}
+                onClick={can ? () => onChoose(player.id) : undefined}
+                ariaLabel={`Perguntar para ${player.nickname}`}
+              />
+              {player.id !== myId && (
+                <button
+                  type="button"
+                  onClick={() => onToggleNote(player.id)}
+                  className={cn(
+                    'absolute -left-2 top-0 grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-ink-950 transition-colors',
+                    note === 'suspect' && 'bg-danger text-white',
+                    note === 'trusted' && 'bg-ok text-ink-950',
+                    !note && 'bg-ink-700 text-fg-subtle opacity-0 hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-70',
+                  )}
+                  title={note === 'suspect' ? 'Suspeito (só você vê)' : note === 'trusted' ? 'Confiável (só você vê)' : 'Anotar: suspeito ou confiável'}
+                  aria-label={`Anotação sobre ${player.nickname}`}
+                >
+                  {note === 'suspect' ? '!' : note === 'trusted' ? '✓' : '?'}
+                </button>
+              )}
+            </motion.div>
           </div>
         );
       })}

@@ -12,6 +12,7 @@ import { useTickSound } from '@/hooks/useGameAudio';
 import { request } from '@/lib/socket';
 import { sfx } from '@/lib/sfx';
 import { cn } from '@/lib/cn';
+import { LocationBadge } from '@/components/game/LocationArt';
 import { LAST_CHANCE_MS } from '@kaizze/shared';
 
 /** O espião foi descoberto e tem alguns segundos para acertar o local. */
@@ -55,25 +56,30 @@ export function LastChanceScreen() {
 
       {iAmSpy ? (
         <>
-          <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-            {match.locationPool.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => {
-                  sfx.select();
-                  setChoice(l.id);
-                }}
-                className={cn(
-                  'rounded-xl px-3 py-2.5 text-left text-[13.5px] font-semibold transition-all',
-                  choice === l.id
-                    ? 'bg-violet text-white shadow-[0_4px_0_var(--color-violet-deep)]'
-                    : 'bg-ink-850 text-fg ring-1 ring-white/10 hover:-translate-y-0.5 hover:ring-violet/50',
-                )}
-              >
-                {l.name}
-              </button>
-            ))}
+          <div className="mt-8 grid grid-cols-2 gap-2.5 text-left sm:grid-cols-3 md:grid-cols-4">
+            {match.locationPool.map((l) => {
+              const chosen = choice === l.id;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  aria-pressed={chosen}
+                  onClick={() => {
+                    sfx.select();
+                    setChoice(l.id);
+                  }}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-2xl p-2 pr-3 text-left text-[13.5px] font-semibold leading-tight transition-all',
+                    chosen
+                      ? 'bg-violet text-white shadow-[0_4px_0_var(--color-violet-deep)] ring-2 ring-white/70'
+                      : 'bg-ink-850 text-fg ring-1 ring-white/10 hover:-translate-y-0.5 hover:ring-violet/50',
+                  )}
+                >
+                  <LocationBadge id={l.id} size={38} />
+                  <span className="min-w-0 flex-1">{l.name}</span>
+                </button>
+              );
+            })}
           </div>
           <Button
             variant="signal"
@@ -90,7 +96,8 @@ export function LastChanceScreen() {
       ) : (
         <div className="mt-8 flex flex-wrap justify-center gap-2">
           {match.locationPool.map((l) => (
-            <span key={l.id} className="rounded-full bg-ink-850/80 px-3 py-1 text-[12.5px] text-fg-muted ring-1 ring-white/10">
+            <span key={l.id} className="inline-flex items-center gap-2 rounded-full bg-ink-850/80 py-1 pl-1 pr-3 text-[12.5px] text-fg-muted ring-1 ring-white/10">
+              <LocationBadge id={l.id} size={22} />
               {l.name}
             </span>
           ))}

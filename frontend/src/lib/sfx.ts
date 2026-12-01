@@ -99,6 +99,11 @@ export const sfx = {
     tone(180, { to: 90, dur: 0.18, type: 'square', gain: 0.05 });
     tone(520, { dur: 0.08, type: 'triangle', gain: 0.05, delay: 0.05 });
   },
+  /** Foco de luz na dupla da pergunta: varrida descendente + nota suave. */
+  spotlight: () => {
+    whoosh({ dur: 0.55, from: 2200, to: 380, gain: 0.045 });
+    tone(196, { to: 294, dur: 0.42, type: 'sine', gain: 0.05, delay: 0.06 });
+  },
   tick: () => tone(1250, { dur: 0.03, type: 'square', gain: 0.03 }),
   message: () => tone(880, { to: 1100, dur: 0.06, type: 'sine', gain: 0.04 }),
   /** Vitória: arpejo maior ascendente. */

@@ -69,6 +69,8 @@
 
   html {
     background: var(--color-ink-950);
+    /* Nada pode criar rolagem lateral no celular (clip não quebra o sticky). */
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
   }

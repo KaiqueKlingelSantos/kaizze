@@ -2,7 +2,7 @@ import type { PrivateRole } from '@kaizze/shared';
 import { Eye, EyeOff } from 'lucide-react';
 import { Tag } from '@/components/ui/primitives';
 import { Avatar } from '@/components/brand/Avatar';
-import { MagnifierArt } from '@/components/brand/Illustrations';
+import { LocationScene } from '@/components/game/LocationArt';
 import { cn } from '@/lib/cn';
 
 /** Frente do cartão: o papel do jogador, ilustrado como uma carta de jogo. */
@@ -16,27 +16,22 @@ export function RoleCardFace({ role, serial, className }: { role: PrivateRole; s
         className,
       )}
     >
-      {/* Faixa ilustrada */}
-      <div className={cn('relative flex h-[46%] items-end justify-center overflow-hidden', spy ? 'bg-violet-deep' : 'bg-signal-deep')}>
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-20"
-          style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1.2px, transparent 0)', backgroundSize: '16px 16px' }}
-        />
-        <div className="absolute left-4 top-4 flex items-center gap-2">
-          <Tag tone={spy ? 'violet' : 'signal'} className="!border-white/20 !bg-white/15 !text-white">
-            {spy ? 'Espião' : 'Investigador'}
-          </Tag>
-        </div>
-        <span className="absolute right-4 top-4 text-xs font-semibold text-white/60">Carta {serial ?? '—'}</span>
-        {spy ? (
+      {/* Faixa ilustrada: o agente sem rosto para o espião, a cena do local para o investigador */}
+      {spy ? (
+        <div className="relative flex h-[46%] items-end justify-center overflow-hidden bg-violet-deep">
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-20"
+            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1.2px, transparent 0)', backgroundSize: '16px 16px' }}
+          />
+          <CardCorners spy serial={serial} />
           <Avatar id="agente" bare size={150} className="relative -mb-1" />
-        ) : (
-          <div className="relative mb-4">
-            <MagnifierArt size={118} />
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <LocationScene id={role.location.id} category={role.location.category} medallion={92} className="h-[46%]">
+          <CardCorners spy={false} serial={serial} />
+        </LocationScene>
+      )}
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="label-file">Local secreto</div>
@@ -71,6 +66,19 @@ export function RoleCardFace({ role, serial, className }: { role: PrivateRole; s
         </div>
       </div>
     </div>
+  );
+}
+
+function CardCorners({ spy, serial }: { spy: boolean; serial?: string }) {
+  return (
+    <>
+      <div className="absolute left-4 top-4 z-10 flex items-center gap-2">
+        <Tag tone={spy ? 'violet' : 'signal'} className="!border-white/20 !bg-ink-950/25 !text-white backdrop-blur-sm">
+          {spy ? 'Espião' : 'Investigador'}
+        </Tag>
+      </div>
+      <span className="absolute right-4 top-4 z-10 text-xs font-semibold text-white/70">Carta {serial ?? '—'}</span>
+    </>
   );
 }
 

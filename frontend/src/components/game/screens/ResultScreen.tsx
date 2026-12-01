@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
+import { LocationScene } from '@/components/game/LocationArt';
 import { motion } from 'motion/react';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { ResultReason } from '@kaizze/shared';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/primitives';
-import { MagnifierArt } from '@/components/brand/Illustrations';
 import { Character } from '@/components/game/Character';
 import { Confetti } from '@/components/game/Confetti';
 import { Scoreboard } from '@/components/game/Scoreboard';
@@ -118,27 +118,29 @@ export function ResultScreen() {
           transition={{ delay: 1.6, duration: 0.5, ease }}
           className="md:col-span-5"
         >
-          <div className="relative h-full overflow-hidden rounded-[var(--radius-card)] bg-signal-deep p-6 shadow-[0_4px_0_rgb(4_6_14/0.55)]">
-            <div
-              aria-hidden
-              className="absolute inset-0 opacity-20"
-              style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1.2px, transparent 0)', backgroundSize: '16px 16px' }}
-            />
-            <div className="relative text-[13px] font-semibold text-white/75">O local secreto era</div>
-            <div className="relative mt-2 font-display text-[34px] font-extrabold leading-tight text-white">{result.location.name}</div>
-            <div className="relative mt-1 text-[13px] text-white/70">{result.location.category}</div>
-            <div aria-hidden className="absolute -bottom-4 -right-2 rotate-[-12deg] opacity-90">
-              <MagnifierArt size={150} />
+          <LocationScene
+            id={result.location.id}
+            category={result.location.category}
+            medallion={96}
+            align="end"
+            className="h-full min-h-[250px] rounded-[var(--radius-card)] p-6 shadow-[0_4px_0_rgb(4_6_14/0.55)]"
+          >
+            {/* Véu atrás do texto: contraste garantido em qualquer paleta */}
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(105deg,rgb(10_14_29/0.5),rgb(10_14_29/0.15)_55%,transparent_75%)]" />
+            <div className="relative text-[13px] font-semibold text-white/80">O local secreto era</div>
+            <div className="relative mt-2 max-w-[calc(100%-6.5rem)] font-display text-[34px] font-extrabold leading-tight text-white sm:max-w-none">
+              {result.location.name}
             </div>
+            <div className="relative mt-1 text-[13px] text-white/75">{result.location.category}</div>
             {guessed && (
-              <div className="relative mt-4 inline-flex rounded-full bg-ink-950/40 px-3 py-1 text-[13px] text-white">
+              <div className="relative mt-4 inline-flex max-w-[calc(100%-7.5rem)] flex-wrap rounded-2xl bg-ink-950/45 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
                 Palpite do espião:&nbsp;
                 <span className={result.reason === 'spy_guessed' || result.reason === 'spy_last_guess' ? 'text-ok' : 'text-[#ffb3ba]'}>
                   {guessed.name}
                 </span>
               </div>
             )}
-          </div>
+          </LocationScene>
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 14 }}

@@ -5,6 +5,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn } from '@/lib/cn';
+import { LocationBadge } from '@/components/game/LocationArt';
 
 interface Props {
   pool: { id: string; name: string }[];
@@ -54,26 +55,43 @@ export function LocationsPanel({ pool, isSpy, canGuess, className }: Props) {
           className="h-8 w-full rounded-lg border border-[var(--line)] bg-ink-950/60 pl-8 pr-2 text-[13px] outline-none placeholder:text-fg-subtle focus:border-signal/60"
         />
       </label>
-      <p className="mt-2 px-1 text-[11.5px] text-fg-subtle">Toque para riscar o que você já descartou. Só você vê.</p>
+      <p className="mt-2 px-1 text-[11.5px] text-fg-subtle">Toque para carimbar o que você já descartou. Só você vê.</p>
 
-      <ul className="scrollbar-thin mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
+      <ul className="scrollbar-thin mt-2 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto p-1 pb-2">
         {filtered.map((l) => {
           const off = struck.has(l.id);
           return (
-            <li key={l.id} className="group flex items-center gap-1">
+            <li key={l.id} className="group relative">
               <button
+                type="button"
                 onClick={() => toggle(l.id)}
+                aria-pressed={off}
+                aria-label={off ? `${l.name} (descartado)` : l.name}
                 className={cn(
-                  'min-w-0 flex-1 truncate rounded-md px-2 py-[7px] text-left text-[13px] transition-colors hover:bg-white/[0.04]',
-                  off ? 'text-fg-subtle line-through decoration-white/30' : 'text-fg-muted',
+                  'flex h-full w-full items-center gap-2.5 rounded-xl p-2 pr-2.5 text-left ring-1 transition-[background-color,box-shadow,transform] duration-150',
+                  off
+                    ? 'bg-ink-900/50 ring-white/[0.04]'
+                    : 'bg-ink-800/80 ring-white/[0.07] hover:-translate-y-px hover:bg-ink-700/80 hover:ring-white/15',
                 )}
               >
-                {l.name}
+                <LocationBadge id={l.id} size={36} muted={off} />
+                <span className={cn('line-clamp-2 min-w-0 flex-1 text-[12.5px] font-medium leading-[1.2]', off ? 'text-fg-subtle' : 'text-fg')}>
+                  {l.name}
+                </span>
               </button>
+              {off && (
+                <span
+                  aria-hidden
+                  className="kz-stamp pointer-events-none absolute right-1.5 top-1/2 -mt-[11px] rounded-[5px] border-2 border-danger/85 bg-ink-950/75 px-1.5 py-[1px] font-display text-[9.5px] font-extrabold tracking-[0.14em] text-danger"
+                >
+                  DESCARTADO
+                </span>
+              )}
               {isSpy && canGuess && (
                 <button
+                  type="button"
                   onClick={() => setGuessing(l)}
-                  className="grid size-7 shrink-0 place-items-center rounded-md text-fg-subtle opacity-0 transition hover:bg-violet/15 hover:text-violet focus:opacity-100 group-hover:opacity-100 max-lg:opacity-60"
+                  className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-violet text-white opacity-0 shadow-[0_2px_0_var(--color-violet-deep)] ring-2 ring-ink-950 transition hover:scale-110 focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-90"
                   aria-label={`Arriscar ${l.name}`}
                   title="Arriscar este local"
                 >
@@ -83,7 +101,7 @@ export function LocationsPanel({ pool, isSpy, canGuess, className }: Props) {
             </li>
           );
         })}
-        {filtered.length === 0 && <li className="px-2 py-4 text-[13px] text-fg-subtle">Nenhum local encontrado.</li>}
+        {filtered.length === 0 && <li className="col-span-2 px-2 py-4 text-[13px] text-fg-subtle">Nenhum local encontrado.</li>}
       </ul>
 
       <Dialog
