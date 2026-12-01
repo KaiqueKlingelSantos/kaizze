@@ -46,7 +46,7 @@ describe('validação', () => {
   it('rejeita campos extras nas configurações', () => {
     const base = {
       maxPlayers: 8, spyCount: 1, roundMinutes: 8, categories: ['publicos'],
-      mode: 'classic', allowEarlyVote: true, voteSeconds: 45, tieRule: 'revote', poolSize: 24, spyLastChance: true, textMode: false,
+      mode: 'classic', allowEarlyVote: true, voteSeconds: 45, tieRule: 'revote', poolSize: 24, spyLastChance: true, textMode: false, turnSeconds: 0, isPublic: false,
     };
     expect(settingsSchema.safeParse(base).success).toBe(true);
     expect(settingsSchema.safeParse({ ...base, hack: true }).success).toBe(false);
@@ -57,5 +57,25 @@ describe('validação', () => {
     expect(maxSpiesFor(3)).toBe(1);
     expect(maxSpiesFor(5)).toBe(2);
     expect(maxSpiesFor(10)).toBe(3);
+  });
+});
+
+import { censor, containsProfanity } from './moderation';
+
+describe('moderação', () => {
+  it('detecta palavrões com acento, maiúsculas e trocas de letras', () => {
+    expect(containsProfanity('PORRA')).toBe(true);
+    expect(containsProfanity('p0rr4')).toBe(true);
+    expect(containsProfanity('seu b@baca')).toBe(true);
+  });
+  it('não pega palavras comuns que contêm trechos parecidos', () => {
+    for (const ok of ['cuidado', 'computador', 'escuta', 'disputa', 'forte', 'Merdeka']) expect(containsProfanity(ok)).toBe(false);
+  });
+  it('censura mantendo o resto da frase', () => {
+    expect(censor('que merda de pergunta')).toBe('que ***** de pergunta');
+    expect(censor('tudo certo')).toBe('tudo certo');
+  });
+  it('recusa apelido ofensivo', () => {
+    expect(nicknameSchema.safeParse('Babaca').success).toBe(false);
   });
 });

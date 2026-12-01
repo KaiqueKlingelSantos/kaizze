@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { installErrorReporting } from './lib/errorReporter';
 import './styles/index.css';
 
 // Modo leve: aparelhos modestos ou economia de dados desligam as animações contínuas.
@@ -10,8 +12,12 @@ import './styles/index.css';
   if (weak || new URLSearchParams(window.location.search).has('leve')) document.documentElement.classList.add('kz-lite');
 }
 
+installErrorReporting();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );

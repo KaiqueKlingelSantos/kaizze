@@ -78,6 +78,20 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
     expect(history.body[0]).toMatchObject({ wasSpy: true, won: true, reason: 'spy_guessed', playerCount: 3 });
   });
 
+  it('estatísticas de equilíbrio somam as partidas gravadas', async () => {
+    const res = await request(server.httpServer).get('/api/stats/balance?days=7');
+    expect(res.status).toBe(200);
+    expect(res.body.matches).toBeGreaterThanOrEqual(1);
+    expect(res.body.investigatorWins + res.body.spyWins).toBe(res.body.matches);
+  });
+
+  it('apaga o perfil a pedido (LGPD) e o histórico fica anônimo', async () => {
+    const created = await request(server.httpServer).post('/api/profiles').send({ nickname: 'Apagavel', avatar: 'robo' });
+    const auth = `Bearer ${created.body.token}`;
+    expect((await request(server.httpServer).delete('/api/profiles/me').set('Authorization', auth)).status).toBe(204);
+    expect((await request(server.httpServer).get('/api/profiles/me').set('Authorization', auth)).status).toBe(404);
+  });
+
   it('token inválido não acessa perfil', async () => {
     const res = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${'a'.repeat(43)}`);
     expect(res.status).toBe(404);

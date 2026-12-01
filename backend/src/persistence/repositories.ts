@@ -1,4 +1,4 @@
-import type { AvatarId, MatchHistoryEntry, ProfileStats, ResultReason, Winner } from '@kaizze/shared';
+import type { AvatarId, BalanceStats, MatchHistoryEntry, ProfileStats, ResultReason, Winner } from '@kaizze/shared';
 
 export interface ProfileRecord {
   id: string;
@@ -13,6 +13,8 @@ export interface ProfileRepository {
   update(token: string, patch: { nickname?: string; avatar?: AvatarId }): Promise<ProfileRecord | null>;
   stats(token: string): Promise<ProfileStats | null>;
   history(token: string, limit: number): Promise<MatchHistoryEntry[] | null>;
+  /** Apaga o perfil (as partidas ficam anônimas). */
+  remove(token: string): Promise<boolean>;
 }
 
 export interface MatchSummary {
@@ -32,6 +34,11 @@ export interface MatchSummary {
 
 export interface MatchRecorder {
   record(summary: MatchSummary): Promise<void>;
+}
+
+/** Estatísticas agregadas de equilíbrio (null = sem banco). */
+export interface BalanceRepository {
+  balance(sinceDays: number): Promise<BalanceStats | null>;
 }
 
 export interface HealthProbe {

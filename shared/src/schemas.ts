@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { AVATAR_IDS, GAME_MODES, LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, TIE_RULES } from './constants';
+import { AVATAR_IDS, GAME_MODES, LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, TIE_RULES, TURN_SECONDS } from './constants';
 import { REACTIONS } from './types';
+import { censor, containsProfanity } from './moderation';
 
 /** Remove caracteres de controle, de largura zero e normaliza espaços. */
 export function sanitizeText(input: string): string {
@@ -27,7 +28,8 @@ export const nicknameSchema = z
       .string()
       .min(LIMITS.nickname.min, `Use pelo menos ${LIMITS.nickname.min} caracteres`)
       .max(LIMITS.nickname.max, `Use no máximo ${LIMITS.nickname.max} caracteres`)
-      .regex(/^[\p{L}\p{N} ._\-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _'),
+      .regex(/^[\p{L}\p{N} ._\-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _')
+      .refine((n) => !containsProfanity(n), 'Escolha outro apelido'),
   );
 
 export const avatarSchema = z.enum(AVATAR_IDS, { errorMap: () => ({ message: 'Avatar inválido' }) });
@@ -47,6 +49,8 @@ export const settingsSchema = z
     poolSize: z.number().int().min(LIMITS.poolSize.min).max(LIMITS.poolSize.max),
     spyLastChance: z.boolean(),
     textMode: z.boolean(),
+    turnSeconds: z.number().int().refine((v) => TURN_SECONDS.includes(v as (typeof TURN_SECONDS)[number]), 'Tempo de vez inválido'),
+    isPublic: z.boolean(),
   })
   .strict();
 
@@ -77,7 +81,8 @@ const qaText = z
       .string()
       .min(LIMITS.questionText.min, 'Escreva um pouco mais')
       .max(LIMITS.questionText.max, `Use no máximo ${LIMITS.questionText.max} caracteres`),
-  );
+  )
+  .transform(censor);
 
 export const askSchema = z.object({ targetId: idSchema, text: qaText.optional() }).strict();
 export const answerSchema = z.object({ text: qaText.optional() }).strict();
@@ -89,7 +94,8 @@ export const chatSchema = z
       .string()
       .max(LIMITS.chatMessage.max * 2)
       .transform(sanitizeText)
-      .pipe(z.string().min(1).max(LIMITS.chatMessage.max)),
+      .pipe(z.string().min(1).max(LIMITS.chatMessage.max))
+      .transform(censor),
   })
   .strict();
 

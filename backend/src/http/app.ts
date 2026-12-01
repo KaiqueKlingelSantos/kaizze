@@ -3,12 +3,13 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
-import { profileUpdateSchema, createRoomSchema } from '@kaizze/shared';
+import { profileUpdateSchema, createRoomSchema, type PublicRoomSummary } from '@kaizze/shared';
+import { z } from 'zod';
 import type { Origin } from '../config/env';
 import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { PersistenceDisabledError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
-import type { HealthProbe, ProfileRepository } from '../persistence/repositories';
+import type { BalanceRepository, HealthProbe, ProfileRepository } from '../persistence/repositories';
 
 export interface AppDeps {
   origins: Origin[];
@@ -18,6 +19,8 @@ export interface AppDeps {
   profiles: ProfileRepository;
   health: HealthProbe;
   presence: () => { online: number; rooms: number };
+  publicRooms: () => PublicRoomSummary[];
+  balance: BalanceRepository;
 }
 
 const bearer = (req: Request): string | null => {
@@ -63,6 +66,40 @@ export function createApp(deps: AppDeps) {
 
   api.get('/stats', (_req, res) => {
     res.json({ ...deps.presence(), locations: deps.catalog.size, persistence: deps.profiles.enabled });
+  });
+
+  api.get('/rooms/public', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(deps.publicRooms());
+  });
+
+  api.get(
+    '/stats/balance',
+    wrap(async (req, res) => {
+      const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
+      const stats = await deps.balance.balance(days);
+      if (!stats) return res.status(503).json({ error: 'Estatísticas exigem banco de dados.', code: 'persistence_disabled' });
+      res.set('Cache-Control', 'public, max-age=120');
+      res.json({ days, ...stats });
+    }),
+  );
+
+  // Erros do navegador dos jogadores: vão para o log do servidor (sem dados pessoais).
+  const clientErrorSchema = z
+    .object({
+      message: z.string().max(500),
+      stack: z.string().max(4000).optional(),
+      url: z.string().max(300).optional(),
+      userAgent: z.string().max(300).optional(),
+      release: z.string().max(60).optional(),
+    })
+    .strict();
+  const clientErrorLimiter = rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false });
+  api.post('/client-errors', clientErrorLimiter, (req, res) => {
+    const parsed = clientErrorSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Relatório inválido.' });
+    req.log.warn({ clientError: parsed.data }, 'erro no navegador de um jogador');
+    res.status(204).end();
   });
 
   api.get('/locations/categories', (_req, res) => {
@@ -113,6 +150,17 @@ export function createApp(deps: AppDeps) {
       const profile = await deps.profiles.update(token, parsed.data);
       if (!profile) return res.status(404).json({ error: 'Perfil não encontrado.' });
       res.json(profile);
+    }),
+  );
+
+  api.delete(
+    '/profiles/me',
+    wrap(async (req, res) => {
+      const token = bearer(req);
+      if (!token) return res.status(401).json({ error: 'Token ausente.' });
+      const removed = await deps.profiles.remove(token);
+      if (!removed) return res.status(404).json({ error: 'Perfil não encontrado.' });
+      res.status(204).end();
     }),
   );
 

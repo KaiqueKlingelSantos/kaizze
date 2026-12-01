@@ -25,8 +25,34 @@ export function useGameAudio(state: PublicRoomState, role: PrivateRole | null, m
   const myTurn =
     state.phase === 'investigation' && !!turn && ((turn.askerId === myId && !turn.targetId) || turn.targetId === myId);
   useEffect(() => {
-    if (myTurn && !wasMyTurn.current) sfx.turn();
+    if (myTurn && !wasMyTurn.current) {
+      sfx.turn();
+      try {
+        navigator.vibrate?.([120, 80, 120]);
+      } catch {
+        /* vibração indisponível */
+      }
+    }
     wasMyTurn.current = myTurn;
+  }, [myTurn]);
+
+  // Aba em segundo plano: título pisca "Sua vez!" até o jogador voltar.
+  useEffect(() => {
+    if (!myTurn) return;
+    const original = document.title;
+    let on = false;
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        document.title = original;
+        return;
+      }
+      on = !on;
+      document.title = on ? '🔔 Sua vez! — KAIZZE' : original;
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+      document.title = original;
+    };
   }, [myTurn]);
 
   useEffect(

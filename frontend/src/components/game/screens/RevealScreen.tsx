@@ -11,11 +11,13 @@ import { request } from '@/lib/socket';
 import { cn, formatClock } from '@/lib/cn';
 import { useGame } from '@/store/game';
 import { sfx } from '@/lib/sfx';
+import { Tutorial, useTutorialSeen } from '@/components/game/Tutorial';
 
 export function RevealScreen() {
   const { match, myId, participants } = useRoom();
   const role = useGame((s) => s.role);
   const [revealed, setRevealed] = useState(false);
+  const tutorial = useTutorialSeen();
   const ready = useAction(() => request('game:ready', {}));
   const remaining = useCountdown(match?.revealEndsAt);
   const iAmReady = !!match?.readyIds.includes(myId);
@@ -37,6 +39,7 @@ export function RevealScreen() {
 
   return (
     <div className="mx-auto flex max-w-[460px] flex-col items-center pt-2 sm:pt-6">
+      <Tutorial open={!tutorial.seen} onClose={tutorial.markSeen} />
       <div className="label-file">Revelação · Ficha {serial}</div>
       <h1 className="mt-3 text-center text-[clamp(26px,4vw,36px)] font-bold leading-tight tracking-[-0.03em]">
         Seu cartão chegou.

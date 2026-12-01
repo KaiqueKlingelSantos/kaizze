@@ -3,7 +3,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, DoorOpen, Plus, RotateCcw } from 'lucide-react';
-import { ROOM_CODE_LENGTH, roomCodeSchema } from '@kaizze/shared';
+import { ROOM_CODE_LENGTH, roomCodeSchema, type PublicRoomSummary } from '@kaizze/shared';
+import { Avatar } from '@/components/brand/Avatar';
+import { api } from '@/lib/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
 import { Button } from '@/components/ui/Button';
@@ -43,8 +45,14 @@ export default function Play() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    await go(mode, code);
+  }
+
+  /** Cria ou entra numa sala (também usado pela lista de salas públicas). */
+  async function go(mode: Mode, code: string) {
     const nErr = validateNickname(identity.nickname);
     setNickError(nErr);
+    if (nErr) document.getElementById('identity-top')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     let parsedCode: string | null = null;
     if (mode === 'join') {
       const r = roomCodeSchema.safeParse(code);
@@ -118,7 +126,7 @@ export default function Play() {
               Quem vai entrar na sala?
             </h1>
 
-            <Panel className="mt-8 p-5 sm:p-7">
+            <Panel id="identity-top" className="mt-8 p-5 sm:p-7">
               <IdentityForm
                 nickname={identity.nickname}
                 avatar={identity.avatar}
@@ -192,6 +200,8 @@ export default function Play() {
               <LiveStat label="Salas ativas" value={presence?.rooms} />
             </div>
 
+            <PublicRooms disabled={pending} onJoin={(c) => go('join', c)} />
+
             <div className="mt-8">
               <div className="label-file mb-1">Briefing rápido</div>
               <ol>
@@ -209,6 +219,53 @@ export default function Play() {
           </motion.aside>
         </div>
       </main>
+    </div>
+  );
+}
+
+/** Salas abertas por outros jogadores (atualiza a cada 10 s). */
+function PublicRooms({ onJoin, disabled }: { onJoin: (code: string) => void; disabled: boolean }) {
+  const [rooms, setRooms] = useState<PublicRoomSummary[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => api.publicRooms().then((r) => alive && setRooms(r)).catch(() => alive && setRooms([]));
+    load();
+    const id = window.setInterval(load, 10_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+  return (
+    <div className="mt-8">
+      <div className="mb-2 flex items-baseline justify-between">
+        <div className="label-file">Salas abertas</div>
+        <span className="text-[12px] text-fg-subtle">Sem grupo? Entre numa destas</span>
+      </div>
+      {rooms === null ? (
+        <p className="text-sm text-fg-subtle">Procurando salas…</p>
+      ) : rooms.length === 0 ? (
+        <p className="rounded-2xl bg-ink-900/70 p-4 text-[13.5px] text-fg-muted ring-1 ring-white/10">
+          Nenhuma sala pública agora. Crie a sua e marque <b className="text-fg">Sala pública</b> nas regras para aparecer aqui.
+        </p>
+      ) : (
+        <ul className="space-y-2">
+          {rooms.map((r) => (
+            <li key={r.code} className="flex items-center gap-3 rounded-2xl bg-ink-900/80 p-3 ring-1 ring-white/10">
+              <Avatar id={r.hostAvatar} size={40} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[14px] font-semibold">Sala de {r.hostNickname}</div>
+                <div className="text-[12px] text-fg-subtle">
+                  {r.players}/{r.maxPlayers} agentes{r.textMode ? ' · modo texto' : ''}
+                </div>
+              </div>
+              <Button size="sm" variant="secondary" disabled={disabled} onClick={() => onJoin(r.code)}>
+                Entrar
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

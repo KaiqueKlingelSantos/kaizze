@@ -33,7 +33,11 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-5 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© {new Date().getFullYear()} KAIZZE · Projeto independente</span>
+          <span>
+            © {new Date().getFullYear()} KAIZZE · Projeto independente ·{' '}
+            <Link to="/privacidade" className="underline hover:text-fg">Privacidade</Link> ·{' '}
+            <Link to="/termos" className="underline hover:text-fg">Termos</Link>
+          </span>
           <span>Versão 1.0</span>
         </div>
       </div>

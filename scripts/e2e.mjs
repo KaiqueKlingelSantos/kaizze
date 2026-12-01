@@ -29,6 +29,7 @@ try {
       viewport: i === 4 ? { width: 390, height: 844 } : { width: 1440, height: 900 },
       deviceScaleFactor: 2,
     });
+    await ctx.addInitScript(() => localStorage.setItem('kaizze.tutorial.v1', '1'));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${NAMES[i]}: ${e.message}`));
     players.push({ name: NAMES[i], page });

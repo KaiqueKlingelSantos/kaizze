@@ -8,6 +8,8 @@ const Play = lazy(() => import('@/pages/Play'));
 const Room = lazy(() => import('@/pages/Room'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+const Privacy = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.Terms })));
 const AvatarSheet = lazy(() => import('@/dev/AvatarSheet'));
 
 function ScrollManager() {
@@ -33,6 +35,8 @@ export function App() {
           <Route path="/jogar" element={<Play />} />
           <Route path="/sala/:code" element={<Room />} />
           <Route path="/perfil" element={<Profile />} />
+          <Route path="/privacidade" element={<Privacy />} />
+          <Route path="/termos" element={<Terms />} />
           {import.meta.env.DEV && <Route path="/dev/avatares" element={<AvatarSheet />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>

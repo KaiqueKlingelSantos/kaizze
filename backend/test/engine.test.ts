@@ -469,3 +469,43 @@ describe('modo texto', () => {
     expect(m.turn!.question).toBeNull();
   });
 });
+
+describe('tempo por vez', () => {
+  it('sem resposta a tempo, a vez segue para quem foi perguntado; sem escolha, passa adiante', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { turnSeconds: 30 });
+    const m = startInvestigation(ctx);
+    expect(m.turn!.endsAt).toBe(ctx.clock.now() + 30_000);
+    const asker = m.turn!.askerId;
+    const target = ctx.ids.find((id) => id !== asker)!;
+    ctx.engine.ask(ctx.room, asker, target);
+    ctx.clock.advance(30_001);
+    ctx.engine.handleDeadline(ctx.room);
+    expect(m.turn!.askerId).toBe(target);
+    expect(m.turn!.targetId).toBeNull();
+    const next = m.turn!.askerId;
+    ctx.clock.advance(30_001);
+    ctx.engine.handleDeadline(ctx.room);
+    expect(m.turn!.askerId).not.toBe(next);
+    expect(ctx.room.phase).toBe('investigation');
+  });
+
+  it('a votação pausa o tempo da vez e o fim da partida tem prioridade', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { turnSeconds: 90, roundMinutes: 3 });
+    const m = startInvestigation(ctx);
+    ctx.engine.callVote(ctx.room, ctx.ids[0]!);
+    expect(m.turn!.endsAt).toBeNull();
+    const ctx2 = setupRoom(4);
+    ctx2.engine.updateSettings(ctx2.room, ctx2.room.hostId, { turnSeconds: 90, roundMinutes: 3 });
+    startInvestigation(ctx2);
+    ctx2.clock.advance(3 * 60_000 + 1);
+    for (let i = 0; i < 3 && ctx2.room.phase === 'investigation'; i++) ctx2.engine.handleDeadline(ctx2.room);
+    expect(ctx2.room.phase).toBe('voting');
+  });
+
+  it('recusa tempos fora da lista', () => {
+    const ctx = setupRoom(3);
+    expectCode(() => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { turnSeconds: 17 }), 'invalid_payload');
+  });
+});

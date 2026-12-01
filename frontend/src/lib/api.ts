@@ -1,4 +1,4 @@
-import type { AvatarId, LocationCategory, MatchHistoryEntry, ProfileStats } from '@kaizze/shared';
+import type { AvatarId, BalanceStats, LocationCategory, MatchHistoryEntry, ProfileStats, PublicRoomSummary } from '@kaizze/shared';
 import { SERVER_URL } from './config';
 
 export class ApiError extends Error {
@@ -26,6 +26,7 @@ async function http<T>(path: string, init: RequestInit & { token?: string } = {}
   } catch {
     throw new ApiError(0, 'Não foi possível contatar o servidor.');
   }
+  if (res.status === 204) return undefined as T;
   const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
   if (!res.ok) throw new ApiError(res.status, body.error ?? 'Erro inesperado.', body.code);
   return body as T;
@@ -42,5 +43,8 @@ export const api = {
   profile: (token: string) => http<ProfileStats>('/api/profiles/me', { token }),
   updateProfile: (token: string, patch: { nickname?: string; avatar?: AvatarId }) =>
     http('/api/profiles/me', { method: 'PATCH', token, body: JSON.stringify(patch) }),
+  publicRooms: () => http<PublicRoomSummary[]>('/api/rooms/public'),
+  balance: () => http<BalanceStats & { days: number }>('/api/stats/balance?days=30'),
+  deleteProfile: (token: string) => http<void>('/api/profiles/me', { method: 'DELETE', token }),
   history: (token: string) => http<MatchHistoryEntry[]>('/api/profiles/me/matches', { token }),
 };

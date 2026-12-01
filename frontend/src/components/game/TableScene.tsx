@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { PublicPlayer, TurnState } from '@kaizze/shared';
 import { Bubble, Character } from './Character';
-import { cn } from '@/lib/cn';
+import { cn, formatClock } from '@/lib/cn';
+import { useCountdown } from '@/hooks/useCountdown';
 
 export type Note = 'suspect' | 'trusted';
 
@@ -47,6 +48,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
     });
   }, [players, myId]);
 
+  const turnLeft = useCountdown(turn.endsAt);
   const pos = (id: string | null) => seats.find((s) => s.player.id === id);
   const asker = pos(turn.askerId);
   const target = pos(turn.targetId);
@@ -90,6 +92,16 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
             >
               <div className={cn('font-display font-bold leading-tight', turn.question ? 'text-[14px] sm:text-[17px]' : 'text-[15px] sm:text-[19px]')}>{headline}</div>
               <div className="mt-1 text-[12px] text-fg-muted sm:text-[13px]">{subline}</div>
+              {turn.endsAt !== null && (
+                <div
+                  className={cn(
+                    'mx-auto mt-2 w-fit rounded-full px-2.5 py-0.5 font-display text-[13px] font-bold tabular-nums',
+                    turnLeft <= 10_000 ? 'bg-warn text-ink-950' : 'bg-white/10 text-fg',
+                  )}
+                >
+                  ⏱ {formatClock(turnLeft)}
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>

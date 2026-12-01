@@ -1,5 +1,5 @@
 import { PersistenceDisabledError } from '../lib/errors';
-import type { HealthProbe, MatchRecorder, ProfileRepository } from './repositories';
+import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository } from './repositories';
 
 /**
  * Implementações usadas quando DATABASE_URL não está configurada.
@@ -16,6 +16,7 @@ export class DisabledProfileRepository implements ProfileRepository {
   update = async () => this.fail();
   stats = async () => this.fail();
   history = async () => this.fail();
+  remove = async () => this.fail();
 }
 
 export class DisabledMatchRecorder implements MatchRecorder {
@@ -23,5 +24,7 @@ export class DisabledMatchRecorder implements MatchRecorder {
     /* sem banco configurado: nada a persistir */
   }
 }
+
+export const disabledBalance: BalanceRepository = { balance: async () => null };
 
 export const disabledHealth: HealthProbe = { status: async () => 'disabled' };

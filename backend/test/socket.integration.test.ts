@@ -300,6 +300,25 @@ describe('novidades de jogo', () => {
     await waitFor(() => chats.some((t) => t.includes('Você trabalha aqui?')) && chats.some((t) => t.includes('fins de semana')));
   });
 
+  it('sala pública aparece na lista e some quando a partida começa', async () => {
+    const { host, code } = await createRoomWith(3);
+    const list = async () => (await (await fetch(`${url}/api/rooms/public`)).json()) as { code: string }[];
+    expect((await list()).some((r) => r.code === code)).toBe(false);
+    await ok(host, 'room:settings', { isPublic: true });
+    expect((await list()).find((r) => r.code === code)).toMatchObject({ players: 3, hostNickname: 'Anfitriã' });
+    await ok(host, 'game:start');
+    expect((await list()).some((r) => r.code === code)).toBe(false);
+  });
+
+  it('chat censura palavrões', async () => {
+    const { players, host } = await createRoomWith(3);
+    const got: string[] = [];
+    players[1]!.socket.on('chat:message', (m) => got.push(m.text));
+    await ok(host, 'chat:send', { text: 'que merda hein' });
+    await waitFor(() => got.length > 0);
+    expect(got[0]).toBe('que ***** hein');
+  });
+
   it('somente o anfitrião zera o placar', async () => {
     const { players, host } = await createRoomWith(3);
     const r = await emit(players[1]!, 'room:resetScores', {});

@@ -18,6 +18,9 @@ export const LIMITS = {
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LENGTH = 6;
 
+/** Tempo máximo por vez (0 = sem limite). */
+export const TURN_SECONDS = [0, 30, 45, 60, 90] as const;
+
 export const GAME_MODES = ['classic', 'no_roles'] as const;
 export type GameMode = (typeof GAME_MODES)[number];
 

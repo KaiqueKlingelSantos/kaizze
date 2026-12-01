@@ -138,6 +138,7 @@ export class GameEngine {
     turn.targetId = targetId;
     turn.question = room.settings.textMode ? text! : null;
     match.questions += 1;
+    this.resetTurnTimer(room, match);
     if (!turn.question) return [];
     const to = room.players.get(targetId)?.nickname ?? 'alguém';
     return [{ type: 'say', playerId, text: `❓ Para ${to}: ${turn.question}` }];
@@ -163,6 +164,7 @@ export class GameEngine {
     turn.askerId = turn.targetId;
     turn.targetId = null;
     this.advanceTurnCounter(match);
+    this.resetTurnTimer(room, match);
     return events;
   }
 
@@ -180,6 +182,7 @@ export class GameEngine {
     turn.question = null;
     turn.previousAskerId = null;
     this.advanceTurnCounter(match);
+    this.resetTurnTimer(room, match);
     return [{ type: 'system', text: `${from} passou a vez.` }];
   }
 
@@ -260,8 +263,11 @@ export class GameEngine {
     switch (room.phase) {
       case 'reveal':
         return m.revealEndsAt;
-      case 'investigation':
-        return m.endsAt;
+      case 'investigation': {
+        const t = m.turn?.endsAt ?? null;
+        if (m.endsAt === null) return t;
+        return t === null ? m.endsAt : Math.min(m.endsAt, t);
+      }
       case 'voting':
         return m.voting?.endsAt ?? null;
       case 'last_chance':
@@ -279,10 +285,13 @@ export class GameEngine {
       case 'reveal':
         return this.beginInvestigation(room, match);
       case 'investigation':
-        return [
-          { type: 'system', text: 'O tempo acabou. Votação final!' },
-          ...this.startVoting(room, match, 'final', [...match.participantIds], 1, null),
-        ];
+        if (match.endsAt !== null && this.clock.now() >= match.endsAt) {
+          return [
+            { type: 'system', text: 'O tempo acabou. Votação final!' },
+            ...this.startVoting(room, match, 'final', [...match.participantIds], 1, null),
+          ];
+        }
+        return this.turnTimeout(room, match);
       case 'voting':
         return this.closeVoting(room, match);
       case 'last_chance':
@@ -332,6 +341,7 @@ export class GameEngine {
         match.turn.askerId = nextAsker === playerId ? match.participantIds[0]! : nextAsker;
         match.turn.targetId = null;
         match.turn.question = null;
+        this.resetTurnTimer(room, match);
       }
       if (match.turn.targetId === playerId) {
         match.turn.targetId = null;
@@ -359,7 +369,8 @@ export class GameEngine {
     match.endsAt = now + match.remainingMs;
     const connected = match.participantIds.filter((id) => room.players.get(id)?.connected);
     const askerId = pick(connected.length ? connected : match.participantIds, this.random);
-    match.turn = { askerId, targetId: null, previousAskerId: null, turnCount: 0, round: 1, question: null, lastExchange: null };
+    match.turn = { askerId, targetId: null, previousAskerId: null, turnCount: 0, round: 1, endsAt: null, question: null, lastExchange: null };
+    this.resetTurnTimer(room, match);
     const name = room.players.get(askerId)?.nickname ?? 'Alguém';
     return [{ type: 'system', text: `Investigação aberta. ${name} faz a primeira pergunta.` }];
   }
@@ -387,6 +398,7 @@ export class GameEngine {
       endsAt: now + room.settings.voteSeconds * 1000,
     };
     match.votingRounds += 1;
+    if (match.turn) match.turn.endsAt = null;
     room.phase = 'voting';
     return [];
   }
@@ -445,6 +457,7 @@ export class GameEngine {
     }
     room.phase = 'investigation';
     match.endsAt = this.clock.now() + match.remainingMs;
+    this.resetTurnTimer(room, match);
     return [{ type: 'system', text: message }];
   }
 
@@ -522,6 +535,32 @@ export class GameEngine {
     const events: EngineEvent[] = [{ type: 'rolesCleared' }];
     if (message) events.unshift({ type: 'system', text: message });
     return events;
+  }
+
+  /** Reinicia o tempo da vez atual (se a sala usa limite de tempo). */
+  private resetTurnTimer(room: Room, match: Match): void {
+    if (!match.turn) return;
+    const s = room.settings.turnSeconds;
+    match.turn.endsAt = s > 0 && room.phase === 'investigation' ? this.clock.now() + s * 1000 : null;
+  }
+
+  /** Tempo da vez esgotado: a resposta conta como dada, ou a vez passa adiante. */
+  private turnTimeout(room: Room, match: Match): EngineEvent[] {
+    const turn = match.turn!;
+    const who = room.players.get(turn.targetId ?? turn.askerId)?.nickname ?? 'Alguém';
+    if (turn.targetId) {
+      if (turn.question) turn.lastExchange = { askerId: turn.askerId, targetId: turn.targetId, question: turn.question, answer: null };
+      turn.question = null;
+      turn.previousAskerId = turn.askerId;
+      turn.askerId = turn.targetId;
+      turn.targetId = null;
+    } else {
+      turn.askerId = this.nextConnected(room, match, turn.askerId);
+      turn.previousAskerId = null;
+    }
+    this.advanceTurnCounter(match);
+    this.resetTurnTimer(room, match);
+    return [{ type: 'system', text: `Tempo esgotado para ${who}. A vez seguiu.` }];
   }
 
   private advanceTurnCounter(match: Match): void {

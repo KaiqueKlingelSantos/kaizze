@@ -6,6 +6,7 @@ import {
   type ChatMessage,
   type CreateRoomInput,
   type JoinRoomInput,
+  type PublicRoomSummary,
   type Reaction,
   type ReactionEvent,
   type SessionCredentials,
@@ -80,6 +81,27 @@ export class RoomManager {
     let players = 0;
     for (const r of this.rooms.values()) players += r.players.size;
     return { rooms: this.rooms.size, players };
+  }
+
+  /** Salas abertas na lista pública: em espera, com vaga e anfitrião online. */
+  listPublic(limit = 30): PublicRoomSummary[] {
+    const out: PublicRoomSummary[] = [];
+    for (const room of this.rooms.values()) {
+      if (!room.settings.isPublic || room.phase !== 'lobby' || room.players.size >= room.settings.maxPlayers) continue;
+      const host = room.players.get(room.hostId);
+      if (!host?.connected) continue;
+      out.push({
+        code: room.code,
+        hostNickname: host.nickname,
+        hostAvatar: host.avatar,
+        players: room.players.size,
+        maxPlayers: room.settings.maxPlayers,
+        mode: room.settings.mode,
+        textMode: room.settings.textMode,
+      });
+      if (out.length >= limit) break;
+    }
+    return out.sort((a, b) => b.players - a.players);
   }
 
   getRoom(code: string): Room | undefined {

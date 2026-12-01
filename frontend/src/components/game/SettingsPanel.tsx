@@ -3,6 +3,7 @@ import { Check, Lock } from 'lucide-react';
 import {
   GAME_MODE_LABELS,
   LIMITS,
+  TURN_SECONDS,
   maxSpiesFor,
   type GameSettings,
   type LocationCategory,
@@ -114,6 +115,22 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
         </Row>
         <Row label="Última chance do espião" hint="Acusado, ele ainda pode acertar o local">
           <Switch label="Última chance do espião" checked={settings.spyLastChance} disabled={!editable} onChange={(v) => update({ spyLastChance: v })} />
+        </Row>
+        <div className="py-4">
+          <div className="mb-2.5 flex items-baseline justify-between">
+            <span className="text-sm">Tempo por vez</span>
+            <span className="text-xs text-fg-subtle">Depois disso a vez passa sozinha</span>
+          </div>
+          <Segmented
+            className="w-full"
+            value={String(settings.turnSeconds)}
+            disabled={!editable}
+            onChange={(v) => update({ turnSeconds: Number(v) })}
+            options={TURN_SECONDS.map((s) => ({ value: String(s), label: s === 0 ? 'Livre' : `${s}s` }))}
+          />
+        </div>
+        <Row label="Sala pública" hint="Aparece na lista de salas abertas">
+          <Switch label="Sala pública" checked={settings.isPublic} disabled={!editable} onChange={(v) => update({ isPublic: v })} />
         </Row>
         <Row label="Modo texto" hint="Perguntas e respostas digitadas, sem voz">
           <Switch label="Modo texto" checked={settings.textMode} disabled={!editable} onChange={(v) => update({ textMode: v })} />

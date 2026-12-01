@@ -6,15 +6,16 @@ import { LocationCatalog } from './domain/locations/LocationCatalog';
 import { createApp } from './http/app';
 import { logger as defaultLogger, type Logger } from './lib/logger';
 import { cryptoRandom, systemClock, type Clock, type Random } from './lib/runtime';
-import { DisabledMatchRecorder, DisabledProfileRepository, disabledHealth } from './persistence/disabled';
+import { DisabledMatchRecorder, DisabledProfileRepository, disabledBalance, disabledHealth } from './persistence/disabled';
 import {
   createPrismaClient,
   loadLocationsFromDb,
   PrismaMatchRecorder,
   PrismaProfileRepository,
+  prismaBalance,
   prismaHealth,
 } from './persistence/prisma';
-import type { HealthProbe, MatchRecorder, ProfileRepository } from './persistence/repositories';
+import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository } from './persistence/repositories';
 import { attachSocketServer, createBroadcaster } from './realtime/socketServer';
 import { RoomManager } from './services/RoomManager';
 
@@ -44,6 +45,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
   let profiles: ProfileRepository = overrides.profiles ?? new DisabledProfileRepository();
   let recorder: MatchRecorder = overrides.recorder ?? new DisabledMatchRecorder();
   let health: HealthProbe = disabledHealth;
+  let balance: BalanceRepository = disabledBalance;
   let catalog = overrides.catalog ?? LocationCatalog.bundled();
 
   if (env.DATABASE_URL && !overrides.profiles) {
@@ -51,6 +53,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     profiles = new PrismaProfileRepository(prisma);
     recorder = new PrismaMatchRecorder(prisma);
     health = prismaHealth(prisma);
+    balance = prismaBalance(prisma);
     try {
       const fromDb = await loadLocationsFromDb(prisma);
       if (fromDb && !overrides.catalog) {
@@ -98,6 +101,8 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     profiles,
     health,
     presence: () => ({ online: io.engine.clientsCount, rooms: manager.stats.rooms }),
+    publicRooms: () => manager.listPublic(),
+    balance,
   });
   httpServer.on('request', app);
   manager.start();

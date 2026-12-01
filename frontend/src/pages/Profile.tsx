@@ -2,13 +2,14 @@ import { Backdrop } from '@/components/brand/Backdrops';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, DatabaseZap, Loader2, Save, UserPlus } from 'lucide-react';
-import type { MatchHistoryEntry, ProfileStats } from '@kaizze/shared';
+import type { BalanceStats, MatchHistoryEntry, ProfileStats } from '@kaizze/shared';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Avatar } from '@/components/brand/Avatar';
 import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
 import { Button } from '@/components/ui/Button';
 import { FileLabel, Panel, Tag } from '@/components/ui/primitives';
 import { toast } from '@/components/ui/Toast';
+import { Dialog } from '@/components/ui/Dialog';
 import { useIdentity } from '@/hooks/useIdentity';
 import { api, ApiError } from '@/lib/api';
 import { storage } from '@/lib/storage';
@@ -178,6 +179,7 @@ export default function Profile() {
 
         {status === 'ready' && stats && (
           <div className="mt-10 space-y-6">
+            <BalancePanel />
             <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
               <BigStat label="Partidas" value={stats.gamesPlayed} />
               <BigStat label="Taxa de vitória" value={`${stats.winRate}%`} accent />
@@ -249,12 +251,92 @@ export default function Profile() {
                 <Button className="mt-6 w-full" variant="secondary" loading={saving} icon={<Save className="size-4" />} onClick={save}>
                   Salvar alterações
                 </Button>
+                <DeleteProfile
+                  onDeleted={() => {
+                    storage.profileToken.set(null);
+                    setToken(null);
+                    setStats(null);
+                    setHistory([]);
+                    setStatus('none');
+                  }}
+                  token={token}
+                />
               </Panel>
             </div>
           </div>
         )}
       </main>
     </div>
+  );
+}
+
+/** Equilíbrio do jogo nos últimos 30 dias (todas as partidas do servidor). */
+/** Apagar o perfil (direito previsto na LGPD). */
+function DeleteProfile({ token, onDeleted }: { token: string | null; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  if (!token) return null;
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="mt-4 w-full text-center text-[13px] text-fg-subtle underline hover:text-danger">
+        Apagar meu perfil
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Apagar seu perfil?"
+        description="Suas estatísticas e o vínculo com o histórico serão apagados para sempre. As partidas antigas ficam anônimas. Você pode continuar jogando sem perfil."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              loading={pending}
+              onClick={async () => {
+                setPending(true);
+                try {
+                  await api.deleteProfile(token);
+                  toast.success('Perfil apagado.');
+                  setOpen(false);
+                  onDeleted();
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : 'Não foi possível apagar.');
+                } finally {
+                  setPending(false);
+                }
+              }}
+            >
+              Apagar para sempre
+            </Button>
+          </>
+        }
+      />
+    </>
+  );
+}
+
+function BalancePanel() {
+  const [b, setB] = useState<(BalanceStats & { days: number }) | null>(null);
+  useEffect(() => {
+    api.balance().then(setB).catch(() => setB(null));
+  }, []);
+  if (!b || b.matches === 0) return null;
+  const inv = Math.round((b.investigatorWins / b.matches) * 100);
+  return (
+    <Panel className="p-5 sm:p-6">
+      <h3 className="text-[17px]">Equilíbrio do jogo · últimos {b.days} dias</h3>
+      <p className="mt-1 text-[13px] text-fg-subtle">{b.matches} partidas no servidor · duração média {formatDuration(b.avgDurationSec)}</p>
+      <div className="mt-4 flex h-4 overflow-hidden rounded-full">
+        <div className="bg-signal" style={{ width: `${inv}%` }} />
+        <div className="flex-1 bg-violet" />
+      </div>
+      <div className="mt-2 flex justify-between text-[13px] font-semibold">
+        <span className="text-signal">Investigadores {inv}%</span>
+        <span className="text-violet">Espiões {100 - inv}%</span>
+      </div>
+    </Panel>
   );
 }
 

@@ -1,0 +1,24 @@
+# Mantém o servidor do Render (plano gratuito) acordado e o banco do
+# Supabase ativo, visitando /health a cada 10 minutos.
+# Para usar outro endereço, crie a variável de repositório BACKEND_URL
+# (Settings → Secrets and variables → Actions → Variables).
+name: Manter servidor acordado
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Visitar /health
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL || 'https://kaizze-backend.onrender.com' }}
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 90 "$BACKEND_URL/health"; then echo; exit 0; fi
+            sleep 20
+          done
+          echo "Servidor não respondeu." && exit 1

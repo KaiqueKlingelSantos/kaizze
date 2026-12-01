@@ -17,6 +17,10 @@ export interface GameSettings {
   spyLastChance: boolean;
   /** Perguntas e respostas digitadas na tela, em vez de faladas por voz. */
   textMode: boolean;
+  /** Tempo máximo de cada vez em segundos (0 = sem limite); depois passa sozinha. */
+  turnSeconds: number;
+  /** Sala aparece na lista de salas abertas. */
+  isPublic: boolean;
 }
 
 export interface PublicPlayer {
@@ -34,6 +38,8 @@ export interface TurnState {
   previousAskerId: string | null;
   turnCount: number;
   round: number;
+  /** Fim do tempo desta vez (nulo = sem limite ou pausado). */
+  endsAt: number | null;
   /** Modo texto: a pergunta em andamento. */
   question: string | null;
   /** Modo texto: a última troca concluída, para todos lerem. */
@@ -185,4 +191,22 @@ export interface ReactionEvent {
   playerId: string;
   emoji: Reaction;
   at: number;
+}
+
+export interface PublicRoomSummary {
+  code: string;
+  hostNickname: string;
+  hostAvatar: AvatarId;
+  players: number;
+  maxPlayers: number;
+  mode: GameMode;
+  textMode: boolean;
+}
+
+export interface BalanceStats {
+  matches: number;
+  investigatorWins: number;
+  spyWins: number;
+  avgDurationSec: number;
+  byReason: Record<string, number>;
 }

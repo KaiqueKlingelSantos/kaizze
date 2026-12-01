@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { AVATAR_IDS, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
 import { generateToken, hashToken } from '../lib/runtime';
-import type { HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository } from './repositories';
+import type { BalanceRepository, HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository } from './repositories';
 
 const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'et-verde');
 
@@ -50,6 +50,11 @@ export class PrismaProfileRepository implements ProfileRepository {
       winRate: p.gamesPlayed ? Math.round((wins / p.gamesPlayed) * 1000) / 10 : 0,
       createdAt: p.createdAt.toISOString(),
     };
+  }
+
+  async remove(token: string) {
+    const r = await this.db.profile.deleteMany({ where: { tokenHash: hashToken(token) } });
+    return r.count > 0;
   }
 
   async history(token: string, limit: number) {
@@ -121,6 +126,29 @@ export class PrismaMatchRecorder implements MatchRecorder {
       }
     });
   }
+}
+
+export function prismaBalance(db: PrismaClient): BalanceRepository {
+  return {
+    async balance(sinceDays) {
+      const since = new Date(Date.now() - sinceDays * 86_400_000);
+      const where = { endedAt: { gte: since } };
+      const [total, byWinner, byReason, avg] = await Promise.all([
+        db.match.count({ where }),
+        db.match.groupBy({ by: ['winner'], where, _count: { _all: true } }),
+        db.match.groupBy({ by: ['reason'], where, _count: { _all: true } }),
+        db.match.aggregate({ where, _avg: { durationSec: true } }),
+      ]);
+      const wins = (w: string) => byWinner.find((r) => r.winner === w)?._count._all ?? 0;
+      return {
+        matches: total,
+        investigatorWins: wins('investigators'),
+        spyWins: wins('spies'),
+        avgDurationSec: Math.round(avg._avg.durationSec ?? 0),
+        byReason: Object.fromEntries(byReason.map((r) => [r.reason, r._count._all])),
+      };
+    },
+  };
 }
 
 export function prismaHealth(db: PrismaClient): HealthProbe {

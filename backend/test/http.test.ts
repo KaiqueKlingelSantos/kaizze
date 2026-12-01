@@ -38,6 +38,24 @@ describe('HTTP', () => {
     expect(ok.headers['access-control-allow-origin']).toBe('http://localhost:5173');
   });
 
+  it('lista salas públicas (vazia sem salas)', async () => {
+    const res = await request(server.httpServer).get('/api/rooms/public');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it('recebe erros do navegador e recusa formato inválido', async () => {
+    const ok = await request(server.httpServer).post('/api/client-errors').send({ message: 'TypeError: x is undefined', url: '/sala/ABC' });
+    expect(ok.status).toBe(204);
+    const bad = await request(server.httpServer).post('/api/client-errors').send({ message: 'x', extra: 1 });
+    expect(bad.status).toBe(400);
+  });
+
+  it('estatísticas de equilíbrio pedem banco', async () => {
+    const res = await request(server.httpServer).get('/api/stats/balance');
+    expect(res.status).toBe(503);
+  });
+
   it('rota inexistente retorna 404 JSON', async () => {
     const res = await request(server.httpServer).get('/nada');
     expect(res.status).toBe(404);

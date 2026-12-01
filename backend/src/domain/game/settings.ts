@@ -15,6 +15,8 @@ export function defaultSettings(catalog: LocationCatalog): GameSettings {
     poolSize: 24,
     spyLastChance: true,
     textMode: false,
+    turnSeconds: 0,
+    isPublic: false,
   };
 }
 
