@@ -7,7 +7,7 @@
  * Capturas de tela ficam em scripts/.screens/
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -153,6 +153,16 @@ try {
   step(`resultado: "${verdict.trim()}" — local revelado`);
   await shot(host.page, 'e2e-05-resultado');
   await host.page.screenshot({ path: `${OUT}e2e-05-resultado-full.png`, fullPage: true });
+
+  // 6b. Card de compartilhamento: gerado no navegador, em PNG
+  await host.page.getByRole('button', { name: 'Compartilhar resultado' }).click();
+  const cardImg = host.page.getByRole('img', { name: /Card com o resultado/ });
+  await cardImg.waitFor({ timeout: 15000 });
+  const src = await cardImg.getAttribute('src');
+  if (!src?.startsWith('data:image/png')) throw new Error('card do resultado não foi gerado');
+  writeFileSync(`${OUT}e2e-06-card-resultado.png`, Buffer.from(src.split(',')[1], 'base64'));
+  await host.page.keyboard.press('Escape');
+  step('card do resultado gerado');
 
   // 7. Jogar novamente
   await host.page.getByRole('button', { name: 'Jogar novamente' }).click();

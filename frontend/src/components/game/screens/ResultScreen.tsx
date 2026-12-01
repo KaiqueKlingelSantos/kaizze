@@ -10,6 +10,7 @@ import { Confetti } from '@/components/game/Confetti';
 import { Scoreboard } from '@/components/game/Scoreboard';
 import { ReactionBar } from '@/components/game/ReactionBar';
 import { HistoryPanel } from '@/components/game/HistoryPanel';
+import { ShareResult } from '@/components/game/ShareResult';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
@@ -251,6 +252,11 @@ export function ResultScreen() {
         className="mt-8 flex flex-col items-center gap-4"
       >
         <ReactionBar />
+        <ShareResult
+          result={result}
+          players={match.participantIds.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p)}
+          reason={REASONS[result.reason]}
+        />
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           {isHost ? (
             <>
