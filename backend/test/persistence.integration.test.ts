@@ -1,3 +1,4 @@
+import type { JoinedPayload, PrivateRole } from '@kaizze/shared';
 /**
  * Testes com PostgreSQL real. Executados apenas quando TEST_DATABASE_URL
  * estiver definida (ex.: no CI ou com `docker compose up db`).
@@ -43,8 +44,8 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
 
     const sockets = tokens.map(() => connect(url, { transports: ['websocket'], forceNew: true, reconnection: false }));
     const call = (i: number, ev: string, payload: unknown = {}) =>
-      new Promise<any>((resolve) => sockets[i]!.emit(ev, payload, resolve));
-    const roles: any[] = [];
+      new Promise<{ ok: boolean; data: JoinedPayload }>((resolve) => sockets[i]!.emit(ev as never, payload as never, resolve as never));
+    const roles: (PrivateRole | null)[] = [];
     sockets.forEach((s, i) => s.on('game:role', (r) => (roles[i] = r)));
 
     const created = await call(0, 'room:create', { nickname: 'Perfil 0', avatar: 'robo', profileToken: tokens[0] });
@@ -56,12 +57,14 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
     }
     await call(0, 'game:start');
     await new Promise((r) => setTimeout(r, 100));
-    const spyIndex = roles.findIndex((r) => r.role === 'spy');
-    const investigatorIndex = roles.findIndex((r) => r.role === 'investigator');
+    const spyIndex = roles.findIndex((r) => r?.role === 'spy');
+    const investigatorIndex = roles.findIndex((r) => r?.role === 'investigator');
     await call(spyIndex, 'game:ready');
     await call(investigatorIndex, 'game:ready');
     await call(3 - spyIndex - investigatorIndex, 'game:ready');
-    await call(spyIndex, 'game:guess', { locationId: roles[investigatorIndex].location.id });
+    const investigatorRole = roles[investigatorIndex];
+    if (investigatorRole?.role !== 'investigator') throw new Error('papel de investigador ausente');
+    await call(spyIndex, 'game:guess', { locationId: investigatorRole.location.id });
     await new Promise((r) => setTimeout(r, 300));
     sockets.forEach((s) => s.disconnect());
 

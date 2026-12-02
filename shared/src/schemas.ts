@@ -9,7 +9,7 @@ export function sanitizeText(input: string): string {
   return input
     .normalize('NFC')
     // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁯﻿]/g, '')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -29,7 +29,7 @@ export const nicknameSchema = z
       .string()
       .min(LIMITS.nickname.min, `Use pelo menos ${LIMITS.nickname.min} caracteres`)
       .max(LIMITS.nickname.max, `Use no máximo ${LIMITS.nickname.max} caracteres`)
-      .regex(/^[\p{L}\p{N} ._\-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _')
+      .regex(/^[\p{L}\p{N} ._-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _')
       .refine((n) => !containsProfanity(n), 'Escolha outro apelido'),
   );
 

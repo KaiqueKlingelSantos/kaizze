@@ -71,7 +71,6 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
   }
 
   const httpServer = createHttpServer();
-  // eslint-disable-next-line prefer-const
   let ioRef: ReturnType<typeof attachSocketServer>['io'] | null = null;
   const broadcaster = createBroadcaster(() => ioRef!, catalog, clock);
 
