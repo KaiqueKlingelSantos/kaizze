@@ -15,7 +15,7 @@ const result = (over: Partial<MatchResult>): MatchResult => ({
   tally: [],
   votes: {},
   points: {},
-  stats: { durationSec: 300, questions: 0, turns: 0, rounds: 1, votingRounds: 1 },
+  stats: { durationSec: 300, questions: 0, turns: 0, rounds: 1, votingRounds: 1, earlyVotes: 0 },
   ...over,
 });
 const ex = (askerId: string, targetId: string): ExchangeEntry => ({ round: 1, askerId, targetId, question: null, answer: null, outcome: 'answered', at: 0 });
