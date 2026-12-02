@@ -1,6 +1,7 @@
 import {
   LAST_CHANCE_MS,
   REVEAL_TIMEOUT_MS,
+  CHAMPIONS,
   SCORING,
   maxSpiesFor,
   type ExchangeEntry,
@@ -66,7 +67,11 @@ export class GameEngine {
       throw new GameError('not_enough_players', 'São necessários pelo menos 3 jogadores.');
     }
 
-    const pool = [...this.catalog.inCategories(room.settings.categories), ...customLocationsOf(room.settings)];
+    // No modo "Campeão secreto" o segredo é um campeão de LoL; nos outros, um local.
+    const pool =
+      room.settings.mode === 'champions'
+        ? CHAMPIONS
+        : [...this.catalog.inCategories(room.settings.categories), ...customLocationsOf(room.settings)];
     if (pool.length === 0) throw new GameError('invalid_payload', 'Nenhum local nas categorias selecionadas.');
 
     const now = this.clock.now();
@@ -493,7 +498,7 @@ export class GameEngine {
       location: {
         id: match.location.id,
         name: match.location.name,
-        category: this.catalog.categoryName(match.location.categoryId),
+        category: this.catalog.categoryOf(match.location),
       },
       accusedId: extra.accusedId ?? null,
       guessedLocationId: extra.guessedLocationId ?? null,

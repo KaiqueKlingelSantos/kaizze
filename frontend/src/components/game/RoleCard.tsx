@@ -3,6 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Tag } from '@/components/ui/primitives';
 import { Avatar } from '@/components/brand/Avatar';
 import { LocationScene } from '@/components/game/LocationArt';
+import { isChampionId } from '@/lib/secret';
 import { cn } from '@/lib/cn';
 
 /** Frente do cartão: o papel do jogador, ilustrado como uma carta de jogo. */
@@ -34,7 +35,7 @@ export function RoleCardFace({ role, serial, className }: { role: PrivateRole; s
       )}
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="label-file">Local secreto</div>
+        <div className="label-file">{!spy && isChampionId(role.location.id) ? 'Campeão secreto' : 'Local secreto'}</div>
         {spy ? (
           <div className="mt-2" aria-label="Local desconhecido">
             <div className="flex flex-wrap gap-2">
@@ -55,13 +56,13 @@ export function RoleCardFace({ role, serial, className }: { role: PrivateRole; s
         )}
 
         <div className="mt-auto flex items-baseline justify-between gap-4 rounded-xl bg-ink-950/60 px-3.5 py-3">
-          <span className="label-file shrink-0">{spy ? 'Objetivo' : 'Sua função'}</span>
+          <span className="label-file shrink-0">{spy ? 'Objetivo' : isChampionId(role.location.id) ? 'Sua missão' : 'Sua função'}</span>
           <span className="text-right text-sm font-medium text-fg">
             {spy
               ? role.spyCount > 1
                 ? `Vocês são ${role.spyCount} espiões — sem saber quem é o outro.`
                 : 'Sobreviver à votação ou acertar o local.'
-              : (role.character ?? 'Livre — invente a sua')}
+              : (isChampionId(role.location.id) ? 'Responda como esse campeão, sem dizer o nome' : (role.character ?? 'Livre — invente a sua'))}
           </span>
         </div>
       </div>

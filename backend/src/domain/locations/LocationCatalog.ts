@@ -1,4 +1,4 @@
-import { CUSTOM_CATEGORY } from '@kaizze/shared';
+import { CHAMPION_CATEGORY, CUSTOM_CATEGORY } from '@kaizze/shared';
 import { CATEGORIES, LOCATIONS, type Location, type LocationCategory } from '@kaizze/shared';
 
 /**
@@ -27,6 +27,12 @@ export class LocationCatalog {
 
   get(id: string): Location | undefined {
     return this.byId.get(id);
+  }
+
+  /** Rótulo da categoria de um local (campeões mostram a região). */
+  categoryOf(location: Location): string {
+    if (location.categoryId === CHAMPION_CATEGORY.id) return `Campeão · ${location.description ?? 'League of Legends'}`;
+    return this.categoryName(location.categoryId);
   }
 
   categoryName(id: string): string {

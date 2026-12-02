@@ -309,7 +309,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.textAlign = 'left';
   ctx.font = `600 26px ${SANS}`;
   ctx.fillStyle = 'rgba(255,255,255,0.82)';
-  ctx.fillText('O local secreto era', tx, cardY + 62);
+  ctx.fillText(result.location.id.startsWith('champ-') ? 'O campeão secreto era' : 'O local secreto era', tx, cardY + 62);
   fitFont(ctx, result.location.name, 800, 54, 34, maxText);
   ctx.fillStyle = '#fff';
   ctx.fillText(result.location.name, tx, cardY + 120, maxText);

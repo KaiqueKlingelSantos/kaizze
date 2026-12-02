@@ -154,6 +154,7 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
             options={[
               { value: 'classic', label: GAME_MODE_LABELS.classic.name },
               { value: 'no_roles', label: GAME_MODE_LABELS.no_roles.name },
+              { value: 'champions', label: GAME_MODE_LABELS.champions.name },
             ]}
           />
         </div>

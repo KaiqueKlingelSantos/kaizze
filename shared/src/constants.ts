@@ -29,7 +29,7 @@ export const ROOM_CODE_LENGTH = 6;
 /** Tempo máximo por vez (0 = sem limite). */
 export const TURN_SECONDS = [0, 30, 45, 60, 90] as const;
 
-export const GAME_MODES = ['classic', 'no_roles'] as const;
+export const GAME_MODES = ['classic', 'no_roles', 'champions'] as const;
 export type GameMode = (typeof GAME_MODES)[number];
 
 export const GAME_MODE_LABELS: Record<GameMode, { name: string; description: string }> = {
@@ -40,6 +40,10 @@ export const GAME_MODE_LABELS: Record<GameMode, { name: string; description: str
   no_roles: {
     name: 'Sem funções',
     description: 'Investigadores recebem apenas o local. Mais difícil de blefar.',
+  },
+  champions: {
+    name: 'Campeão secreto',
+    description: 'O segredo é um campeão de LoL; o espião tenta adivinhar qual.',
   },
 };
 

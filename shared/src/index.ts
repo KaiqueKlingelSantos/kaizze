@@ -4,4 +4,4 @@ export * from './schemas';
 export * from './events';
 export * from './moderation';
 export * from './cosmetics';
-export { CATEGORIES, LOCATIONS } from './locations/catalog';
+export { CATEGORIES, CHAMPIONS, CHAMPION_CATEGORY, LOCATIONS } from './locations/catalog';

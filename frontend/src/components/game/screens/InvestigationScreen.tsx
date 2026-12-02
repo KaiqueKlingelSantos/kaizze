@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCheck, Eye, EyeOff, Gavel, History, MapPinned, MessageSquare, SkipForward, Square } from 'lucide-react';
 import { HistoryPanel } from '@/components/game/HistoryPanel';
+import { secretTerms } from '@/lib/secret';
 import { OverflowMenu, type MenuItem } from '@/components/ui/Menu';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -254,7 +255,7 @@ export function InvestigationScreen() {
             onChange={setMobileTab}
             options={[
               { value: 'chat', label: 'Chat' },
-              { value: 'locais', label: `Locais (${match.locationPool.length})` },
+              { value: 'locais', label: `${secretTerms(state.settings.mode).plural} (${match.locationPool.length})` },
               { value: 'historico', label: `Histórico (${match.history.length})` },
             ]}
           />
@@ -280,7 +281,7 @@ export function InvestigationScreen() {
           <HistoryPanel history={match.history} byId={byId} participantIds={match.participantIds} myId={myId} follow className="flex-1" />
         </Panel>
         <Panel className={cn('h-[420px] p-4 lg:hidden', mobileTab === 'locais' ? 'flex' : 'hidden')}>
-          <LocationsPanel pool={match.locationPool} isSpy={isSpy} canGuess className="flex-1" />
+          <LocationsPanel pool={match.locationPool} isSpy={isSpy} canGuess mode={state.settings.mode} className="flex-1" />
         </Panel>
       </section>
 
@@ -293,7 +294,7 @@ export function InvestigationScreen() {
           {isSpy && (
             <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-snug text-violet">
               <MapPinned className="mt-px size-3.5 shrink-0" />
-              Descobriu o local? Use a mira ao lado dele para arriscar.
+              {secretTerms(state.settings.mode).spyHint}
             </p>
           )}
         </Panel>
@@ -306,7 +307,7 @@ export function InvestigationScreen() {
           </Panel>
         )}
         <Panel className={cn('flex p-4', textMode ? 'h-[360px]' : 'h-[480px]')}>
-          <LocationsPanel pool={match.locationPool} isSpy={isSpy} canGuess className="flex-1" />
+          <LocationsPanel pool={match.locationPool} isSpy={isSpy} canGuess mode={state.settings.mode} className="flex-1" />
         </Panel>
       </aside>
 

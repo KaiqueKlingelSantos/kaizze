@@ -6,11 +6,15 @@ import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn } from '@/lib/cn';
 import { LocationBadge } from '@/components/game/LocationArt';
+import { secretTerms } from '@/lib/secret';
+import type { GameMode } from '@kaizze/shared';
 
 interface Props {
   pool: { id: string; name: string }[];
   isSpy: boolean;
   canGuess: boolean;
+  /** Modo da sala: no "Campeão secreto" a lista é de campeões. */
+  mode?: GameMode;
   className?: string;
 }
 
@@ -18,7 +22,8 @@ interface Props {
  * Lista pública de locais possíveis. Investigadores usam como referência;
  * o espião pode marcar suspeitas e arriscar o palpite final.
  */
-export function LocationsPanel({ pool, isSpy, canGuess, className }: Props) {
+export function LocationsPanel({ pool, isSpy, canGuess, mode, className }: Props) {
+  const terms = secretTerms(mode);
   const [query, setQuery] = useState('');
   const [struck, setStruck] = useState<Set<string>>(new Set());
   const [guessing, setGuessing] = useState<{ id: string; name: string } | null>(null);
@@ -40,7 +45,7 @@ export function LocationsPanel({ pool, isSpy, canGuess, className }: Props) {
   return (
     <div className={cn('flex min-h-0 flex-col', className)}>
       <div className="flex items-center justify-between px-1">
-        <div className="label-file">Locais possíveis</div>
+        <div className="label-file">{terms.listTitle}</div>
         <span className="font-mono text-[11px] tabular-nums text-fg-subtle">
           {pool.length - struck.size}/{pool.length}
         </span>
@@ -50,8 +55,8 @@ export function LocationsPanel({ pool, isSpy, canGuess, className }: Props) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Filtrar locais"
-          aria-label="Filtrar locais"
+          placeholder={terms.filter}
+          aria-label={terms.filter}
           className="h-8 w-full rounded-lg border border-[var(--line)] bg-ink-950/60 pl-8 pr-2 text-[13px] outline-none placeholder:text-fg-subtle focus:border-signal/60"
         />
       </label>
@@ -107,7 +112,7 @@ export function LocationsPanel({ pool, isSpy, canGuess, className }: Props) {
       <Dialog
         open={!!guessing}
         onClose={() => setGuessing(null)}
-        title="Arriscar o local?"
+        title={terms.guessTitle}
         description={
           <>
             Seu palpite: <span className="font-medium text-fg">{guessing?.name}</span>. Se acertar, o espião vence na hora. Se

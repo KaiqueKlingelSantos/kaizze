@@ -233,3 +233,26 @@ export const LOCATIONS: Location[] = Object.entries(DATA).flatMap(([categoryId, 
     roles: roles.split('|'),
   })),
 );
+
+/** Regiões de LoL cujas funções são campeões (os mapas têm posições, não campeões). */
+const CHAMPION_REGIONS = ['piltover', 'zaun', 'demacia', 'noxus', 'ionia', 'aguas-de-sentina', 'freljord', 'ilha-das-sombras', 'shurima', 'bandopolis'];
+
+const slug = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+/** Categoria dos campeões no modo "Campeão secreto". */
+export const CHAMPION_CATEGORY = { id: 'campeao', name: 'Campeão de League of Legends' } as const;
+
+/**
+ * Campeões para o modo "Campeão secreto": cada um vira um "local" da
+ * partida, com a região na descrição. O id guarda a região para a arte.
+ */
+export const CHAMPIONS: Location[] = LOCATIONS.filter((l) => CHAMPION_REGIONS.includes(l.id)).flatMap((region) =>
+  region.roles.map((name) => ({
+    id: `champ-${region.id}-${slug(name)}`,
+    name,
+    categoryId: CHAMPION_CATEGORY.id,
+    description: region.name,
+    roles: [],
+  })),
+);

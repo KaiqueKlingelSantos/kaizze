@@ -244,6 +244,11 @@ export interface LocationArtInfo {
  * catálogo) usam a paleta da categoria, se conhecida, e um alfinete.
  */
 export function locationArt(id: string, categoryName?: string): LocationArtInfo {
+  // Campeões (modo "Campeão secreto"): arte da região de origem, no id.
+  if (id.startsWith('champ-')) {
+    const region = Object.keys(ICONS.lol!).find((r) => id.startsWith(`champ-${r}-`));
+    if (region) return { icon: ICONS.lol![region]!, palette: PALETTES.lol!, categoryId: 'lol' };
+  }
   const known = INDEX.get(id);
   if (known) return { icon: known.icon, palette: PALETTES[known.categoryId] ?? NEUTRAL, categoryId: known.categoryId };
   const categoryId = id.startsWith('sala-') ? 'sala' : categoryName ? (CATEGORY_BY_NAME[categoryName] ?? null) : null;

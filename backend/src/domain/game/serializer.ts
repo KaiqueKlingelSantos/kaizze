@@ -77,7 +77,7 @@ export function toPrivateRole(match: Match, playerId: string, catalog: LocationC
     location: {
       id: match.location.id,
       name: match.location.name,
-      category: catalog.categoryName(match.location.categoryId),
+      category: catalog.categoryOf(match.location),
     },
     character: match.characters.get(playerId) ?? null,
   };

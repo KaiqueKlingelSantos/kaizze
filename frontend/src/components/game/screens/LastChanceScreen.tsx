@@ -13,11 +13,13 @@ import { request } from '@/lib/socket';
 import { sfx } from '@/lib/sfx';
 import { cn } from '@/lib/cn';
 import { LocationBadge } from '@/components/game/LocationArt';
+import { secretTerms } from '@/lib/secret';
 import { LAST_CHANCE_MS } from '@kaizze/shared';
 
 /** O espião foi descoberto e tem alguns segundos para acertar o local. */
 export function LastChanceScreen() {
-  const { match, myId, byId } = useRoom();
+  const { match, myId, byId, state } = useRoom();
+  const terms = secretTerms(state.settings.mode);
   const [choice, setChoice] = useState<string | null>(null);
   const guess = useAction((locationId: string) => request('game:guess', { locationId }));
   const last = match?.lastChance;
@@ -43,12 +45,12 @@ export function LastChanceScreen() {
       </motion.div>
 
       <h1 className="mt-8 text-[clamp(28px,4.6vw,46px)] font-extrabold leading-tight">
-        {iAmSpy ? 'Última chance: onde vocês estão?' : `${spy?.nickname ?? 'O acusado'} era o espião!`}
+        {iAmSpy ? terms.lastChance : `${spy?.nickname ?? 'O acusado'} era o espião!`}
       </h1>
       <p className="mx-auto mt-3 max-w-lg text-[15px] text-fg-muted">
         {iAmSpy
-          ? 'Acerte o local e você vira o jogo. Errou ou o tempo acabou, os investigadores vencem.'
-          : 'Mas ainda não acabou: se ele acertar o local agora, o espião vence. Torça.'}
+          ? terms.lastChanceHint
+          : `Mas ainda não acabou: se ele acertar o ${terms.champion ? 'campeão' : 'local'} agora, o espião vence. Torça.`}
       </p>
       <div className="mx-auto mt-6 max-w-[520px]">
         <CountdownBar endsAt={last.endsAt} totalMs={LAST_CHANCE_MS} />

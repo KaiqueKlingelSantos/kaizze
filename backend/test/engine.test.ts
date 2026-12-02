@@ -658,3 +658,28 @@ describe('League of Legends (fã)', () => {
     }
   });
 });
+
+describe('modo Campeão secreto', () => {
+  it('o segredo e a lista são campeões; ninguém recebe função; a carta mostra a região', () => {
+    const ctx = setupRoom(5);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { mode: 'champions' });
+    const m = startInvestigation(ctx);
+    expect(m.location.id.startsWith('champ-')).toBe(true);
+    expect(m.pool.every((p) => p.id.startsWith('champ-'))).toBe(true);
+    expect(m.pool).toHaveLength(24);
+    for (const id of ctx.ids) expect(m.characters.get(id) ?? null).toBeNull();
+    const investigator = ctx.ids.find((id) => !m.spyIds.has(id))!;
+    const role = toPrivateRole(m, investigator, ctx.catalog);
+    expect(role).toMatchObject({ role: 'investigator', location: { name: m.location.name, category: `Campeão · ${m.location.description}` } });
+  });
+
+  it('o espião vence se adivinhar o campeão', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { mode: 'champions' });
+    const m = startInvestigation(ctx);
+    const spy = [...m.spyIds][0]!;
+    ctx.engine.guess(ctx.room, spy, m.location.id);
+    expect(ctx.room.phase).toBe('result');
+    expect(m.result).toMatchObject({ winner: 'spies', reason: 'spy_guessed' });
+  });
+});

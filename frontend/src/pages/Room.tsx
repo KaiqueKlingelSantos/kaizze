@@ -93,7 +93,7 @@ function introFor(state: PublicRoomState): IntroCopy | null {
         ? { title: 'Votação convocada', subtitle: `${name(m.voting.calledBy)} acha que sabe quem é o espião`, tone: 'warn' }
         : { title: 'O tempo acabou', subtitle: 'Hora de apontar o espião', tone: 'warn' };
     case 'last_chance':
-      return { title: 'Espião descoberto!', subtitle: `${name(m?.lastChance?.spyId)} tem 30 segundos para acertar o local`, tone: 'violet' };
+      return { title: 'Espião descoberto!', subtitle: `${name(m?.lastChance?.spyId)} tem 30 segundos para acertar o ${state.settings.mode === 'champions' ? 'campeão' : 'local'}`, tone: 'violet' };
     default:
       return null;
   }

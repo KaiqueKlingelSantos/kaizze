@@ -12,6 +12,7 @@ import { ReactionBar } from '@/components/game/ReactionBar';
 import { HistoryPanel } from '@/components/game/HistoryPanel';
 import { ShareResult } from '@/components/game/ShareResult';
 import { pickMvp } from '@/lib/mvp';
+import { isChampionId } from '@/lib/secret';
 import { Medal } from 'lucide-react';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
@@ -133,7 +134,7 @@ export function ResultScreen() {
           >
             {/* Véu atrás do texto: contraste garantido em qualquer paleta */}
             <div aria-hidden className="absolute inset-0 bg-[linear-gradient(105deg,rgb(10_14_29/0.5),rgb(10_14_29/0.15)_55%,transparent_75%)]" />
-            <div className="relative text-[13px] font-semibold text-white/80">O local secreto era</div>
+            <div className="relative text-[13px] font-semibold text-white/80">{isChampionId(result.location.id) ? 'O campeão secreto era' : 'O local secreto era'}</div>
             <div className="relative mt-2 max-w-[calc(100%-6.5rem)] font-display text-[34px] font-extrabold leading-tight text-white sm:max-w-none">
               {result.location.name}
             </div>
