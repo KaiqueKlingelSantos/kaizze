@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, LOCATIONS } from './locations/catalog';
+import { CATEGORIES, CHAMPIONS, LOCATIONS } from './locations/catalog';
+import { CATALOG_STATS, LOCATION_NAMES } from './locations/summary';
 import { chatSchema, createRoomSchema, nicknameSchema, roomCodeSchema, sanitizeText, settingsSchema } from './schemas';
 import { DEFAULT_COSMETICS, FRAME_RULES, STICKER_RULES, TITLE_RULES, isUnlocked, requirementText, sanitizeCosmetics } from './cosmetics';
 import { maxSpiesFor } from './constants';
@@ -117,5 +118,12 @@ describe('personalização desbloqueável', () => {
     expect(createRoomSchema.safeParse({ ...base, cosmetics: { frame: 'ouro' } }).success).toBe(true);
     expect(createRoomSchema.safeParse({ ...base, cosmetics: { frame: 'diamante' } }).success).toBe(false);
     expect(createRoomSchema.safeParse({ ...base, cosmetics: { frame: 'ouro', hack: 1 } }).success).toBe(false);
+  });
+});
+
+describe('resumo leve do catálogo', () => {
+  it('continua em sincronia com o catálogo completo', () => {
+    expect(CATALOG_STATS).toEqual({ locations: LOCATIONS.length, categories: CATEGORIES.length, champions: CHAMPIONS.length });
+    expect(LOCATION_NAMES).toEqual(LOCATIONS.map((l) => l.name));
   });
 });

@@ -53,7 +53,8 @@ Dependências apontam para dentro: o motor não importa nada de infraestrutura. 
 
 ## Persistência
 
-- Salas e partidas vivem em memória (baixa latência, sem custo de banco a cada ação).
+- Salas e partidas vivem em memória (baixa latência). Cada mudança marca a sala como alterada e, em lote a cada 1,5 s, uma foto dela vai para `RoomSnapshot` (Map/Set serializados). Ao receber SIGTERM, o servidor grava todas as salas **antes** de desconectar os jogadores.
+- A restauração é **sob demanda**: quando o primeiro jogador reconecta (`room:resume`) a um código que não está em memória, a foto é carregada. Isso combina com o deploy sem interrupção do Render: o servidor antigo já gravou o estado final quando os clientes chegam ao novo. Os prazos são deslocados pelo tempo fora do ar; fotos com mais de 30 min parados não voltam.
 - Ao terminar uma partida, `MatchRecorder` grava `Match` + `MatchParticipant` e incrementa as estatísticas dos perfis numa transação.
 - Perfis de convidado: token aleatório no navegador, hash no banco. O modelo `User` e a coluna `Profile.userId` já existem para vincular uma conta autenticada no futuro sem perder histórico.
 - Sem `DATABASE_URL`, o servidor usa implementações desativadas: o jogo funciona e a API de perfis responde `503 persistence_disabled` — nunca dados simulados.
@@ -68,6 +69,11 @@ Uma instância Node atende milhares de jogadores simultâneos (estado pequeno, e
 
 A interface `Broadcaster` e o isolamento do `RoomManager` foram desenhados para essa troca sem tocar nas regras.
 
+## Sorteio
+
+- Com `fairDraw`, o peso de cada jogador no sorteio do espião vem da memória da sala (`Room.draw`): espião na última partida 0,3×, na penúltima 0,65×, nunca espião após 2+ partidas 1,4×. Locais recentes (até 10, no máximo metade da lista) ficam de fora enquanto houver outros.
+- Modo "Campeão secreto": a lista da partida vem de `CHAMPIONS` (derivado das regiões de LoL) em vez do catálogo de locais; o resto do motor é o mesmo.
+
 ## Frontend
 
 - `store/game.ts` — único ponto que ouve o socket; telas leem o estado via seletores.
@@ -75,6 +81,9 @@ A interface `Broadcaster` e o isolamento do `RoomManager` foram desenhados para 
 - `components/ui` — biblioteca própria (Button, Panel, Field, Switch, Stepper, Segmented, Dialog, Toast) com tokens definidos em `styles/index.css`.
 - `components/game/screens` — uma tela por fase; `pages/Room.tsx` escolhe a tela pelo `phase` do estado público.
 - Nenhuma regra de negócio na interface: botões refletem permissões, mas o servidor revalida tudo.
+- `lib/music.ts` — trilha procedural (Web Audio) com agendamento antecipado e crossfade; `lib/sfx.ts` — efeitos; os dois compartilham um AudioContext.
+- `lib/locationArt.tsx` — ícone, paleta e padrão de cada local; `lib/shareCard.ts` — card do resultado em canvas (carregado sob demanda junto com `react-dom/server`).
+- Desempenho: o pacote `shared` é marcado sem efeitos colaterais e a página inicial usa só `CATALOG_STATS`/`LOCATION_NAMES`, para o catálogo completo e os validadores não entrarem no carregamento inicial (≈43 KB compactados).
 
 ## Identidade visual
 

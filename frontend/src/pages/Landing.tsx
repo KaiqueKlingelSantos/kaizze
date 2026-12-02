@@ -11,7 +11,7 @@ import {
   SlidersHorizontal,
   UserRound,
 } from 'lucide-react';
-import { CATEGORIES, LOCATIONS, type AvatarId } from '@kaizze/shared';
+import { CATALOG_STATS, LOCATION_NAMES, type AvatarId } from '@kaizze/shared';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SuspectLineup } from '@/components/brand/Illustrations';
@@ -105,8 +105,8 @@ function Hero() {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-[var(--line)] pt-6"
           >
-            <HeroStat label="Locais" value={String(LOCATIONS.length)} />
-            <HeroStat label="Categorias" value={String(CATEGORIES.length)} />
+            <HeroStat label="Locais" value={String(CATALOG_STATS.locations)} />
+            <HeroStat label="Categorias" value={String(CATALOG_STATS.categories)} />
             <HeroStat label="Cadastro" value="Opcional" />
             <HeroStat
               label="Online agora"
@@ -156,7 +156,7 @@ function HeroScene() {
 /* ───────────────────────────── Ticker ───────────────────────────── */
 
 function LocationTicker() {
-  const names = LOCATIONS.map((l) => l.name);
+  const names = LOCATION_NAMES;
   const row = [...names, ...names];
   return (
     <div className="relative border-y border-[var(--line)] bg-ink-900/40 py-3.5" aria-hidden>
@@ -357,7 +357,7 @@ const FEATURES = [
   },
   {
     icon: MapPin,
-    title: `${LOCATIONS.length} locais, ${CATEGORIES.length} categorias`,
+    title: `${CATALOG_STATS.locations} locais, ${CATALOG_STATS.categories} categorias`,
     text: 'De pronto-socorro a colônia em Marte. O anfitrião escolhe quais categorias entram na partida.',
   },
   {

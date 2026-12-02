@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LOCATIONS, CATEGORIES, CHAMPIONS } from '@kaizze/shared';
+import { CATALOG_STATS } from '@kaizze/shared';
 import { Logo } from '@/components/brand/Logo';
 
 export function SiteFooter() {
@@ -25,9 +25,9 @@ export function SiteFooter() {
             <Link to="/perfil">Levar o perfil a outro aparelho</Link>
           </FooterCol>
           <FooterCol title="Acervo">
-            <span>{LOCATIONS.length} locais</span>
-            <span>{CATEGORIES.length} categorias</span>
-            <span>{CHAMPIONS.length} campeões (modo LoL)</span>
+            <span>{CATALOG_STATS.locations} locais</span>
+            <span>{CATALOG_STATS.categories} categorias</span>
+            <span>{CATALOG_STATS.champions} campeões (modo LoL)</span>
             <span>3 a 10 jogadores</span>
           </FooterCol>
         </div>

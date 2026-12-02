@@ -5,11 +5,15 @@
 KAIZZE é um jogo multiplayer de investigação e dedução social para 3 a 10 jogadores, jogado no navegador. Todos recebem um local secreto — menos o espião. Os jogadores se revezam fazendo perguntas, tentando desmascarar o infiltrado antes que ele descubra onde todos estão.
 
 - Multiplayer em tempo real com Socket.IO e **servidor autoritativo**: papéis são sorteados e guardados no servidor, e cada cliente recebe só o próprio papel.
-- 120 locais em 12 categorias, com funções por local; novos locais entram pelo banco sem mudar código.
-- Regras configuráveis: jogadores, espiões, tempo, modo de jogo, votação antecipada, desempate.
-- Reconexão automática (até 90 s numa partida), troca de anfitrião, tratamento de desistências.
-- Jogue sem cadastro; perfil opcional com estatísticas e histórico (PostgreSQL).
+- 162 locais em 16 categorias (incluindo Brasil, Esportes, Natureza e uma categoria de fã de League of Legends), cada um com ícone, cores e funções próprios; o anfitrião também cria **locais da sala**.
+- Modos: Clássico, Sem funções, **Modo texto** (perguntas digitadas) e **Campeão secreto** (o segredo é um de 80 campeões de LoL).
+- **Sorteio equilibrado**: quem foi espião há pouco cai menos e locais recentes não repetem (repetir o espião cai de ~20% para ~7% com 5 jogadores).
+- Mesa ilustrada com holofote na pergunta, histórico da rodada, última chance do espião, MVP, placar da sala e **card do resultado** para compartilhar (PNG gerado no navegador).
+- **Salas sobrevivem a reinícios e deploys**: o estado vai para o banco e os jogadores reconectam sozinhos na mesma partida.
+- Trilha sonora própria gerada em tempo real (Web Audio), por fase, com controle de música e efeitos.
+- Jogue sem cadastro; perfil opcional com estatísticas, histórico, **personalização desbloqueável** (molduras, adesivos, títulos) e **código de recuperação** para levar o perfil a outro aparelho.
 - 18 avatares ilustrados à mão em SVG — ETs, bonecos de neve e campeões originais — e um agente misterioso como mascote.
+- Acessível (WCAG AA verificado com axe em todas as telas principais), modo leve para aparelhos modestos e política de segurança (CSP) estrita.
 
 ---
 
@@ -177,22 +181,30 @@ Incluindo os testes de persistência com PostgreSQL real:
 TEST_DATABASE_URL=postgresql://kaizze:kaizze@localhost:5432/kaizze npm test
 ```
 
-Teste ponta a ponta — uma partida completa com 5 jogadores em 5 navegadores isolados, pela interface (requer backend e frontend rodando e o Playwright instalado):
+Tudo de uma vez (tipos, lint e testes de unidade), antes de enviar código:
 
 ```bash
-npm run test:e2e
+npm run check
+```
+
+Testes ponta a ponta pela interface, em navegadores reais (requerem backend e frontend rodando, Playwright e `@axe-core/playwright`):
+
+```bash
+APP_URL=http://localhost:5173 node scripts/e2e.mjs        # partida completa com 5 jogadores
+APP_URL=http://localhost:5173 node scripts/e2e-modes.mjs  # modo texto, locais da sala, Campeão secreto + acessibilidade
 ```
 
 Cobertura atual:
 
 | Suíte | O que verifica |
 | --- | --- |
-| `shared` (9) | Catálogo ≥100 locais, sanitização, validação de payloads |
-| `engine` (25) | Início, configurações, turnos, votação, empate, palpite, desistências, sigilo do estado público |
-| `socket.integration` (13) | Criação/entrada, permissões do anfitrião, isolamento entre salas, rate limit, partida de 5 jogadores, auditoria de vazamento de segredo, reconexão, sequestro de sessão, transferência de anfitrião |
-| `http` (5) | Health check, CORS restrito, cabeçalhos de segurança, 503 sem banco |
-| `persistence` (3) | Perfil, estatísticas e histórico gravados após partida real (PostgreSQL) |
-| `e2e.mjs` | Fluxo completo pela UI, incluindo mobile, sigilo no DOM, "jogar novamente" e reconexão ao recarregar |
+| `shared` (18) | Catálogo e resumo em sincronia, sanitização, validação de payloads, regras de personalização |
+| `engine` (~56) | Turnos, votação, empate, palpite, desistências, sigilo, histórico, sorteio equilibrado (estatística), locais da sala, Campeão secreto, foto da sala |
+| `socket.integration`, `cosmetics`, `restart` | Socket.IO real: permissões, isolamento, rate limit, vazamento de segredo, reconexão, personalização conferida no servidor, reinício do servidor no meio da partida |
+| `http` / `persistence` | Health, CORS, cabeçalhos, 503 sem banco; perfis, estatísticas, histórico e troca do código de recuperação (PostgreSQL) |
+| `frontend` (8) | MVP, arte dos locais (contraste ≥ 3:1), termos do modo campeão, compatibilidade com servidor antigo |
+| `e2e.mjs` | Partida completa pela UI (inclui celular, sigilo no DOM, card do resultado, "jogar novamente" e reconexão) |
+| `e2e-modes.mjs` | Modo texto, locais da sala, Campeão secreto e auditoria de acessibilidade (axe) |
 
 ## Build de produção
 
@@ -241,7 +253,7 @@ HTTPS é fornecido automaticamente pelas plataformas; o Socket.IO usa `wss://` s
 3. Faça push para `main`. Vercel e Render reconstroem automaticamente quando o repositório está conectado; o backend aplica as novas migrações ao subir.
 4. Confira `GET /health` no backend.
 
-> Salas vivem em memória: um novo deploy do backend encerra as partidas em andamento. Publique em horários de baixo uso. Perfis e histórico ficam no banco e não são afetados.
+> As salas em andamento sobrevivem ao deploy: o servidor antigo grava o estado ao sair e o novo restaura cada sala quando o primeiro jogador reconecta. O campo `version` do `/health` mostra o commit no ar.
 
 ## Documentação adicional
 
@@ -249,3 +261,4 @@ HTTPS é fornecido automaticamente pelas plataformas; o Socket.IO usa `wss://` s
 - [docs/GAME_RULES.md](docs/GAME_RULES.md) — regras completas, empates e desistências
 - [docs/SECURITY.md](docs/SECURITY.md) — modelo de ameaças e proteções
 - [docs/DEPLOY.md](docs/DEPLOY.md) — implantação passo a passo
+- [docs/OPERATIONS.md](docs/OPERATIONS.md) — monitoramento, backup, deploy após o CI e solução de problemas
