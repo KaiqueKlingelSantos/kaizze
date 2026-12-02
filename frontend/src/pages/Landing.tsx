@@ -234,7 +234,7 @@ function HowToPlay() {
 function StepArt({ art, step }: { art: AvatarId[] | 'card'; step: number }) {
   return (
     <div className="relative flex h-36 items-center justify-center bg-ink-800">
-      <span className="absolute left-4 top-4 grid size-8 place-items-center rounded-full bg-signal font-display text-sm font-bold text-white">
+      <span className="absolute left-4 top-4 grid size-8 place-items-center rounded-full bg-signal-fill font-display text-sm font-bold text-white">
         {step}
       </span>
       {art === 'card' ? (
@@ -250,7 +250,7 @@ function StepArt({ art, step }: { art: AvatarId[] | 'card'; step: number }) {
       ) : art.length === 1 ? (
         <div className="relative">
           <Avatar id={art[0]!} size={72} />
-          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-danger font-display text-lg font-extrabold text-white shadow-[0_3px_0_#c43a4a]">
+          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-danger-fill font-display text-lg font-extrabold text-white shadow-[0_3px_0_#c43a4a]">
             !
           </span>
         </div>

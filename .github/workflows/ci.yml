@@ -54,9 +54,12 @@ jobs:
           npx --workspace @kaizze/frontend vite preview --port 4173 --strictPort > frontend.log 2>&1 &
           for i in $(seq 1 30); do curl -fs localhost:4000/health && curl -fs -o /dev/null localhost:4173 && break; sleep 2; done
       - name: Instalar navegador de teste
-        run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+        run: npm install --no-save playwright@1.49.1 @axe-core/playwright@4 && npx playwright install --with-deps chromium
       - name: Partida completa
         run: node scripts/e2e.mjs
+        env: { APP_URL: "http://localhost:4173" }
+      - name: Modos (texto, locais da sala, Campeão secreto) e acessibilidade
+        run: node scripts/e2e-modes.mjs
         env: { APP_URL: "http://localhost:4173" }
       - name: Capturas e logs em caso de falha
         if: failure()

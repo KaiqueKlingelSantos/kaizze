@@ -108,7 +108,7 @@ export function VotingScreen() {
                 <div
                   className={cn(
                     'mt-3 min-w-[96px] rounded-xl px-3 py-1.5 text-center shadow-[0_4px_0_rgb(4_6_14/0.6)]',
-                    isChosen ? 'bg-danger text-white' : 'bg-paper text-ink-950',
+                    isChosen ? 'bg-danger-fill text-white' : 'bg-paper text-ink-950',
                   )}
                 >
                   <div className="font-display text-[11px] font-bold opacity-60">Suspeito {i + 1}</div>

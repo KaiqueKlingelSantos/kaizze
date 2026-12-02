@@ -9,14 +9,14 @@ type Size = 'sm' | 'md' | 'lg';
 const variants: Record<Variant, string> = {
   // Botões de jogo: cor sólida com "degrau" inferior que afunda ao clicar.
   primary:
-    'bg-signal text-white shadow-[0_4px_0_var(--color-signal-deep)] hover:bg-[#6690ff] active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-signal-deep)] disabled:shadow-none',
+    'bg-signal-fill text-white shadow-[0_4px_0_var(--color-signal-deep)] hover:bg-[#1e59ff] active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-signal-deep)] disabled:shadow-none',
   secondary:
     'bg-ink-700 text-fg border border-white/10 shadow-[0_4px_0_rgb(4_6_14/0.7)] hover:bg-ink-600 active:translate-y-[3px] active:shadow-[0_1px_0_rgb(4_6_14/0.7)] disabled:shadow-none',
   ghost: 'text-fg-muted hover:text-fg hover:bg-white/[0.06]',
   signal:
-    'bg-violet text-white shadow-[0_4px_0_var(--color-violet-deep)] hover:bg-[#ab90ff] active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-violet-deep)] disabled:shadow-none',
+    'bg-violet-fill text-white shadow-[0_4px_0_var(--color-violet-deep)] hover:bg-[#7043ff] active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-violet-deep)] disabled:shadow-none',
   danger:
-    'bg-danger text-white shadow-[0_4px_0_#c43a4a] hover:bg-[#ff7682] active:translate-y-[3px] active:shadow-[0_1px_0_#c43a4a] disabled:shadow-none',
+    'bg-danger-fill text-white shadow-[0_4px_0_#9e2532] hover:bg-[#c22c3b] active:translate-y-[3px] active:shadow-[0_1px_0_#9e2532] disabled:shadow-none',
 };
 
 const sizes: Record<Size, string> = {

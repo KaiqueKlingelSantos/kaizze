@@ -126,7 +126,7 @@ export function LocationsPanel({ pool, isSpy, canGuess, mode, className }: Props
             </Button>
             <Button
               variant="signal"
-              className="!bg-violet hover:!bg-[#a796ff]"
+              className="!bg-violet-fill hover:!bg-[#7043ff]"
               loading={guess.pending}
               onClick={async () => {
                 if (guessing && (await guess.run(guessing.id))) setGuessing(null);

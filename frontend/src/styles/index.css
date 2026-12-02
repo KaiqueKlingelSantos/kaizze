@@ -23,7 +23,7 @@
 
   --color-fg: #e8eaf0;
   --color-fg-muted: #a3abc4;
-  --color-fg-subtle: #6c7699;
+  --color-fg-subtle: #8189a7;
 
   --color-paper: #e9e5da;
   --color-paper-dim: #c9c4b6;
@@ -31,6 +31,10 @@
   --color-signal: #4f7dff;
   --color-signal-deep: #2f56d6;
   --color-signal-soft: #4f7dff24;
+  /* Preenchimentos com texto branco por cima (contraste ≥ 4,5:1). */
+  --color-signal-fill: #3268ff;
+  --color-violet-fill: #7c52ff;
+  --color-danger-fill: #d33445;
   --color-violet: #9b7bff;
   --color-violet-deep: #6f4fe0;
   --color-violet-soft: #9b7bff24;

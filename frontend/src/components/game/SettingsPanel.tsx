@@ -201,7 +201,7 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
               >
                 {on && <Check className="size-3 text-signal" />}
                 {c.name}
-                <span className="font-mono text-[10.5px] text-fg-subtle">{c.count}</span>
+                <span className="font-mono text-[10.5px] text-fg-muted">{c.count}</span>
               </button>
             );
           })}

@@ -56,7 +56,7 @@ export function Scoreboard({ players, scores, deltas, myId, className, action }:
                 <Avatar id={p.avatar} size={32} />
                 <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
                   {p.nickname}
-                  {p.id === myId && <span className="ml-1.5 text-[11.5px] font-normal text-fg-subtle">(você)</span>}
+                  {p.id === myId && <span className="ml-1.5 text-[11.5px] font-normal text-fg-muted">(você)</span>}
                   {titleLabel(p.cosmetics?.title) && (
                     <span className="ml-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-warn/90">{titleLabel(p.cosmetics?.title)}</span>
                   )}

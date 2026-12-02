@@ -23,7 +23,7 @@ export function FileLabel({ index, children, className }: { index?: string; chil
         className,
       )}
     >
-      {index && <span className="rounded-full bg-signal px-2 py-0.5 text-[12px] font-bold text-white">{index}</span>}
+      {index && <span className="rounded-full bg-signal-fill px-2 py-0.5 text-[12px] font-bold text-white">{index}</span>}
       <span>{children}</span>
     </div>
   );

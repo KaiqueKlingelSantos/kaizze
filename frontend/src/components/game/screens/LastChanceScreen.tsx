@@ -73,7 +73,7 @@ export function LastChanceScreen() {
                   className={cn(
                     'flex items-center gap-2.5 rounded-2xl p-2 pr-3 text-left text-[13.5px] font-semibold leading-tight transition-all',
                     chosen
-                      ? 'bg-violet text-white shadow-[0_4px_0_var(--color-violet-deep)] ring-2 ring-white/70'
+                      ? 'bg-violet-fill text-white shadow-[0_4px_0_var(--color-violet-deep)] ring-2 ring-white/70'
                       : 'bg-ink-850 text-fg ring-1 ring-white/10 hover:-translate-y-0.5 hover:ring-violet/50',
                   )}
                 >

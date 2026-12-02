@@ -213,7 +213,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
                   onClick={() => onToggleNote(player.id)}
                   className={cn(
                     'absolute -left-2 top-0 grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-ink-950 transition-colors',
-                    note === 'suspect' && 'bg-danger text-white',
+                    note === 'suspect' && 'bg-danger-fill text-white',
                     note === 'trusted' && 'bg-ok text-ink-950',
                     !note && 'bg-ink-700 text-fg-subtle opacity-0 hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-70',
                   )}
