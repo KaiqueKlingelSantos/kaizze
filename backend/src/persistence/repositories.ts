@@ -13,6 +13,8 @@ export interface ProfileRepository {
   update(token: string, patch: { nickname?: string; avatar?: AvatarId }): Promise<ProfileRecord | null>;
   stats(token: string): Promise<ProfileStats | null>;
   history(token: string, limit: number): Promise<MatchHistoryEntry[] | null>;
+  /** Troca a chave do perfil: a antiga deixa de valer. Devolve a nova (ou null se não existir). */
+  rotate(token: string): Promise<string | null>;
   /** Apaga o perfil (as partidas ficam anônimas). */
   remove(token: string): Promise<boolean>;
 }

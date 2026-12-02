@@ -263,7 +263,15 @@ export default function Profile() {
                 <Button className="mt-6 w-full" variant="secondary" loading={saving} icon={<Save className="size-4" />} onClick={save}>
                   Salvar alterações
                 </Button>
-                {token && <RecoveryCode token={token} />}
+                {token && (
+                  <RecoveryCode
+                    token={token}
+                    onRotated={(t) => {
+                      storage.profileToken.set(t);
+                      setToken(t);
+                    }}
+                  />
+                )}
                 <DeleteProfile
                   onDeleted={() => {
                     storage.profileToken.set(null);

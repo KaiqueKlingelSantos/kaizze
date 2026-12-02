@@ -15,6 +15,7 @@ export class DisabledProfileRepository implements ProfileRepository {
   findByToken = async () => null;
   update = async () => this.fail();
   stats = async () => this.fail();
+  rotate = async () => this.fail();
   history = async () => this.fail();
   remove = async () => this.fail();
 }

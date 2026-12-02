@@ -157,6 +157,11 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
               { value: 'champions', label: GAME_MODE_LABELS.champions.name },
             ]}
           />
+          {(settings.mode === 'champions' || settings.categories.includes('lol')) && (
+            <p className="mt-2 text-[11.5px] leading-snug text-fg-subtle">
+              Conteúdo de fã de League of Legends: só nomes, não afiliado nem endossado pela Riot Games.
+            </p>
+          )}
         </div>
         <div className="py-4">
           <div className="mb-2.5 text-sm">Em caso de empate</div>

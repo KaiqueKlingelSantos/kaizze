@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Copy, Eye, KeyRound, ShieldAlert } from 'lucide-react';
+import { Copy, Eye, KeyRound, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Dialog } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/primitives';
 import { toast } from '@/components/ui/Toast';
@@ -9,8 +10,24 @@ import { api, ApiError } from '@/lib/api';
  * Código de recuperação: é a própria chave secreta do perfil (aleatória,
  * impossível de adivinhar). Com ele, o perfil vai para outro aparelho.
  */
-export function RecoveryCode({ token }: { token: string }) {
+export function RecoveryCode({ token, onRotated }: { token: string; onRotated: (token: string) => void }) {
   const [shown, setShown] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const rotate = async () => {
+    setRotating(true);
+    try {
+      const { token: next } = await api.rotateProfileToken(token);
+      onRotated(next);
+      setShown(true);
+      setConfirm(false);
+      toast.success('Novo código gerado. O antigo não funciona mais.');
+    } catch {
+      toast.error('Não foi possível gerar um novo código agora.');
+    } finally {
+      setRotating(false);
+    }
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(token);
@@ -36,9 +53,30 @@ export function RecoveryCode({ token }: { token: string }) {
             <ShieldAlert className="mt-px size-3.5 shrink-0" />
             Quem tiver este código entra no seu perfil. Não mande em grupos nem poste.
           </p>
-          <Button className="mt-3 w-full" size="sm" variant="secondary" icon={<Copy className="size-4" />} onClick={copy}>
-            Copiar código
-          </Button>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <Button size="sm" variant="secondary" icon={<Copy className="size-4" />} onClick={copy}>
+              Copiar código
+            </Button>
+            <Button size="sm" variant="ghost" icon={<RefreshCw className="size-4" />} onClick={() => setConfirm(true)}>
+              Gerar novo código
+            </Button>
+          </div>
+          <Dialog
+            open={confirm}
+            onClose={() => setConfirm(false)}
+            title="Gerar um novo código?"
+            description="O código atual deixa de funcionar em qualquer lugar. Este aparelho continua com o perfil; em outros aparelhos, use o novo código para restaurar."
+            footer={
+              <>
+                <Button variant="ghost" onClick={() => setConfirm(false)}>
+                  Cancelar
+                </Button>
+                <Button variant="primary" loading={rotating} onClick={rotate}>
+                  Gerar novo código
+                </Button>
+              </>
+            }
+          />
         </>
       ) : (
         <Button className="mt-3 w-full" size="sm" variant="secondary" icon={<Eye className="size-4" />} onClick={() => setShown(true)}>

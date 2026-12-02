@@ -46,5 +46,7 @@ export const api = {
   publicRooms: () => http<PublicRoomSummary[]>('/api/rooms/public'),
   balance: () => http<BalanceStats & { days: number }>('/api/stats/balance?days=30'),
   deleteProfile: (token: string) => http<void>('/api/profiles/me', { method: 'DELETE', token }),
+  rotateProfileToken: (token: string) =>
+    http<{ token: string }>('/api/profiles/me/rotate', { method: 'POST', token }),
   history: (token: string) => http<MatchHistoryEntry[]>('/api/profiles/me/matches', { token }),
 };

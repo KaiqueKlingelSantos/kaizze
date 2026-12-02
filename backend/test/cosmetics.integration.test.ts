@@ -30,6 +30,7 @@ const profiles: ProfileRepository = {
   findByToken: async (t) => (t === VETERAN ? { id: 'perfil-vet', nickname: 'Vet', avatar: 'robo' } : null),
   update: async () => null,
   stats: async (t) => (t === VETERAN ? veteranStats : null),
+  rotate: async () => null,
   history: async () => [],
   remove: async () => false,
 };

@@ -36,6 +36,12 @@ export class PrismaProfileRepository implements ProfileRepository {
     return this.toRecord(p);
   }
 
+  async rotate(token: string) {
+    const next = generateToken();
+    const r = await this.db.profile.updateMany({ where: { tokenHash: hashToken(token) }, data: { tokenHash: hashToken(next), lastSeenAt: new Date() } });
+    return r.count > 0 ? next : null;
+  }
+
   async stats(token: string) {
     const p = await this.db.profile.findUnique({ where: { tokenHash: hashToken(token) } });
     if (!p) return null;

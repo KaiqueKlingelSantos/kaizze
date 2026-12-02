@@ -92,6 +92,20 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
     expect((await request(server.httpServer).get('/api/profiles/me').set('Authorization', auth)).status).toBe(404);
   });
 
+  it('gerar novo código invalida o antigo e mantém o mesmo perfil', async () => {
+    const created = await request(server.httpServer).post('/api/profiles').send({ nickname: 'Trocador', avatar: 'robo' });
+    expect(created.status).toBe(201);
+    const oldToken = created.body.token as string;
+    const rotated = await request(server.httpServer).post('/api/profiles/me/rotate').set('Authorization', `Bearer ${oldToken}`);
+    expect(rotated.status).toBe(200);
+    const newToken = rotated.body.token as string;
+    expect(newToken).not.toBe(oldToken);
+    expect((await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${oldToken}`)).status).toBe(404);
+    const me = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${newToken}`);
+    expect(me.status).toBe(200);
+    expect(me.body.nickname).toBe('Trocador');
+  });
+
   it('token inválido não acessa perfil', async () => {
     const res = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${'a'.repeat(43)}`);
     expect(res.status).toBe(404);

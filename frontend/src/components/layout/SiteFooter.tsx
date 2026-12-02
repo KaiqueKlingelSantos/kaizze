@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LOCATIONS, CATEGORIES } from '@kaizze/shared';
+import { LOCATIONS, CATEGORIES, CHAMPIONS } from '@kaizze/shared';
 import { Logo } from '@/components/brand/Logo';
 
 export function SiteFooter() {
@@ -22,11 +22,12 @@ export function SiteFooter() {
           </FooterCol>
           <FooterCol title="Conta">
             <Link to="/perfil">Perfil e estatísticas</Link>
-            <span className="text-fg-subtle">Login — em breve</span>
+            <Link to="/perfil">Levar o perfil a outro aparelho</Link>
           </FooterCol>
           <FooterCol title="Acervo">
             <span>{LOCATIONS.length} locais</span>
             <span>{CATEGORIES.length} categorias</span>
+            <span>{CHAMPIONS.length} campeões (modo LoL)</span>
             <span>3 a 10 jogadores</span>
           </FooterCol>
         </div>
@@ -38,7 +39,10 @@ export function SiteFooter() {
             <Link to="/privacidade" className="underline hover:text-fg">Privacidade</Link> ·{' '}
             <Link to="/termos" className="underline hover:text-fg">Termos</Link>
           </span>
-          <span>Versão 1.0</span>
+          <span>
+            Conteúdo de LoL é de fã: não afiliado nem endossado pela Riot Games.{' '}
+            <Link to="/termos#riot" className="underline hover:text-fg">Saiba mais</Link>
+          </span>
         </div>
       </div>
     </footer>

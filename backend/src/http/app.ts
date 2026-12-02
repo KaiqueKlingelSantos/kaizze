@@ -116,6 +116,7 @@ export function createApp(deps: AppDeps) {
     res.json(list.map((l) => ({ id: l.id, name: l.name, categoryId: l.categoryId })));
   });
 
+  const rotateLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
   const createProfileLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false });
 
   api.post(
@@ -150,6 +151,18 @@ export function createApp(deps: AppDeps) {
       const profile = await deps.profiles.update(token, parsed.data);
       if (!profile) return res.status(404).json({ error: 'Perfil não encontrado.' });
       res.json(profile);
+    }),
+  );
+
+  api.post(
+    '/profiles/me/rotate',
+    rotateLimiter,
+    wrap(async (req, res) => {
+      const token = bearer(req);
+      if (!token) return res.status(401).json({ error: 'Token ausente.' });
+      const next = await deps.profiles.rotate(token);
+      if (!next) return res.status(404).json({ error: 'Perfil não encontrado.' });
+      res.json({ token: next });
     }),
   );
 
