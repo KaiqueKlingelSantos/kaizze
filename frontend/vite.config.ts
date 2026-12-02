@@ -17,9 +17,14 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['motion'],
+        // Bibliotecas estáveis em pedaços próprios (cache do navegador entre deploys).
+        // react-dom/server fica de fora: só o card do resultado carrega, sob demanda.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/react-dom[\\/].*server/.test(id)) return undefined;
+          if (/node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
+          if (/node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return 'motion';
+          return undefined;
         },
       },
     },
