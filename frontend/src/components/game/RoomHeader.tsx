@@ -40,7 +40,7 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
                 <span
                   className={cn(
                     'text-[12.5px] transition-colors',
-                    i === current ? 'font-semibold text-fg' : i < current ? 'text-fg-muted' : 'text-fg-subtle/70',
+                    i === current ? 'font-semibold text-fg' : i < current ? 'text-fg-muted' : 'text-fg-subtle',
                   )}
                 >
                   {s.label}

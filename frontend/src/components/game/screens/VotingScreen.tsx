@@ -73,7 +73,7 @@ export function VotingScreen() {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="absolute inset-x-0 border-t-2 border-white/[0.06]" style={{ top: `${18 + i * 18}%` }}>
-              <span className="ml-3 text-[11px] font-bold text-fg-subtle/70">{(1.8 - i * 0.2).toFixed(1).replace('.', ',')} m</span>
+              <span className="ml-3 text-[11px] font-bold text-fg-subtle">{(1.8 - i * 0.2).toFixed(1).replace('.', ',')} m</span>
             </div>
           ))}
         </div>
