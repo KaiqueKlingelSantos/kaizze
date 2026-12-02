@@ -1,0 +1,50 @@
+# Backup semanal do banco (Supabase) como artefato do GitHub, guardado por 30 dias.
+# Precisa do segredo BACKUP_DATABASE_URL (a mesma URL do Render, Session pooler).
+# Com BACKUP_PASSPHRASE configurado, o arquivo sai criptografado (AES-256).
+# Restaurar: gpg -d kaizze-*.sql.gz.gpg | gunzip | psql "$DATABASE_URL"
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # segundas, 06:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Conferir configuração
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::Segredo BACKUP_DATABASE_URL não configurado; backup ignorado (veja docs/OPERATIONS.md)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Gerar o backup
+        if: steps.cfg.outputs.skip != 'true'
+        run: |
+          set -o pipefail
+          name="kaizze-$(date -u +%Y%m%d-%H%M).sql.gz"
+          # pg_dump numa versão recente do cliente (funciona com servidores mais antigos)
+          docker run --rm -e DATABASE_URL postgres:17-alpine sh -c 'pg_dump "$DATABASE_URL" --no-owner --no-privileges' | gzip -9 > "$name"
+          if [ -n "$PASSPHRASE" ]; then
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --symmetric --cipher-algo AES256 -o "$name.gpg" "$name"
+            rm "$name"
+            name="$name.gpg"
+          fi
+          echo "FILE=$name" >> "$GITHUB_ENV"
+          ls -lh "$name"
+      - name: Guardar como artefato
+        if: steps.cfg.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco
+          path: ${{ env.FILE }}
+          retention-days: 30
