@@ -9,6 +9,7 @@ import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
 import { Button } from '@/components/ui/Button';
 import { FileLabel, Panel, Tag } from '@/components/ui/primitives';
 import { CosmeticsPanel } from '@/components/game/CosmeticsPanel';
+import { RecoveryCode, RestoreProfile } from '@/components/game/ProfileRecovery';
 import { toast } from '@/components/ui/Toast';
 import { Dialog } from '@/components/ui/Dialog';
 import { useIdentity } from '@/hooks/useIdentity';
@@ -175,6 +176,13 @@ export default function Profile() {
               <p className="mt-6 text-xs text-fg-subtle">
                 Login com conta será adicionado em uma versão futura; seu histórico poderá ser vinculado a ela.
               </p>
+              <RestoreProfile
+                onRestored={(t) => {
+                  storage.profileToken.set(t);
+                  setToken(t);
+                  setStatus('loading');
+                }}
+              />
             </div>
           </div>
         )}
@@ -255,6 +263,7 @@ export default function Profile() {
                 <Button className="mt-6 w-full" variant="secondary" loading={saving} icon={<Save className="size-4" />} onClick={save}>
                   Salvar alterações
                 </Button>
+                {token && <RecoveryCode token={token} />}
                 <DeleteProfile
                   onDeleted={() => {
                     storage.profileToken.set(null);
