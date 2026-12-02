@@ -37,12 +37,25 @@ export const avatarSchema = z.enum(AVATAR_IDS, { error: 'Avatar inválido' });
 const idSchema = z.string().uuid();
 const tokenSchema = z.string().min(20).max(128);
 
+/** Nome de local criado pelo anfitrião: texto limpo, sem palavrões. */
+const customLocationName = z
+  .string()
+  .max(LIMITS.customLocations.nameMax * 2)
+  .transform(sanitizeText)
+  .pipe(
+    z
+      .string()
+      .min(LIMITS.customLocations.nameMin, 'Nome de local muito curto')
+      .max(LIMITS.customLocations.nameMax, `Use no máximo ${LIMITS.customLocations.nameMax} caracteres por local`)
+      .refine((n) => !containsProfanity(n), 'Escolha outro nome de local'),
+  );
+
 export const settingsSchema = z
   .object({
     maxPlayers: z.number().int().min(LIMITS.players.min).max(LIMITS.players.max),
     spyCount: z.number().int().min(1).max(3),
     roundMinutes: z.number().int().min(LIMITS.roundMinutes.min).max(LIMITS.roundMinutes.max),
-    categories: z.array(z.string().min(1).max(40)).min(1).max(40),
+    categories: z.array(z.string().min(1).max(40)).max(40),
     mode: z.enum(GAME_MODES),
     allowEarlyVote: z.boolean(),
     voteSeconds: z.number().int().min(LIMITS.voteSeconds.min).max(LIMITS.voteSeconds.max),
@@ -52,6 +65,11 @@ export const settingsSchema = z
     textMode: z.boolean(),
     turnSeconds: z.number().int().refine((v) => TURN_SECONDS.includes(v as (typeof TURN_SECONDS)[number]), 'Tempo de vez inválido'),
     isPublic: z.boolean(),
+    fairDraw: z.boolean(),
+    customLocations: z
+      .array(customLocationName)
+      .max(LIMITS.customLocations.max, `No máximo ${LIMITS.customLocations.max} locais da sala`)
+      .refine((xs) => new Set(xs.map((x) => x.toLocaleLowerCase('pt-BR'))).size === xs.length, 'Há locais repetidos'),
   })
   .strict();
 

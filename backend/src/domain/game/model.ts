@@ -65,6 +65,19 @@ export interface Match {
   recorded: boolean;
 }
 
+export interface DrawMemory {
+  /** Partidas já sorteadas nesta sala. */
+  matches: number;
+  /** Índice da última partida em que cada jogador foi espião. */
+  lastSpyAt: Map<string, number>;
+  /** Quantas partidas cada jogador já jogou nesta sala. */
+  played: Map<string, number>;
+  /** Locais sorteados recentemente (mais recente por último). */
+  recentLocations: string[];
+}
+
+export const emptyDraw = (): DrawMemory => ({ matches: 0, lastSpyAt: new Map(), played: new Map(), recentLocations: [] });
+
 export interface Room {
   code: string;
   hostId: string;
@@ -75,6 +88,8 @@ export interface Room {
   chat: ChatMessage[];
   /** Placar acumulado entre partidas da mesma sala. */
   scores: Map<string, number>;
+  /** Memória dos sorteios da sala (sorteio equilibrado). */
+  draw: DrawMemory;
   createdAt: number;
   lastActivityAt: number;
 }

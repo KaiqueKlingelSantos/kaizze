@@ -22,6 +22,10 @@ export interface GameSettings {
   turnSeconds: number;
   /** Sala aparece na lista de salas abertas. */
   isPublic: boolean;
+  /** Sorteio equilibrado: quem foi espião há pouco cai menos, e locais recentes não repetem. */
+  fairDraw: boolean;
+  /** Locais criados pelo anfitrião (entram junto com as categorias). */
+  customLocations: string[];
 }
 
 export interface PublicPlayer {

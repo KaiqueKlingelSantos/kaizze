@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock, Plus, X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import {
   GAME_MODE_LABELS,
   LIMITS,
@@ -46,9 +47,8 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
     void update({ categories: [...set] });
   };
 
-  const selectedLocations = categories
-    .filter((c) => settings.categories.includes(c.id))
-    .reduce((sum, c) => sum + c.count, 0);
+  const selectedLocations =
+    categories.filter((c) => settings.categories.includes(c.id)).reduce((sum, c) => sum + c.count, 0) + settings.customLocations.length;
   const spyMax = maxSpiesFor(settings.maxPlayers);
 
   return (
@@ -132,6 +132,9 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
         <Row label="Sala pública" hint="Aparece na lista de salas abertas">
           <Switch label="Sala pública" checked={settings.isPublic} disabled={!editable} onChange={(v) => update({ isPublic: v })} />
         </Row>
+        <Row label="Sorteio equilibrado" hint="Espião e local variam mais de uma partida para outra">
+          <Switch label="Sorteio equilibrado" checked={settings.fairDraw} disabled={!editable} onChange={(v) => update({ fairDraw: v })} />
+        </Row>
         <Row label="Modo texto" hint="Perguntas e respostas digitadas, sem voz">
           <Switch label="Modo texto" checked={settings.textMode} disabled={!editable} onChange={(v) => update({ textMode: v })} />
         </Row>
@@ -198,7 +201,89 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
           })}
         </div>
       </div>
+
+      <CustomLocations settings={settings} editable={editable} onChange={(customLocations) => update({ customLocations })} />
     </Panel>
+  );
+}
+
+/** Locais criados pelo anfitrião: piadas internas do grupo viram locais da partida. */
+function CustomLocations({
+  settings,
+  editable,
+  onChange,
+}: {
+  settings: GameSettings;
+  editable: boolean;
+  onChange: (list: string[]) => void;
+}) {
+  const [draft, setDraft] = useState('');
+  const list = settings.customLocations;
+  const full = list.length >= LIMITS.customLocations.max;
+  const add = () => {
+    const name = draft.trim().replace(/\s+/g, ' ');
+    if (name.length < LIMITS.customLocations.nameMin) return;
+    if (list.some((l) => l.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'))) {
+      toast.error('Esse local já está na lista.');
+      return;
+    }
+    onChange([...list, name]);
+    setDraft('');
+  };
+  if (!editable && list.length === 0) return null;
+  return (
+    <div className="mt-5 border-t border-[var(--line)] pt-5">
+      <div className="mb-1 flex items-baseline justify-between">
+        <span className="text-sm">Locais da sala</span>
+        <span className="font-mono text-[11px] tabular-nums text-fg-subtle">
+          {list.length}/{LIMITS.customLocations.max}
+        </span>
+      </div>
+      <p className="mb-3 text-[12px] leading-snug text-fg-subtle">
+        Crie locais só de vocês: a casa de alguém, o trabalho, o bar de sempre. Entram junto com as categorias.
+      </p>
+      {list.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {list.map((name) => (
+            <span key={name} className="inline-flex h-8 items-center gap-1 rounded-lg border border-warn/30 bg-warn/[0.07] pl-2.5 pr-1 text-[12.5px]">
+              {name}
+              {editable && (
+                <button
+                  type="button"
+                  onClick={() => onChange(list.filter((l) => l !== name))}
+                  className="grid size-6 place-items-center rounded-md text-fg-subtle hover:bg-white/10 hover:text-fg"
+                  aria-label={`Remover ${name}`}
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+      {editable && (
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add();
+          }}
+        >
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            maxLength={LIMITS.customLocations.nameMax}
+            disabled={full}
+            placeholder={full ? 'Limite de locais atingido' : 'Ex.: Casa da vó'}
+            aria-label="Novo local da sala"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 text-[13.5px] outline-none placeholder:text-fg-subtle focus:border-signal/60 disabled:opacity-50"
+          />
+          <Button type="submit" size="sm" variant="secondary" icon={<Plus className="size-4" />} disabled={full || draft.trim().length < LIMITS.customLocations.nameMin}>
+            Adicionar
+          </Button>
+        </form>
+      )}
+    </div>
   );
 }
 

@@ -22,6 +22,8 @@ function normalize(state: PublicRoomState): PublicRoomState {
       textMode: state.settings.textMode ?? false,
       turnSeconds: state.settings.turnSeconds ?? 0,
       isPublic: state.settings.isPublic ?? false,
+      fairDraw: state.settings.fairDraw ?? false,
+      customLocations: state.settings.customLocations ?? [],
     },
     match: state.match
       ? {

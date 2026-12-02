@@ -14,7 +14,7 @@ import { GameError } from '../../lib/errors';
 import { pick, shuffle, type Clock, type Random } from '../../lib/runtime';
 import type { LocationCatalog } from '../locations/LocationCatalog';
 import type { Match, Room, Voting } from './model';
-import { applySettingsPatch } from './settings';
+import { applySettingsPatch, customLocationsOf } from './settings';
 
 /** Máximo de trocas guardadas por partida (memória limitada). */
 const HISTORY_MAX = 100;
@@ -66,11 +66,15 @@ export class GameEngine {
       throw new GameError('not_enough_players', 'São necessários pelo menos 3 jogadores.');
     }
 
-    const pool = this.catalog.inCategories(room.settings.categories);
+    const pool = [...this.catalog.inCategories(room.settings.categories), ...customLocationsOf(room.settings)];
     if (pool.length === 0) throw new GameError('invalid_payload', 'Nenhum local nas categorias selecionadas.');
 
     const now = this.clock.now();
-    const location = pick(pool, this.random);
+    const fair = room.settings.fairDraw;
+    // Sorteio equilibrado: os locais recentes ficam de fora enquanto houver outros.
+    const recent = new Set(room.draw.recentLocations);
+    const fresh = fair ? pool.filter((l) => !recent.has(l.id)) : pool;
+    const location = pick(fresh.length ? fresh : pool, this.random);
     // A lista da partida tem o local secreto + outros sorteados, até poolSize.
     const decoys = shuffle(
       pool.filter((l) => l.id !== location.id),
@@ -79,7 +83,8 @@ export class GameEngine {
     const matchPool = [location, ...decoys];
     const ids = players.map((p) => p.id);
     const spyCount = Math.min(room.settings.spyCount, maxSpiesFor(ids.length));
-    const spyIds = new Set(shuffle(ids, this.random).slice(0, spyCount));
+    const spyIds = new Set(fair ? this.weightedSpies(room, ids, spyCount) : shuffle(ids, this.random).slice(0, spyCount));
+    this.rememberDraw(room, ids, spyIds, location.id, pool.length);
 
     const characters = new Map<string, string | null>();
     const roles = shuffle(location.roles, this.random);
@@ -568,6 +573,45 @@ export class GameEngine {
     this.advanceTurnCounter(match);
     this.resetTurnTimer(room, match);
     return [{ type: 'system', text: `Tempo esgotado para ${who}. A vez seguiu.` }];
+  }
+
+  /**
+   * Peso de cada jogador no sorteio do espião: quem foi espião na partida
+   * anterior tem chance bem menor, na penúltima um pouco menor, e quem já
+   * jogou algumas partidas sem nunca ser espião ganha um pouco mais.
+   * Continua aleatório: só deixa sequências longas improváveis.
+   */
+  private spyWeight(room: Room, id: string): number {
+    const m = room.draw.matches;
+    const last = room.draw.lastSpyAt.get(id);
+    if (last === m - 1) return 30;
+    if (last === m - 2) return 65;
+    if (last === undefined && (room.draw.played.get(id) ?? 0) >= 2) return 140;
+    return 100;
+  }
+
+  private weightedSpies(room: Room, ids: string[], count: number): string[] {
+    const left = [...ids];
+    const chosen: string[] = [];
+    while (chosen.length < count && left.length) {
+      const weights = left.map((id) => this.spyWeight(room, id));
+      let r = this.random.int(weights.reduce((a, b) => a + b, 0));
+      let i = 0;
+      while (r >= weights[i]!) r -= weights[i++]!;
+      chosen.push(left.splice(i, 1)[0]!);
+    }
+    return chosen;
+  }
+
+  private rememberDraw(room: Room, ids: string[], spyIds: Set<string>, locationId: string, poolSize: number): void {
+    const d = room.draw;
+    for (const id of ids) d.played.set(id, (d.played.get(id) ?? 0) + 1);
+    for (const id of spyIds) d.lastSpyAt.set(id, d.matches);
+    d.matches += 1;
+    d.recentLocations.push(locationId);
+    // Evita repetir até metade da lista (no máximo os últimos 10).
+    const keep = Math.min(10, Math.floor(poolSize / 2));
+    if (d.recentLocations.length > keep) d.recentLocations.splice(0, d.recentLocations.length - keep);
   }
 
   /** Guarda a troca que acabou de terminar (chamar antes de avançar a vez). */

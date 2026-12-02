@@ -10,6 +10,10 @@ import {
   ShoppingBag, ShoppingCart, Shovel, Signpost, Siren, Skull, Snowflake, Stamp, Sun, Swords, Syringe, Tags, Tent,
   TestTubes, TicketsPlane, ToyBrick, Tractor, TrainFrontTunnel, TreePalm, Trees, Truck, Turtle, Tv, Umbrella,
   University, Vault, Volleyball, WandSparkles, Warehouse, Wrench,
+  House as HomeIcon, Apple, Award, Axe, Bike, Binoculars, Building2, CircleDot, CloudFog, Cog, Compass, Cross, Drum, Drumstick, Droplets,
+  Dumbbell, Feather, FishSymbol, Flag, Flame, Flashlight, Flower, Footprints, Gauge, Leaf, Moon, Mountain, PartyPopper,
+  Shield, Shirt, Sparkles, Sprout, SunMedium, Sunrise, Sword, Target, TentTree, ThermometerSnowflake, Timer, Trophy,
+  Waves, Wind, Worm,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -127,6 +131,23 @@ const ICONS: Record<string, Record<string, LucideIcon>> = {
     cinema: Clapperboard, estadio: Goal, 'show-rock': Guitar, circo: Tent, 'parque-diversoes': FerrisWheel,
     cassino: Dices, 'museu-arte': Palette, teatro: Drama, boliche: BowlingPin, zoologico: Turtle,
   },
+  brasil: {
+    'cristo-redentor': Cross, sapucai: PartyPopper, maracana: Trophy, mercadao: Apple, pelourinho: Drum,
+    'avenida-paulista': Building2, 'festa-junina': Flame, 'reveillon-copacabana': Sparkles, 'churrasco-laje': Drumstick,
+    'cataratas-iguacu': Droplets,
+  },
+  esportes: {
+    vestiario: Shirt, 'ringue-boxe': Award, 'quadra-tenis': CircleDot, 'piscina-olimpica': Waves, 'box-formula-1': Gauge,
+    academia: Dumbbell, velodromo: Bike, 'campo-golfe': Flag, 'pista-atletismo': Timer, maratona: Footprints,
+  },
+  natureza: {
+    'floresta-amazonica': Leaf, acampamento: TentTree, vulcao: Mountain, deserto: SunMedium, 'recife-corais': FishSymbol,
+    caverna: Flashlight, safari: Binoculars, 'ilha-deserta': Compass, pantanal: Feather, 'estacao-antartica': ThermometerSnowflake,
+  },
+  lol: {
+    'summoners-rift': Sword, 'abismo-uivante': Wind, piltover: Cog, zaun: CloudFog, demacia: Shield, noxus: Target,
+    ionia: Flower, 'aguas-de-sentina': Worm, freljord: Axe, 'ilha-das-sombras': Moon, shurima: Sunrise, bandopolis: Sprout,
+  },
 };
 
 /** Padrões em SVG (traço branco; a opacidade é aplicada por quem desenha). */
@@ -145,6 +166,10 @@ const PATTERNS = {
   hatch: svgUrl("<path d='M0 0l8 8M8 0L0 8' stroke='white' stroke-width='.9'/>", 8, 8),
   rings: svgUrl("<circle cx='7' cy='7' r='3.4' fill='none' stroke='white' stroke-width='1.1'/>", 14, 14),
   stars: svgUrl("<path d='M5 3l.8 1.9 1.9.8-1.9.8L5 8.4l-.8-1.9-1.9-.8 1.9-.8zM14 11.5l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z' fill='white'/>", 20, 20),
+  diamond: svgUrl("<path d='M8 2l6 6-6 6-6-6z' fill='none' stroke='white' stroke-width='1.2'/>", 16, 16),
+  tracks: svgUrl("<path d='M0 3h14M0 6h14' stroke='white' stroke-width='1'/>", 14, 12),
+  leaves: svgUrl("<path d='M4 10c0-4 3-6 6-6 0 4-3 6-6 6zM14 18c0-3 2-5 5-5 0 3-2 5-5 5z' fill='white'/>", 22, 22),
+  hex: svgUrl("<path d='M7 1l6 3.5v7L7 15l-6-3.5v-7z' fill='none' stroke='white' stroke-width='1.1'/>", 14, 16),
   zigzag: svgUrl("<path d='M0 7l4-4 4 4 4-4 4 4' fill='none' stroke='white' stroke-width='1.3' stroke-linejoin='round'/>", 16, 10),
 } as const;
 
@@ -172,6 +197,11 @@ const PALETTES: Record<string, Palette> = {
   historicos: { base: '#9a6b3f', light: '#bf8d5c', deep: '#74502d', step: '#54391f', pattern: PATTERNS.hatch },
   profissionais: { base: '#4f6a8f', light: '#7590b5', deep: '#3a5070', step: '#293a52', pattern: PATTERNS.rings },
   ficticios: { base: '#7a55d6', light: '#9d7bf0', deep: '#5b3db0', step: '#422c85', pattern: PATTERNS.stars },
+  brasil: { base: '#5f9a16', light: '#83c23a', deep: '#447010', step: '#2f4f0b', pattern: PATTERNS.diamond },
+  esportes: { base: '#b8392f', light: '#dc5e50', deep: '#8c2a22', step: '#641d18', pattern: PATTERNS.tracks },
+  natureza: { base: '#2e7d32', light: '#4fa553', deep: '#215c24', step: '#164118', pattern: PATTERNS.leaves },
+  lol: { base: '#0f6377', light: '#2a95ab', deep: '#0a4655', step: '#06303b', pattern: PATTERNS.hex },
+  sala: { base: '#a8781a', light: '#d39f3a', deep: '#7c5812', step: '#583e0c', pattern: PATTERNS.stars },
   entretenimento: { base: '#c9479a', light: '#e76db8', deep: '#9c3376', step: '#742557', pattern: PATTERNS.zigzag },
 };
 
@@ -191,6 +221,11 @@ const CATEGORY_BY_NAME: Record<string, string> = {
   'Ambientes profissionais': 'profissionais',
   'Lugares fictícios': 'ficticios',
   Entretenimento: 'entretenimento',
+  Brasil: 'brasil',
+  Esportes: 'esportes',
+  Natureza: 'natureza',
+  'League of Legends (fã)': 'lol',
+  'Locais da sala': 'sala',
 };
 
 const INDEX = new Map<string, { icon: LucideIcon; categoryId: string }>();
@@ -211,8 +246,8 @@ export interface LocationArtInfo {
 export function locationArt(id: string, categoryName?: string): LocationArtInfo {
   const known = INDEX.get(id);
   if (known) return { icon: known.icon, palette: PALETTES[known.categoryId] ?? NEUTRAL, categoryId: known.categoryId };
-  const categoryId = categoryName ? (CATEGORY_BY_NAME[categoryName] ?? null) : null;
-  return { icon: MapPin, palette: (categoryId && PALETTES[categoryId]) || NEUTRAL, categoryId };
+  const categoryId = id.startsWith('sala-') ? 'sala' : categoryName ? (CATEGORY_BY_NAME[categoryName] ?? null) : null;
+  return { icon: categoryId === 'sala' ? HomeIcon : MapPin, palette: (categoryId && PALETTES[categoryId]) || NEUTRAL, categoryId };
 }
 
 /** Para testes: quantos locais têm arte própria. */

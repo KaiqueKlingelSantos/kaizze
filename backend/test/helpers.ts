@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_COSMETICS } from '@kaizze/shared';
 import { GameEngine } from '../src/domain/game/GameEngine';
-import type { Player, Room } from '../src/domain/game/model';
+import { emptyDraw, type Player, type Room } from '../src/domain/game/model';
 import { defaultSettings } from '../src/domain/game/settings';
 import { LocationCatalog } from '../src/domain/locations/LocationCatalog';
 import type { Clock, Random } from '../src/lib/runtime';
@@ -61,6 +61,7 @@ export function setupRoom(playerCount: number, seed = 7) {
     match: null,
     chat: [],
     scores: new Map(),
+    draw: emptyDraw(),
     createdAt: clock.now(),
     lastActivityAt: clock.now(),
   };

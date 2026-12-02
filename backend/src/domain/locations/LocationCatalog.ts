@@ -1,3 +1,4 @@
+import { CUSTOM_CATEGORY } from '@kaizze/shared';
 import { CATEGORIES, LOCATIONS, type Location, type LocationCategory } from '@kaizze/shared';
 
 /**
@@ -29,6 +30,7 @@ export class LocationCatalog {
   }
 
   categoryName(id: string): string {
+    if (id === CUSTOM_CATEGORY.id) return CUSTOM_CATEGORY.name;
     return this.categoryById.get(id)?.name ?? id;
   }
 

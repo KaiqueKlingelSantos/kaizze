@@ -560,3 +560,72 @@ describe('histórico da rodada', () => {
     expect(pub.at(-1)).toEqual(m.history.at(-1));
   });
 });
+
+describe('sorteio equilibrado', () => {
+  /** Joga N partidas seguidas (início + cancelamento) e devolve o espião de cada uma. */
+  function simulate(fairDraw: boolean, n: number, seed = 11) {
+    const ctx = setupRoom(5, seed);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { fairDraw });
+    const spies: string[] = [];
+    const locations: string[] = [];
+    for (let i = 0; i < n; i++) {
+      ctx.engine.startMatch(ctx.room, ctx.room.hostId);
+      spies.push([...ctx.room.match!.spyIds][0]!);
+      locations.push(ctx.room.match!.location.id);
+      ctx.engine.cancelMatch(ctx.room, ctx.room.hostId);
+    }
+    const repeats = spies.filter((s, i) => i > 0 && spies[i - 1] === s).length / (n - 1);
+    const counts = ctx.ids.map((id) => spies.filter((s) => s === id).length / n);
+    return { repeats, counts, locations };
+  }
+
+  it('desligado: sorteio puro, ~20% de repetir o espião com 5 jogadores', () => {
+    const { repeats, counts } = simulate(false, 3000);
+    expect(repeats).toBeGreaterThan(0.16);
+    expect(repeats).toBeLessThan(0.24);
+    for (const c of counts) expect(Math.abs(c - 0.2)).toBeLessThan(0.03);
+  });
+
+  it('ligado: repetir o espião fica raro e todos seguem com a mesma chance no total', () => {
+    const { repeats, counts } = simulate(true, 3000);
+    expect(repeats).toBeLessThan(0.1);
+    for (const c of counts) expect(Math.abs(c - 0.2)).toBeLessThan(0.03);
+  });
+
+  it('ligado: nenhum local repete dentro dos últimos 10 sorteios', () => {
+    const { locations } = simulate(true, 300);
+    for (let i = 0; i < locations.length; i++) {
+      expect(locations.slice(Math.max(0, i - 10), i)).not.toContain(locations[i]);
+    }
+  });
+
+  it('é o padrão nas salas novas, e League of Legends começa desligada', () => {
+    const ctx = setupRoom(3);
+    expect(ctx.room.settings.fairDraw).toBe(true);
+    expect(ctx.room.settings.categories).not.toContain('lol');
+    expect(ctx.room.settings.categories).toContain('brasil');
+  });
+});
+
+describe('locais da sala', () => {
+  it('o anfitrião joga só com locais próprios; o papel mostra a categoria da sala e função livre', () => {
+    const ctx = setupRoom(4);
+    const custom = ['Casa da vó', 'Churrasco do Zé', 'Escritório da firma', 'Quadra do condomínio', 'Bar do Seu Jorge'];
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { categories: [], customLocations: custom });
+    const m = startInvestigation(ctx);
+    expect(custom).toContain(m.location.name);
+    expect(m.pool.map((p) => p.name).sort()).toEqual([...custom].sort());
+    const investigator = ctx.ids.find((id) => !m.spyIds.has(id))!;
+    const role = toPrivateRole(m, investigator, ctx.catalog);
+    expect(role).toMatchObject({ role: 'investigator', location: { category: 'Locais da sala' }, character: null });
+  });
+
+  it('exige ao menos 5 locais no total e recusa nomes repetidos', () => {
+    const ctx = setupRoom(3);
+    expectCode(() => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { categories: [], customLocations: ['A casa', 'O bar'] }), 'invalid_payload');
+    expectCode(
+      () => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { customLocations: ['Casa da vó', 'casa da vó'] }),
+      'invalid_payload',
+    );
+  });
+});

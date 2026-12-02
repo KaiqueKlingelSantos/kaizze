@@ -12,7 +12,15 @@ export const LIMITS = {
   /** Tamanho máximo de pergunta/resposta no modo texto (mantém o ritmo). */
   questionText: { min: 2, max: 140 },
   chatHistory: 60,
+  /** Locais criados pelo anfitrião para a própria sala. */
+  customLocations: { max: 30, nameMin: 2, nameMax: 40 },
 } as const;
+
+/** Categorias que começam desligadas nas salas novas (o anfitrião liga se o grupo quiser). */
+export const OPT_IN_CATEGORIES: readonly string[] = ['lol'];
+
+/** Categoria especial com os locais criados na sala. */
+export const CUSTOM_CATEGORY = { id: 'sala', name: 'Locais da sala' } as const;
 
 /** Alfabeto sem caracteres ambíguos (0/O, 1/I/L) para códigos de sala. */
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

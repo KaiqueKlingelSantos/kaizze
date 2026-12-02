@@ -18,8 +18,9 @@ describe('catálogo de locais', () => {
     }
   });
 
-  it('cobre todas as 12 categorias', () => {
-    expect(new Set(LOCATIONS.map((l) => l.categoryId)).size).toBe(12);
+  it('cobre todas as 16 categorias (Brasil, Esportes, Natureza e League of Legends incluídas)', () => {
+    expect(new Set(LOCATIONS.map((l) => l.categoryId)).size).toBe(16);
+    expect(CATEGORIES.map((c) => c.id)).toEqual(expect.arrayContaining(['brasil', 'esportes', 'natureza', 'lol']));
   });
 });
 
@@ -48,6 +49,7 @@ describe('validação', () => {
     const base = {
       maxPlayers: 8, spyCount: 1, roundMinutes: 8, categories: ['publicos'],
       mode: 'classic', allowEarlyVote: true, voteSeconds: 45, tieRule: 'revote', poolSize: 24, spyLastChance: true, textMode: false, turnSeconds: 0, isPublic: false,
+      fairDraw: true, customLocations: [],
     };
     expect(settingsSchema.safeParse(base).success).toBe(true);
     expect(settingsSchema.safeParse({ ...base, hack: true }).success).toBe(false);

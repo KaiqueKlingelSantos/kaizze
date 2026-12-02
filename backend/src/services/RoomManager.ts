@@ -14,7 +14,7 @@ import {
   type SessionCredentials,
 } from '@kaizze/shared';
 import type { EngineEvent, GameEngine } from '../domain/game/GameEngine';
-import type { Player, Room } from '../domain/game/model';
+import { emptyDraw, type Player, type Room } from '../domain/game/model';
 import { defaultSettings } from '../domain/game/settings';
 import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { GameError } from '../lib/errors';
@@ -126,6 +126,7 @@ export class RoomManager {
       match: null,
       chat: [],
       scores: new Map(),
+      draw: emptyDraw(),
       createdAt: now,
       lastActivityAt: now,
     };

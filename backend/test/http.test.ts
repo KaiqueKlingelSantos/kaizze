@@ -20,7 +20,7 @@ describe('HTTP', () => {
 
   it('lista categorias com contagem de locais', async () => {
     const res = await request(server.httpServer).get('/api/locations/categories');
-    expect(res.body).toHaveLength(12);
+    expect(res.body).toHaveLength(16);
     expect(res.body.reduce((s: number, c: { count: number }) => s + c.count, 0)).toBeGreaterThanOrEqual(100);
   });
 
