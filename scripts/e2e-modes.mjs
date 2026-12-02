@@ -68,7 +68,8 @@ async function reveal(ps) {
     else secret ??= (await p.getByTestId('location-name').first().innerText()).trim();
   }
   for (const p of ps) await p.getByRole('button', { name: 'Estou pronto' }).click();
-  await ps[0].getByRole('timer').first().waitFor();
+  // Cada navegador termina a transição de fase no seu ritmo: espera todos.
+  for (const p of ps) await p.getByRole('timer').first().waitFor();
   if (!spy || !secret) throw new Error('papéis não distribuídos');
   return { spy, secret };
 }
@@ -125,7 +126,7 @@ try {
   });
   await ps2[0].getByRole('button', { name: 'Iniciar partida' }).click();
   const r2 = await reveal(ps2);
-  if (!(await r2.spy.getByText('Campeões possíveis').count())) throw new Error('lista de campeões ausente');
+  await r2.spy.locator('text=Campeões possíveis >> visible=true').first().waitFor({ timeout: 10000 });
   await axe(r2.spy, 'investigação (espião, campeões)');
   const options = await r2.spy.getByRole('button', { name: /^Arriscar / }).all();
   let wrong = null;
