@@ -646,3 +646,15 @@ describe('foto da sala (reinício do servidor)', () => {
     expect(back.draw.lastSpyAt).toBeInstanceOf(Map);
   });
 });
+
+describe('League of Legends (fã)', () => {
+  it('cada investigador recebe um campeão (ou posição) da região sorteada', () => {
+    const ctx = setupRoom(6);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { categories: ['lol'] });
+    const m = startInvestigation(ctx);
+    expect(m.location.categoryId).toBe('lol');
+    for (const id of ctx.ids.filter((x) => !m.spyIds.has(x))) {
+      expect(m.location.roles).toContain(m.characters.get(id));
+    }
+  });
+});
