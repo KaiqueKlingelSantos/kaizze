@@ -100,10 +100,10 @@ export function Character({
           {reaction && (
             <motion.div
               key={reaction.key}
-              initial={{ opacity: 0, y: 10, scale: 0.4 }}
-              animate={{ opacity: 1, y: -6, scale: 1 }}
-              exit={{ opacity: 0, y: -24, scale: 0.8 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+              initial={{ opacity: 0, y: 14, scale: 0.4, rotate: -8 }}
+              animate={{ opacity: [0, 1, 1, 1], y: [14, -10, -18, -26], scale: [0.4, 1.15, 1, 1], rotate: [-8, 6, -3, 0] }}
+              exit={{ opacity: 0, y: -46, scale: 0.85 }}
+              transition={{ duration: 1.1, times: [0, 0.25, 0.6, 1], ease: 'easeOut' }}
               className="absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-2xl bg-white px-2 py-1 text-2xl leading-none shadow-[0_4px_0_rgb(4_6_14/0.5)]"
             >
               {reaction.emoji}

@@ -11,6 +11,8 @@ import { Scoreboard } from '@/components/game/Scoreboard';
 import { ReactionBar } from '@/components/game/ReactionBar';
 import { HistoryPanel } from '@/components/game/HistoryPanel';
 import { ShareResult } from '@/components/game/ShareResult';
+import { pickMvp } from '@/lib/mvp';
+import { Medal } from 'lucide-react';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
@@ -44,6 +46,7 @@ export function ResultScreen() {
   const iWon = !!role && investigatorsWon !== iWasSpy;
   const maxVotes = Math.max(1, ...result.tally.map((t) => t.votes));
   const voteEntries = Object.entries(result.votes);
+  const mvp = pickMvp(result, match.history, match.participantIds);
   const guessed = result.guessedLocationId ? match.locationPool.find((l) => l.id === result.guessedLocationId) : null;
 
   return (
@@ -154,6 +157,30 @@ export function ResultScreen() {
           <Scoreboard players={state.players} scores={state.scores} deltas={result.points} myId={myId} className="h-full" />
         </motion.div>
       </div>
+
+      {/* MVP da rodada */}
+      {mvp && byId.get(mvp.id) && (
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.85, duration: 0.5, ease }} className="mt-4">
+          <Panel className="flex items-center gap-5 overflow-hidden p-5 sm:p-6">
+            <div className="relative shrink-0">
+              <div aria-hidden className="absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgb(255_197_71/0.28),transparent_65%)]" />
+              <Character playerId={mvp.id} avatar={byId.get(mvp.id)!.avatar} size={76} cosmetics={byId.get(mvp.id)!.cosmetics} />
+              <span className="absolute -left-2 -top-2 grid size-8 place-items-center rounded-full bg-warn text-ink-950 shadow-[0_3px_0_#b8860b] ring-2 ring-ink-950">
+                <Medal className="size-4" strokeWidth={2.5} />
+              </span>
+            </div>
+            <div className="min-w-0">
+              <div className="label-file text-warn">MVP da rodada</div>
+              <div className="mt-1 font-display text-[22px] font-extrabold leading-tight">
+                {name(mvp.id)}
+                {mvp.id === myId && <span className="ml-2 text-[14px] font-semibold text-fg-subtle">(você)</span>}
+              </div>
+              <div className="text-[13px] font-bold uppercase tracking-[0.08em] text-warn/90">{mvp.title}</div>
+              <p className="mt-1 text-[14px] text-fg-muted">{mvp.reason}</p>
+            </div>
+          </Panel>
+        </motion.div>
+      )}
 
       {/* Votação + estatísticas */}
       <div className="mt-4 grid gap-4 md:grid-cols-12">
