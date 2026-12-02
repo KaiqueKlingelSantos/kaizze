@@ -1,7 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { AVATAR_IDS, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
 import { generateToken, hashToken } from '../lib/runtime';
-import type { BalanceRepository, HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository } from './repositories';
+import type { BalanceRepository, HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository, RoomStore } from './repositories';
 
 const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'et-verde');
 
@@ -183,4 +183,27 @@ export async function loadLocationsFromDb(
       roles: l.roles,
     })),
   };
+}
+
+export class PrismaRoomStore implements RoomStore {
+  readonly enabled = true;
+  constructor(private readonly db: PrismaClient) {}
+
+  async save(code: string, data: unknown) {
+    const json = data as Prisma.InputJsonValue;
+    await this.db.roomSnapshot.upsert({ where: { code }, create: { code, data: json }, update: { data: json } });
+  }
+
+  async load(code: string) {
+    const row = await this.db.roomSnapshot.findUnique({ where: { code } });
+    return row?.data ?? null;
+  }
+
+  async remove(code: string) {
+    await this.db.roomSnapshot.deleteMany({ where: { code } });
+  }
+
+  async purge(olderThan: Date) {
+    await this.db.roomSnapshot.deleteMany({ where: { updatedAt: { lt: olderThan } } });
+  }
 }

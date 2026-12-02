@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { toPrivateRole, toPublicState } from '../src/domain/game/serializer';
 import { GameError } from '../src/lib/errors';
 import { setupRoom, startInvestigation } from './helpers';
+import { restoreRoom, snapshotRoom } from '../src/domain/game/snapshot';
 
 const expectCode = (fn: () => unknown, code: string) => {
   try {
@@ -627,5 +628,21 @@ describe('locais da sala', () => {
       () => ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { customLocations: ['Casa da vó', 'casa da vó'] }),
       'invalid_payload',
     );
+  });
+});
+
+describe('foto da sala (reinício do servidor)', () => {
+  it('volta igual, com Map/Set preservados e prazos deslocados pelo tempo fora do ar', () => {
+    const ctx = setupRoom(4);
+    const m = startInvestigation(ctx);
+    const saved = snapshotRoom(ctx.room, ctx.clock.now());
+    const back = restoreRoom(JSON.parse(JSON.stringify(saved)), ctx.clock.now() + 60_000);
+    expect(back.match!.spyIds).toBeInstanceOf(Set);
+    expect([...back.match!.spyIds]).toEqual([...m.spyIds]);
+    expect(back.players).toBeInstanceOf(Map);
+    expect(back.players.size).toBe(4);
+    expect(back.match!.endsAt).toBe(m.endsAt! + 60_000);
+    expect(back.match!.location.id).toBe(m.location.id);
+    expect(back.draw.lastSpyAt).toBeInstanceOf(Map);
   });
 });

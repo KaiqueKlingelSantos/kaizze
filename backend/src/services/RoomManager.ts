@@ -20,7 +20,8 @@ import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { GameError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
 import { generateToken, hashToken, safeEqualHex, type Clock, type Random } from '../lib/runtime';
-import type { MatchRecorder, ProfileRepository } from '../persistence/repositories';
+import type { MatchRecorder, ProfileRepository, RoomStore } from '../persistence/repositories';
+import { restoreRoom, snapshotRoom, type RoomSnapshotData } from '../domain/game/snapshot';
 
 /** Saída de estado para a camada de transporte (Socket.IO). */
 export interface Broadcaster {
@@ -44,6 +45,8 @@ interface Deps {
   broadcaster: Broadcaster;
   profiles: ProfileRepository;
   recorder: MatchRecorder;
+  /** Fotos das salas no banco (sobrevivem a reinícios). */
+  roomStore: RoomStore;
   clock: Clock;
   random: Random;
   logger: Logger;
@@ -52,6 +55,10 @@ interface Deps {
 
 const IDLE_ROOM_TTL_MS = 10 * 60_000;
 const MAX_ROOM_AGE_MS = 12 * 60 * 60_000;
+/** Gravação em lote das salas alteradas. */
+const FLUSH_DELAY_MS = 1500;
+/** Depois disso fora do ar, a sala não volta (o grupo já se dispersou). */
+const RESTORE_MAX_AGE_MS = 30 * 60_000;
 
 /**
  * Gerencia o ciclo de vida das salas: criação, entrada, reconexão,
@@ -63,6 +70,10 @@ export class RoomManager {
   private readonly deadlineTimers = new Map<string, NodeJS.Timeout>();
   private readonly disconnectTimers = new Map<string, NodeJS.Timeout>();
   private sweeper: NodeJS.Timeout | null = null;
+  private readonly dirty = new Set<string>();
+  private flushTimer: NodeJS.Timeout | null = null;
+  private readonly loading = new Map<string, Promise<Room | undefined>>();
+  private lastPurge = 0;
 
   constructor(private readonly deps: Deps) {}
 
@@ -71,12 +82,95 @@ export class RoomManager {
     this.sweeper.unref();
   }
 
-  shutdown(): void {
+  /** Para os timers e grava todas as salas (chamado antes de desconectar os jogadores). */
+  async shutdown(): Promise<void> {
     if (this.sweeper) clearInterval(this.sweeper);
+    if (this.flushTimer) clearTimeout(this.flushTimer);
+    this.flushTimer = null;
     for (const t of this.deadlineTimers.values()) clearTimeout(t);
     for (const t of this.disconnectTimers.values()) clearTimeout(t);
     this.deadlineTimers.clear();
     this.disconnectTimers.clear();
+    await this.flush(true);
+  }
+
+  /** Grava as salas alteradas (ou todas). Falhas não derrubam o jogo. */
+  async flush(all = false): Promise<void> {
+    if (!this.deps.roomStore.enabled) return;
+    const codes = all ? [...this.rooms.keys()] : [...this.dirty];
+    this.dirty.clear();
+    const now = this.deps.clock.now();
+    await Promise.all(
+      codes.map(async (code) => {
+        const room = this.rooms.get(code);
+        try {
+          if (room) await this.deps.roomStore.save(code, snapshotRoom(room, now));
+          else await this.deps.roomStore.remove(code);
+        } catch (err) {
+          this.deps.logger.warn({ err, room: code }, 'falha ao gravar a sala');
+        }
+      }),
+    );
+  }
+
+  private markDirty(room: Room): void {
+    if (!this.deps.roomStore.enabled) return;
+    this.dirty.add(room.code);
+    if (this.flushTimer) return;
+    this.flushTimer = setTimeout(() => {
+      this.flushTimer = null;
+      void this.flush();
+    }, FLUSH_DELAY_MS);
+    this.flushTimer.unref();
+  }
+
+  /** Sala em memória ou, depois de um reinício, recuperada do banco. */
+  private async ensureRoom(code: string): Promise<Room | undefined> {
+    const inMemory = this.rooms.get(code);
+    if (inMemory || !this.deps.roomStore.enabled) return inMemory;
+    let pending = this.loading.get(code);
+    if (!pending) {
+      pending = this.loadRoom(code).finally(() => this.loading.delete(code));
+      this.loading.set(code, pending);
+    }
+    return pending;
+  }
+
+  private async loadRoom(code: string): Promise<Room | undefined> {
+    let data: RoomSnapshotData | null;
+    try {
+      data = (await this.deps.roomStore.load(code)) as RoomSnapshotData | null;
+    } catch (err) {
+      this.deps.logger.warn({ err, room: code }, 'falha ao ler a sala do banco');
+      return undefined;
+    }
+    if (!data) return undefined;
+    const now = this.deps.clock.now();
+    if (now - data.savedAt > RESTORE_MAX_AGE_MS) {
+      void this.deps.roomStore.remove(code).catch(() => undefined);
+      return undefined;
+    }
+    if (this.rooms.has(code)) return this.rooms.get(code);
+    let room: Room;
+    try {
+      room = restoreRoom(data, now);
+    } catch (err) {
+      this.deps.logger.warn({ err, room: code }, 'foto da sala inválida');
+      return undefined;
+    }
+    // Todos chegam desconectados e têm o prazo de reconexão de uma partida.
+    for (const p of room.players.values()) {
+      p.connected = false;
+      p.socketId = null;
+      p.disconnectedAt = now;
+      this.startGrace(room, p.id, RECONNECT_GRACE_MS.match);
+    }
+    this.rooms.set(code, room);
+    this.deps.logger.info({ room: code, downtimeMs: now - data.savedAt }, 'sala restaurada após reinício');
+    this.systemMessage(room, 'O servidor reiniciou e a sala foi restaurada. A partida continua de onde parou.');
+    this.scheduleDeadline(room);
+    this.markDirty(room);
+    return room;
   }
 
   get stats(): { rooms: number; players: number } {
@@ -140,7 +234,7 @@ export class RoomManager {
   }
 
   async joinRoom(input: JoinRoomInput, socketId: string): Promise<JoinResult> {
-    const room = this.rooms.get(input.code);
+    const room = await this.ensureRoom(input.code);
     if (!room) throw new GameError('room_not_found');
     if (room.phase !== 'lobby' && room.phase !== 'result') throw new GameError('match_in_progress');
     if (room.players.size >= room.settings.maxPlayers) throw new GameError('room_full');
@@ -154,8 +248,8 @@ export class RoomManager {
     return result;
   }
 
-  resume(creds: SessionCredentials, socketId: string): JoinResult {
-    const room = this.rooms.get(creds.code);
+  async resume(creds: SessionCredentials, socketId: string): Promise<JoinResult> {
+    const room = await this.ensureRoom(creds.code);
     const player = room?.players.get(creds.playerId);
     if (!room || !player || !safeEqualHex(hashToken(creds.token), player.tokenHash)) {
       throw new GameError('invalid_session');
@@ -199,16 +293,20 @@ export class RoomManager {
     player.connected = false;
     player.socketId = null;
     player.disconnectedAt = this.deps.clock.now();
-    const grace = room.phase === 'lobby' ? RECONNECT_GRACE_MS.lobby : RECONNECT_GRACE_MS.match;
+    this.startGrace(room, playerId, room.phase === 'lobby' ? RECONNECT_GRACE_MS.lobby : RECONNECT_GRACE_MS.match);
+    this.apply(room, this.deps.engine.onConnectionChange(room));
+  }
+
+  /** Prazo para o jogador voltar antes de sair da sala. */
+  private startGrace(room: Room, playerId: string, grace: number): void {
     this.clearDisconnectTimer(playerId);
     const timer = setTimeout(() => {
       this.disconnectTimers.delete(playerId);
-      const current = this.rooms.get(code)?.players.get(playerId);
+      const current = this.rooms.get(room.code)?.players.get(playerId);
       if (current && !current.connected) this.removePlayer(room, playerId, 'não reconectou a tempo');
     }, grace);
     timer.unref();
     this.disconnectTimers.set(playerId, timer);
-    this.apply(room, this.deps.engine.onConnectionChange(room));
   }
 
   // ───────────────────────── Ações ─────────────────────────
@@ -326,6 +424,7 @@ export class RoomManager {
     room.lastActivityAt = this.deps.clock.now();
     this.scheduleDeadline(room);
     this.deps.broadcaster.roomState(room);
+    this.markDirty(room);
   }
 
   private scheduleDeadline(room: Room): void {
@@ -391,6 +490,7 @@ export class RoomManager {
     room.chat.push(msg);
     if (room.chat.length > LIMITS.chatHistory) room.chat.splice(0, room.chat.length - LIMITS.chatHistory);
     this.deps.broadcaster.chat(room, msg);
+    this.markDirty(room);
   }
 
   private requireRoom(code: string): Room {
@@ -412,6 +512,8 @@ export class RoomManager {
     const room = this.rooms.get(code);
     room?.players.forEach((p) => this.clearDisconnectTimer(p.id));
     this.rooms.delete(code);
+    this.dirty.delete(code);
+    if (this.deps.roomStore.enabled) void this.deps.roomStore.remove(code).catch(() => undefined);
     this.deps.logger.info({ room: code }, 'sala encerrada');
   }
 
@@ -434,6 +536,11 @@ export class RoomManager {
       if ((!anyoneOnline && idle > IDLE_ROOM_TTL_MS) || now - room.createdAt > MAX_ROOM_AGE_MS) {
         this.destroyRoom(room.code);
       }
+    }
+    // Fotos antigas (salas que nunca foram retomadas) saem do banco de vez em quando.
+    if (this.deps.roomStore.enabled && now - this.lastPurge > 30 * 60_000) {
+      this.lastPurge = now;
+      void this.deps.roomStore.purge(new Date(now - RESTORE_MAX_AGE_MS)).catch(() => undefined);
     }
   }
 }

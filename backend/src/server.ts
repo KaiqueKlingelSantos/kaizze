@@ -6,16 +6,16 @@ import { LocationCatalog } from './domain/locations/LocationCatalog';
 import { createApp } from './http/app';
 import { logger as defaultLogger, type Logger } from './lib/logger';
 import { cryptoRandom, systemClock, type Clock, type Random } from './lib/runtime';
-import { DisabledMatchRecorder, DisabledProfileRepository, disabledBalance, disabledHealth } from './persistence/disabled';
+import { DisabledMatchRecorder, DisabledProfileRepository, disabledBalance, disabledHealth, disabledRoomStore } from './persistence/disabled';
 import {
   createPrismaClient,
   loadLocationsFromDb,
-  PrismaMatchRecorder,
+  PrismaMatchRecorder, PrismaRoomStore,
   PrismaProfileRepository,
   prismaBalance,
   prismaHealth,
 } from './persistence/prisma';
-import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository } from './persistence/repositories';
+import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository, RoomStore } from './persistence/repositories';
 import { attachSocketServer, createBroadcaster } from './realtime/socketServer';
 import { RoomManager } from './services/RoomManager';
 
@@ -25,6 +25,7 @@ export interface ServerOverrides {
   logger?: Logger;
   profiles?: ProfileRepository;
   recorder?: MatchRecorder;
+  roomStore?: RoomStore;
   catalog?: LocationCatalog;
 }
 
@@ -44,6 +45,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
   let prisma: PrismaClient | null = null;
   let profiles: ProfileRepository = overrides.profiles ?? new DisabledProfileRepository();
   let recorder: MatchRecorder = overrides.recorder ?? new DisabledMatchRecorder();
+  let roomStore: RoomStore = overrides.roomStore ?? disabledRoomStore;
   let health: HealthProbe = disabledHealth;
   let balance: BalanceRepository = disabledBalance;
   let catalog = overrides.catalog ?? LocationCatalog.bundled();
@@ -52,6 +54,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     prisma = createPrismaClient(env.DATABASE_URL);
     profiles = new PrismaProfileRepository(prisma);
     recorder = new PrismaMatchRecorder(prisma);
+    roomStore = overrides.roomStore ?? new PrismaRoomStore(prisma);
     health = prismaHealth(prisma);
     balance = prismaBalance(prisma);
     try {
@@ -78,6 +81,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     broadcaster,
     profiles,
     recorder,
+    roomStore,
     clock,
     random,
     logger,
@@ -111,7 +115,8 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     httpServer,
     manager,
     async close() {
-      manager.shutdown();
+      // Grava as salas antes de desconectar os jogadores: o próximo servidor continua de onde parou.
+      await manager.shutdown();
       await new Promise<void>((resolve) => io.close(() => resolve()));
       if (httpServer.listening) await new Promise<void>((resolve) => httpServer.close(() => resolve()));
       await prisma?.$disconnect();

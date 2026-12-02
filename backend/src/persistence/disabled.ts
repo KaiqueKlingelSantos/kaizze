@@ -1,5 +1,5 @@
 import { PersistenceDisabledError } from '../lib/errors';
-import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository } from './repositories';
+import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository, RoomStore } from './repositories';
 
 /**
  * Implementações usadas quando DATABASE_URL não está configurada.
@@ -28,3 +28,12 @@ export class DisabledMatchRecorder implements MatchRecorder {
 export const disabledBalance: BalanceRepository = { balance: async () => null };
 
 export const disabledHealth: HealthProbe = { status: async () => 'disabled' };
+
+/** Sem banco: as salas vivem só na memória (somem num reinício). */
+export const disabledRoomStore: RoomStore = {
+  enabled: false,
+  save: async () => undefined,
+  load: async () => null,
+  remove: async () => undefined,
+  purge: async () => undefined,
+};

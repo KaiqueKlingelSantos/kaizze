@@ -194,9 +194,9 @@ export function attachSocketServer(
       leaveCurrent();
       return enter(await manager.joinRoom(p, socket.id));
     });
-    on('room:resume', resumeSchema, 'join', (p) => {
+    on('room:resume', resumeSchema, 'join', async (p) => {
       if (socket.data.playerId && socket.data.playerId !== p.playerId) leaveCurrent();
-      return enter(manager.resume(p, socket.id));
+      return enter(await manager.resume(p, socket.id));
     });
     on('room:leave', empty, 'action', () => leaveCurrent());
     on('room:kick', targetSchema, 'action', (p) => {

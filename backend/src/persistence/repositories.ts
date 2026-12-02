@@ -44,3 +44,13 @@ export interface BalanceRepository {
 export interface HealthProbe {
   status(): Promise<'up' | 'down' | 'disabled'>;
 }
+
+/** Fotos das salas em andamento (sobrevivem a reinícios e deploys). */
+export interface RoomStore {
+  readonly enabled: boolean;
+  save(code: string, data: unknown): Promise<void>;
+  load(code: string): Promise<unknown | null>;
+  remove(code: string): Promise<void>;
+  /** Apaga fotos sem atividade desde a data. */
+  purge(olderThan: Date): Promise<void>;
+}

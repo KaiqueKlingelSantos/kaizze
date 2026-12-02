@@ -99,3 +99,12 @@ model LocationCategory {
   name  String
   order Int    @default(0)
 }
+
+/// Estado das salas em andamento, para sobreviver a reinícios e deploys do servidor.
+model RoomSnapshot {
+  code      String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
+}
