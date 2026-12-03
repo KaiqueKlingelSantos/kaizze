@@ -11,7 +11,7 @@ export function SiteFooter() {
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
             Jogo multiplayer de investigação e dedução social. Feito para jogar com amigos, no navegador.
           </p>
-          <p className="mt-6 font-display text-lg font-semibold text-fg/80">Observe. Investigue. Descubra.</p>
+          <p className="mt-6 font-display text-[22px] font-extrabold text-fg">Observe. Investigue. Descubra.</p>
         </div>
 
         <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3">
@@ -33,10 +33,10 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-[var(--line)]">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-5 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>
-            © {new Date().getFullYear()} KAIZZE · Projeto independente ·{' '}
-            <Link to="/privacidade" className="underline hover:text-fg">Privacidade</Link> ·{' '}
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-5 text-[13px] text-fg-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>© {new Date().getFullYear()} KAIZZE, projeto independente</span>
+            <Link to="/privacidade" className="underline hover:text-fg">Privacidade</Link>
             <Link to="/termos" className="underline hover:text-fg">Termos</Link>
           </span>
           <span>

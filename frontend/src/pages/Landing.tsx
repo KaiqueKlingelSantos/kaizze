@@ -1,9 +1,8 @@
 import { Backdrop } from '@/components/brand/Backdrops';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
-  ArrowRight,
   MapPin,
   MonitorSmartphone,
   RefreshCw,
@@ -14,10 +13,11 @@ import {
 import { CATALOG_STATS, LOCATION_NAMES, type AvatarId } from '@kaizze/shared';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { SuspectLineup } from '@/components/brand/Illustrations';
+import { CaseCard, type CaseRole } from '@/components/game/CaseCard';
+import { cn } from '@/lib/cn';
 import { Avatar } from '@/components/brand/Avatar';
 import { Button } from '@/components/ui/Button';
-import { FileLabel, Panel } from '@/components/ui/primitives';
+import { Panel } from '@/components/ui/primitives';
 import { useGame } from '@/store/game';
 
 const fadeUp = {
@@ -50,106 +50,75 @@ export default function Landing() {
 
 /* ───────────────────────────── Hero ───────────────────────────── */
 
+const ROLE_OPTIONS: { value: CaseRole; label: string }[] = [
+  { value: 'investigator', label: 'Investigador' },
+  { value: 'spy', label: 'Espião' },
+];
+
 function Hero() {
   const presence = useGame((s) => s.presence);
+  const [role, setRole] = useState<CaseRole>('investigator');
   return (
-    <section className="relative mx-auto max-w-[1200px] px-4 pb-16 pt-12 sm:px-6 sm:pt-20 lg:pb-24">
-      <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-7">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-            <FileLabel index="Caso aberto">3 a 10 jogadores</FileLabel>
-          </motion.div>
+    <section className="relative mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-6 sm:pt-16 lg:pb-28 lg:pt-24">
+      <div className="grid items-center gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:gap-y-8">
+        <h1 className="order-1 font-display text-[clamp(42px,7.2vw,92px)] font-extrabold leading-[0.92] tracking-[-0.02em] text-balance lg:col-start-1 lg:row-start-1">
+          Um de vocês não sabe onde está.
+        </h1>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1], delay: 0.05 }}
-            className="mt-6 text-[clamp(34px,4.9vw,68px)] font-extrabold leading-[1] tracking-[-0.035em] text-balance"
-          >
-            Um de vocês
-            <br />
-            <span className="text-signal">não sabe</span> onde está.
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="mt-7 max-w-[540px] text-[17px] leading-[1.6] text-fg-muted"
-          >
-            KAIZZE é um jogo de perguntas e blefes. Todos conhecem o local secreto — menos o espião. Perguntem,
-            desconfiem e votem antes que ele descubra onde vocês estão.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="mt-9 flex flex-wrap items-center gap-3"
-          >
-            <Link to="/jogar">
-              <Button variant="primary" size="lg" trailing={<ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />}>
-                Jogar agora
-              </Button>
-            </Link>
-            <a href="#como-jogar">
-              <Button variant="ghost" size="lg">
-                Como jogar
-              </Button>
-            </a>
-          </motion.div>
-
-          <motion.dl
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-[var(--line)] pt-6"
-          >
-            <HeroStat label="Locais" value={String(CATALOG_STATS.locations)} />
-            <HeroStat label="Categorias" value={String(CATALOG_STATS.categories)} />
-            <HeroStat label="Cadastro" value="Opcional" />
-            <HeroStat
-              label="Online agora"
-              value={presence ? String(presence.online) : '—'}
-              live={!!presence}
-            />
-          </motion.dl>
+        <div className="order-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <div className="mb-4 flex flex-col items-center gap-2 sm:mb-6">
+            <div role="group" aria-label="Ver a carta como" className="inline-flex gap-1 rounded-[10px] border border-paper/20 bg-ink-950/60 p-1">
+              {ROLE_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={role === o.value}
+                  onClick={() => setRole(o.value)}
+                  className={cn(
+                    'h-10 rounded-[7px] px-4 text-[15px] font-semibold [font-stretch:90%] transition-colors duration-150',
+                    role === o.value ? 'bg-ink-700 text-fg' : 'text-fg-muted hover:text-fg',
+                  )}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <p className="hidden text-[13.5px] text-fg-subtle sm:block">Troque o papel: é o que cada jogador vê na partida.</p>
+          </div>
+          <CaseCard role={role} location="Hotel fazenda" />
         </div>
 
-        <div className="lg:col-span-5">
-          <HeroScene />
+        <p className="order-4 max-w-[520px] text-[17px] leading-[1.6] text-fg-muted lg:col-start-1 lg:row-start-2">
+          Todos recebem o mesmo local secreto, menos o espião. Perguntem, desconfiem e votem antes que ele descubra
+          onde vocês estão.
+        </p>
+
+        <div className="order-3 grid gap-3 sm:flex sm:flex-wrap sm:items-center lg:col-start-1 lg:row-start-3 lg:self-start">
+          <Link to="/jogar" className="block">
+            <Button variant="primary" size="lg" className="w-full sm:w-auto">
+              Criar sala
+            </Button>
+          </Link>
+          <Link to="/jogar?modo=entrar" className="block">
+            <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+              Entrar com código
+            </Button>
+          </Link>
         </div>
+
+        <ul className="order-5 flex flex-wrap justify-center gap-2 text-[13px] text-fg-muted max-lg:justify-start lg:col-start-2 lg:row-start-4">
+          <li className="rounded-full border border-paper/15 px-2.5 py-1">{CATALOG_STATS.locations} locais</li>
+          <li className="rounded-full border border-paper/15 px-2.5 py-1">3 a 10 jogadores</li>
+          <li className="rounded-full border border-paper/15 px-2.5 py-1">Sem cadastro</li>
+          {presence && (
+            <li className="flex items-center gap-1.5 rounded-full border border-paper/15 px-2.5 py-1">
+              <span className="size-1.5 rounded-full bg-ok" />
+              {presence.online} online agora
+            </li>
+          )}
+        </ul>
       </div>
     </section>
-  );
-}
-
-function HeroStat({ label, value, live }: { label: string; value: string; live?: boolean }) {
-  return (
-    <div>
-      <dt className="label-file flex items-center gap-1.5">
-        {live && <span className="size-1.5 rounded-full bg-ok" />}
-        {label}
-      </dt>
-      <dd className="mt-1 font-display text-xl font-bold tabular-nums text-fg">{value}</dd>
-    </div>
-  );
-}
-
-/** Cena ilustrada do topo: fila de suspeitos com o agente sob o holofote. */
-function HeroScene() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
-      className="relative mx-auto w-full max-w-[560px]"
-    >
-      <SuspectLineup className="w-full rounded-[28px] shadow-[0_8px_0_rgb(4_6_14/0.6)]" />
-      <p className="mt-5 text-center text-[14px] text-fg-muted">
-        Quatro suspeitos sabem onde estão. <span className="font-semibold text-violet">Um deles, não.</span>
-      </p>
-    </motion.div>
   );
 }
 
@@ -165,7 +134,7 @@ function LocationTicker() {
           {row.map((n, i) => (
             <span key={i} className="flex items-center gap-6">
               {n}
-              <span className="text-signal/50">/</span>
+              <span className="text-paper/30">/</span>
             </span>
           ))}
         </div>
@@ -206,7 +175,7 @@ const STEPS = [
 function HowToPlay() {
   return (
     <section id="como-jogar" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 pt-24 sm:px-6 lg:pt-32">
-      <SectionHeading index="01" label="Como jogar">
+      <SectionHeading>
         Perguntas simples. <Serif>Respostas perigosas.</Serif>
       </SectionHeading>
 
@@ -222,7 +191,7 @@ function HowToPlay() {
             <div className="flex flex-1 flex-col p-6 pt-5">
             <h3 className="text-lg">{s.title}</h3>
             <p className="mt-2.5 text-[14.5px] leading-relaxed text-fg-muted">{s.text}</p>
-            <div className="mt-auto pt-6 text-[12.5px] font-semibold text-signal">{s.note}</div>
+            <div className="mt-auto pt-6 text-[13px] font-semibold text-fg-subtle">{s.note}</div>
             </div>
           </motion.li>
         ))}
@@ -234,30 +203,30 @@ function HowToPlay() {
 function StepArt({ art, step }: { art: AvatarId[] | 'card'; step: number }) {
   return (
     <div className="relative flex h-36 items-center justify-center bg-ink-800">
-      <span className="absolute left-4 top-4 grid size-8 place-items-center rounded-full bg-brand font-display text-sm font-bold text-on-brand">
+      <span className="absolute left-4 top-4 grid size-8 place-items-center rounded-full border-2 border-paper/70 font-display text-[15px] font-extrabold text-fg">
         {step}
       </span>
       {art === 'card' ? (
-        <div className="relative h-24 w-[72px] rotate-[-6deg] overflow-hidden rounded-xl border-2 border-violet/60 bg-violet-deep shadow-[0_4px_0_rgb(4_6_14/0.6)]">
+        <div className="doc relative h-24 w-[72px] rotate-[-6deg] overflow-hidden">
           <Avatar id="agente" bare size={80} className="absolute -bottom-1 left-1/2 -translate-x-1/2" />
         </div>
       ) : art.length === 2 ? (
         <div className="flex items-center gap-3">
           <Avatar id={art[0]!} size={64} />
-          <span className="rounded-2xl rounded-bl-sm bg-warn px-3 py-1.5 font-display text-xl font-extrabold text-ink-950">?</span>
+          <span className="doc rounded-bl-none px-3 py-1.5 font-display text-xl font-extrabold">?</span>
           <Avatar id={art[1]!} size={64} />
         </div>
       ) : art.length === 1 ? (
         <div className="relative">
           <Avatar id={art[0]!} size={72} />
-          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-danger-fill font-display text-lg font-extrabold text-white shadow-[0_3px_0_#c43a4a]">
+          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-danger-fill font-display text-lg font-extrabold text-white">
             !
           </span>
         </div>
       ) : (
         <div className="flex -space-x-4">
           {art.map((id) => (
-            <Avatar key={id} id={id} size={64} className="rounded-[18px] ring-4 ring-ink-800" />
+            <Avatar key={id} id={id} size={64} className="rounded-[10px] ring-4 ring-ink-800" />
           ))}
         </div>
       )}
@@ -282,7 +251,7 @@ function Rules() {
       <div className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <SectionHeading index="02" label="Regras">
+            <SectionHeading>
               O protocolo <Serif>da investigação.</Serif>
             </SectionHeading>
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-fg-muted">
@@ -307,7 +276,7 @@ function Rules() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             <WinPanel
-              tone="signal"
+              tone="ok"
               title="Investigadores vencem"
               items={['Quando a votação acusa o espião.', 'Quando o espião erra o palpite do local.', 'Quando o espião abandona a partida.']}
             />
@@ -323,16 +292,16 @@ function Rules() {
   );
 }
 
-function WinPanel({ tone, title, items }: { tone: 'signal' | 'violet'; title: string; items: string[] }) {
+function WinPanel({ tone, title, items }: { tone: 'ok' | 'violet'; title: string; items: string[] }) {
   return (
     <motion.div {...fadeUp}>
       <Panel className="h-full p-6">
-        <div className={tone === 'signal' ? 'label-file !text-signal' : 'label-file !text-violet'}>Condição de vitória</div>
+        <div className={tone === 'ok' ? 'label-file !text-ok' : 'label-file !text-violet'}>Condição de vitória</div>
         <h3 className="mt-3 text-xl font-bold tracking-[-0.015em]">{title}</h3>
         <ul className="mt-5 space-y-3">
           {items.map((it) => (
             <li key={it} className="flex gap-3 text-[14.5px] leading-snug text-fg-muted">
-              <span className={`mt-[7px] h-px w-3 shrink-0 ${tone === 'signal' ? 'bg-signal' : 'bg-violet'}`} />
+              <span className={`mt-[7px] h-px w-3 shrink-0 ${tone === 'ok' ? 'bg-ok' : 'bg-violet'}`} />
               {it}
             </li>
           ))}
@@ -380,7 +349,7 @@ const FEATURES = [
 function Features() {
   return (
     <section id="diferenciais" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 pt-24 sm:px-6 lg:pt-32">
-      <SectionHeading index="03" label="Diferenciais">
+      <SectionHeading>
         Feito para jogar <Serif>de verdade.</Serif>
       </SectionHeading>
 
@@ -392,7 +361,7 @@ function Features() {
             transition={{ ...fadeUp.transition, delay: (i % 3) * 0.05 }}
             className="border-t border-[var(--line)] py-8"
           >
-            <span className="grid size-11 place-items-center rounded-2xl bg-signal-soft text-signal">
+            <span className="grid size-11 place-items-center rounded-[8px] border border-paper/20 text-fg">
               <f.icon className="size-5" strokeWidth={2} />
             </span>
             <h3 className="mt-5 text-[16.5px] font-bold tracking-[-0.01em]">{f.title}</h3>
@@ -411,20 +380,19 @@ function FinalCall() {
     <section className="mx-auto max-w-[1200px] px-4 pt-24 sm:px-6 lg:pt-32">
       <motion.div
         {...fadeUp}
-        className="relative overflow-hidden rounded-[22px] border border-[var(--line)] bg-ink-900/60 px-6 py-14 sm:px-12 sm:py-20"
+        className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-ink-900/70 px-6 py-14 sm:px-12 sm:py-20"
       >
         <div className="relative flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
           <div>
-            <div className="label-file">Sala aberta</div>
-            <h2 className="mt-4 text-[clamp(34px,5vw,60px)] font-bold leading-[0.98] tracking-[-0.04em]">
+            <h2 className="text-[clamp(34px,5vw,60px)] font-bold leading-[0.98] tracking-[-0.04em]">
               Os agentes já chegaram.
               <br />
               <Serif>Falta você.</Serif>
             </h2>
           </div>
           <Link to="/jogar">
-            <Button variant="primary" size="lg" trailing={<ArrowRight className="size-4" />}>
-              Criar uma sala
+            <Button variant="primary" size="lg">
+              Criar sala
             </Button>
           </Link>
         </div>
@@ -435,11 +403,10 @@ function FinalCall() {
 
 /* ───────────────────────────── Helpers ───────────────────────────── */
 
-function SectionHeading({ index, label, children }: { index: string; label: string; children: ReactNode }) {
+function SectionHeading({ children }: { children: ReactNode }) {
   return (
     <motion.div {...fadeUp}>
-      <FileLabel index={index}>{label}</FileLabel>
-      <h2 className="mt-5 max-w-[720px] text-[clamp(30px,4.2vw,50px)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
+      <h2 className="max-w-[720px] font-display text-[clamp(34px,4.8vw,58px)] font-extrabold leading-[0.98] tracking-[-0.015em] text-balance">
         {children}
       </h2>
     </motion.div>

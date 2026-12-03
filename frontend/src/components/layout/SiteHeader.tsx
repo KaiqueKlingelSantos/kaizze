@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -27,7 +27,7 @@ export function SiteHeader() {
     <header
       className={cn(
         'sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300',
-        scrolled || open ? 'border-[var(--line)] bg-ink-950/75 backdrop-blur-xl' : 'border-transparent',
+        scrolled || open ? 'border-[var(--line)] bg-ink-950/95' : 'border-transparent',
       )}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
@@ -40,7 +40,7 @@ export function SiteHeader() {
             <a
               key={n.href}
               href={n.href}
-              className="rounded-md px-3 py-1.5 text-[13.5px] text-fg-muted transition-colors hover:text-fg"
+              className="rounded-md px-3 py-2 text-[14.5px] text-fg-muted transition-colors hover:text-fg"
             >
               {n.label}
             </a>
@@ -49,12 +49,12 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Link to="/jogar" className="hidden sm:block">
-            <Button variant="primary" size="sm" trailing={<ArrowRight className="size-3.5" />}>
-              Jogar agora
+            <Button variant="secondary" size="sm">
+              Jogar
             </Button>
           </Link>
           <button
-            className="grid size-9 place-items-center rounded-lg text-fg-muted hover:bg-white/5 md:hidden"
+            className="grid size-11 place-items-center rounded-[8px] text-fg-muted hover:bg-paper/5 md:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={open}
@@ -77,8 +77,8 @@ export function SiteHeader() {
             </a>
           ))}
           <Link to="/jogar" onClick={() => setOpen(false)} className="mt-4 block">
-            <Button variant="primary" className="w-full" trailing={<ArrowRight className="size-4" />}>
-              Jogar agora
+            <Button variant="primary" className="w-full">
+              Jogar
             </Button>
           </Link>
         </nav>

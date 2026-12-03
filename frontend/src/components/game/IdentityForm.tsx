@@ -4,6 +4,7 @@ import { Avatar, avatarGroup, avatarName } from '@/components/brand/Avatar';
 import { Field } from '@/components/ui/primitives';
 import { sfx } from '@/lib/sfx';
 import { cn } from '@/lib/cn';
+import { PLAYER_COLORS } from '@/lib/playerColor';
 
 interface Props {
   nickname: string;
@@ -29,7 +30,7 @@ function Burst() {
           <motion.span
             key={i}
             className="absolute left-1/2 top-1/2 size-2 rounded-full"
-            style={{ background: i % 2 ? '#ffc547' : '#9b7bff' }}
+            style={{ background: PLAYER_COLORS[i % PLAYER_COLORS.length] }}
             initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
             animate={{ x: Math.cos(angle) * 80, y: Math.sin(angle) * 80, opacity: 0, scale: 0.4 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -65,8 +66,9 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
         <legend className="mb-3 text-[13px] font-medium text-fg-muted">Escolha seu personagem</legend>
 
         {/* Palco: o personagem escolhido, grande e animado */}
-        <div className="relative mb-4 flex items-center gap-5 overflow-hidden rounded-[22px] bg-[#141b33] px-5 py-4 ring-1 ring-white/10">
-          <div aria-hidden className="absolute -left-10 top-1/2 size-48 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_233_168/0.18),transparent_65%)]" />
+        {/* Palco de ficha policial: régua de altura atrás do retrato */}
+        <div className="relative mb-4 flex items-center gap-5 overflow-hidden rounded-[var(--radius-card)] bg-ink-800 px-5 py-4 ring-1 ring-paper/10">
+          <div aria-hidden className="absolute inset-y-0 left-0 w-[150px] bg-[repeating-linear-gradient(180deg,rgb(236_228_211/0.16)_0_1px,transparent_1px_14px)]" />
           <div className="relative grid size-[104px] shrink-0 place-items-center">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
@@ -93,7 +95,7 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
                 exit={{ opacity: 0, x: -8 }}
                 transition={{ duration: 0.2 }}
               >
-                <div className="text-[12px] font-semibold text-violet">{avatarGroup(avatar)}</div>
+                <div className="text-[13px] font-semibold text-fg-subtle">{avatarGroup(avatar)}</div>
                 <div className="font-display text-[26px] font-extrabold leading-tight">{avatarName(avatar)}</div>
                 <div className="mt-1 text-[13px] text-fg-muted">{nickname.trim() ? `Jogando como ${nickname.trim()}` : 'Toque em outro personagem para trocar'}</div>
               </motion.div>
@@ -119,8 +121,8 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
                 whileTap={{ scale: 0.92 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 18, delay: active ? 0 : i * 0.02 }}
                 className={cn(
-                  'relative grid aspect-square place-items-center rounded-[20px] p-1',
-                  active ? 'bg-signal shadow-[0_4px_0_var(--color-signal-deep)]' : 'bg-transparent',
+                  'relative grid aspect-square place-items-center rounded-[12px] p-1',
+                  active && 'ring-2 ring-paper',
                 )}
               >
                 <div className="kz-idle w-full" style={{ animationDelay: `${(i * 0.23) % 2}s`, animationDuration: `${3 + (i % 4) * 0.4}s` }}>
