@@ -35,7 +35,7 @@ await p.evaluate(() => {
   if (lead) {
     const url = document.createElement('p');
     url.textContent = 'Grátis, direto no navegador: kaizze.vercel.app';
-    url.style.cssText = 'margin-top:28px;font-size:22px;font-weight:700;color:#ece4d3';
+    url.style.cssText = 'margin-top:28px;font-size:22px;font-weight:700;color:#edf0fb';
     lead.after(url);
   }
 });

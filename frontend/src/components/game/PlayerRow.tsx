@@ -11,7 +11,7 @@ interface Props {
   isMe: boolean;
   trailing?: ReactNode;
   meta?: ReactNode;
-  highlight?: 'signal' | 'violet' | null;
+  highlight?: 'signal' | 'spy' | null;
   compact?: boolean;
 }
 
@@ -23,7 +23,7 @@ export function PlayerRow({ player, isMe, trailing, meta, highlight, compact }: 
         'relative flex items-center gap-3 rounded-[6px] border px-3 transition-colors',
         compact ? 'py-2' : 'py-2.5',
         highlight === 'signal' && 'border-paper/30 bg-paper/[0.06]',
-        highlight === 'violet' && 'border-violet/30 bg-violet/[0.06]',
+        highlight === 'spy' && 'border-spy/30 bg-spy/[0.06]',
         !highlight && 'border-transparent',
       )}
     >
@@ -31,7 +31,7 @@ export function PlayerRow({ player, isMe, trailing, meta, highlight, compact }: 
         <span
           className={cn(
             'absolute -left-px top-2 bottom-2 w-[2px] rounded-full',
-            highlight === 'signal' ? 'bg-paper' : 'bg-violet',
+            highlight === 'signal' ? 'bg-brand-light' : 'bg-spy',
           )}
         />
       )}

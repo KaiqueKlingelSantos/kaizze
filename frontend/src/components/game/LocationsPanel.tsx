@@ -86,7 +86,7 @@ export function LocationsPanel({ pool, isSpy, canGuess, mode, className }: Props
                 <button
                   type="button"
                   onClick={() => setGuessing(l)}
-                  className="grid w-9 shrink-0 place-items-center rounded-[4px] text-violet opacity-0 transition-opacity hover:bg-violet/10 focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                  className="grid w-9 shrink-0 place-items-center rounded-[4px] text-spy opacity-0 transition-opacity hover:bg-spy/10 focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                   aria-label={`Arriscar ${l.name}`}
                   title="Arriscar este local"
                 >

@@ -69,17 +69,17 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
     <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
       {/* Chão da sala: separa a mesa do cenário atrás */}
       <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(11_18_48/0.9)_38%,rgb(11_18_48/0.55)_68%,transparent_100%)]" />
-      {/* Mesa de madeira, chapada, com plano de sombra */}
+      {/* Mesa da noite (violeta profundo), chapada, com plano de sombra */}
       <div aria-hidden className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
-        <div className="absolute inset-0 rounded-[50%/42%] bg-[#6B4630] shadow-[0_12px_0_#3A2418,0_28px_44px_rgb(0_0_0/0.5)]" />
-        <div className="absolute inset-0 rounded-[50%/42%] bg-[linear-gradient(115deg,transparent_55%,rgb(40_22_12/0.35)_55%)]" />
+        <div className="absolute inset-0 rounded-[50%/42%] bg-[#2c2870] shadow-[inset_0_0_0_2px_rgb(163_150_255/0.18),0_12px_0_#17154a,0_28px_44px_rgb(0_0_0/0.5)]" />
+        <div className="absolute inset-0 rounded-[50%/42%] bg-[linear-gradient(115deg,transparent_55%,rgb(12_10_48/0.32)_55%)]" />
       </div>
 
       {/* Luminária: a poça de luz fica sobre quem está na vez */}
       {asker && (
         <div
           aria-hidden
-          className="pointer-events-none absolute aspect-square w-[30%] -translate-x-1/2 -translate-y-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(255_226_160/0.34),rgb(255_226_160/0.12)_60%,transparent)] transition-[left,top] duration-[600ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute aspect-square w-[30%] -translate-x-1/2 -translate-y-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(163_150_255/0.34),rgb(163_150_255/0.12)_60%,transparent)] transition-[left,top] duration-[600ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none"
           style={{ left: `${asker.x}%`, top: `${asker.y}%` }}
         />
       )}
@@ -102,7 +102,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
         </svg>
       )}
 
-      {/* Pasta do caso em papel, no centro da mesa: o andamento do turno */}
+      {/* Pasta do caso no centro da mesa: o andamento do turno */}
       <div className="pointer-events-none absolute inset-[16%_14%] grid place-items-center px-[6%] text-center sm:inset-[17%_15%]">
         <AnimatePresence mode="wait">
           <motion.div
@@ -113,14 +113,14 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             className="doc grid w-[78%] max-w-[340px] -rotate-[2deg] gap-1 px-3 py-2.5 sm:w-full sm:px-5 sm:py-3.5"
           >
-            <div className="text-left text-[12px] text-[#4c5b5c] sm:text-[13px]">Rodada {turn.round}, vez {turn.turnCount + 1}</div>
+            <div className="text-left text-[12px] text-fg-subtle sm:text-[13px]">Rodada {turn.round}, vez {turn.turnCount + 1}</div>
             <div className={cn('font-display font-extrabold leading-[1.02]', turn.question ? 'text-[15px] sm:text-[19px]' : 'text-[17px] sm:text-[23px]')}>{headline}</div>
-            <div className="hidden text-[13px] text-[#4c5b5c] sm:block">{subline}</div>
+            <div className="hidden text-[13px] text-fg-subtle sm:block">{subline}</div>
             {turn.endsAt !== null && (
               <div
                 className={cn(
                   'mx-auto mt-0.5 w-fit rounded-full px-2.5 py-0.5 font-code text-[12.5px]',
-                  turnLeft <= 10_000 ? 'bg-danger-fill text-white' : 'bg-ink-text text-paper',
+                  turnLeft <= 10_000 ? 'bg-danger-fill text-white' : 'bg-ink-950 text-fg ring-1 ring-brand-light/40',
                 )}
               >
                 {formatClock(turnLeft)}
@@ -155,7 +155,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
               transition={{ type: 'spring', stiffness: 240, damping: 22 }}
             >
               {can && (
-                <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[14px] ring-4 ring-paper/60" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
+                <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[14px] ring-4 ring-brand-light/70" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
               )}
               <Character
                 playerId={player.id}

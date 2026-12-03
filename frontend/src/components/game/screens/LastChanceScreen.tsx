@@ -38,7 +38,7 @@ export function LastChanceScreen() {
         className="relative mx-auto w-fit"
       >
         {spy && <Character playerId={spy.id} avatar={spy.avatar} size={132} mood="answering" label={iAmSpy ? 'Você' : spy.nickname} cosmetics={spy.cosmetics} />}
-        <div className="kz-stamp absolute -bottom-2 left-[34%] -rotate-6 whitespace-nowrap rounded-[3px] border-[3px] border-danger-fill bg-paper px-2 py-0.5 font-code text-[15px] text-danger-fill sm:left-[62%] sm:px-2.5 sm:text-[19px]">
+        <div className="kz-stamp absolute -bottom-2 left-[34%] -rotate-6 whitespace-nowrap rounded-[3px] border-[3px] border-danger bg-ink-950 px-2 py-0.5 font-code text-[15px] text-danger sm:left-[62%] sm:px-2.5 sm:text-[19px]">
           DESCOBERTO
         </div>
       </motion.div>
@@ -72,8 +72,8 @@ export function LastChanceScreen() {
                   className={cn(
                     'flex min-h-12 items-center gap-2.5 rounded-[8px] p-2 pr-3 text-left text-[14px] font-semibold leading-tight transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.97]',
                     chosen
-                      ? 'bg-violet-fill text-white ring-2 ring-paper/80'
-                      : 'bg-ink-850 text-fg ring-1 ring-paper/10 hover:ring-violet/60',
+                      ? 'bg-spy-fill text-white ring-2 ring-paper/80'
+                      : 'bg-ink-850 text-fg ring-1 ring-paper/10 hover:ring-spy/60',
                   )}
                 >
                   <LocationBadge id={l.id} size={38} />

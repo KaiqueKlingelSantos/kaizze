@@ -101,8 +101,8 @@ export function SuspectLineup({ className }: { className?: string }) {
 
         {/* Balão de dúvida */}
         <g transform="translate(330 96)">
-          <rect width="58" height="46" rx="16" fill="#FFC547" />
-          <path d="M12 44L6 58L24 46Z" fill="#FFC547" />
+          <rect width="58" height="46" rx="16" fill="#6A58EE" />
+          <path d="M12 44L6 58L24 46Z" fill="#6A58EE" />
           <text x="29" y="34" textAnchor="middle" fontSize="30" fontWeight="800" fontFamily="var(--font-display)" fill="#1A1B2E">
             ?
           </text>

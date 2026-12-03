@@ -59,7 +59,7 @@ export function CosmeticsPanel({ progress, avatar, nickname }: Props) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-12">
         {/* Prévia ao vivo */}
-        <div className="flex flex-col items-center justify-center rounded-[18px] bg-[radial-gradient(circle_at_50%_35%,rgb(255_233_168/0.14),transparent_65%)] py-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:py-10">
+        <div className="flex flex-col items-center justify-center rounded-[18px] bg-[radial-gradient(circle_at_50%_35%,rgb(163_150_255/0.16),transparent_65%)] py-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:py-10">
           <Character avatar={avatar} size={116} cosmetics={effective} label={nickname} />
           {titleLabel(effective.title) && (
             <span className="mt-2 rounded-full bg-warn/10 px-2.5 py-1 text-[12.5px] font-bold text-warn">

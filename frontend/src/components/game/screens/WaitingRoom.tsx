@@ -52,9 +52,9 @@ export function WaitingRoom() {
       {/* Palco: os agentes reunidos */}
       <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink-900/90 ring-1 ring-paper/10">
         <div className="flex flex-col gap-5 border-b border-[var(--line)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          {/* Etiqueta de evidência em papel: fácil de ditar numa chamada */}
+          {/* Etiqueta de evidência: fácil de ditar numa chamada */}
           <div className="doc w-fit -rotate-1 px-4 py-3 sm:px-5">
-            <div className="text-[13px] text-[#4c5b5c]">Código da sala</div>
+            <div className="text-[13px] text-fg-subtle">Código da sala</div>
             <div className="mt-1 select-all font-code text-[36px] leading-none sm:text-[44px]">{splitCode(state.code)}</div>
           </div>
           <div className="flex gap-2">
@@ -81,7 +81,7 @@ export function WaitingRoom() {
           {/* Régua de altura da fila de suspeitos */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-3 top-6 bg-[repeating-linear-gradient(0deg,rgb(236_228_211/0.09)_0_1px,transparent_1px_22px)]"
+            className="pointer-events-none absolute inset-x-0 bottom-3 top-6 bg-[repeating-linear-gradient(0deg,rgb(237_240_251/0.09)_0_1px,transparent_1px_22px)]"
           >
             {['1,2', '1,4', '1,6', '1,8'].map((m, i) => (
               <span key={m} className="absolute left-3 hidden font-code text-[12px] text-fg-subtle sm:block" style={{ bottom: 44 * (i + 1) - 7 }}>

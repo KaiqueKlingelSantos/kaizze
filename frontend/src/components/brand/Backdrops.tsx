@@ -121,13 +121,13 @@ function Saucer() {
   return (
     <g className="kz-ufo">
       <g className="kz-bob">
-        <path d="M-20 24L-56 170H56L20 24Z" fill="#7FF0C8" opacity=".2" className="kz-ray" />
+        <path d="M-20 24L-36 92H36L20 24Z" fill="#7FF0C8" opacity=".18" className="kz-ray" />
         <path d="M-18 14A18 16 0 0 1 18 14Z" fill="#9EE6FF" />
         <path d="M0 -2A18 16 0 0 1 18 14H0Z" fill="#6CC3E6" />
         <ellipse cy="20" rx="46" ry="11" fill="#C9D1EA" />
         <path d="M0 9A46 11 0 0 1 46 20A46 11 0 0 1 0 31Z" fill="#8F9AC2" />
         <rect x="-46" y="19" width="92" height="3" fill="#6F7AA6" />
-        <circle cx="-27" cy="24" r="3" fill="#FFC547" className="kz-blink" />
+        <circle cx="-27" cy="24" r="3" fill="#A396FF" className="kz-blink" />
         <circle cx="0" cy="27" r="3" fill="#FF7AC6" className="kz-blink" style={{ animationDelay: '-0.8s' }} />
         <circle cx="27" cy="24" r="3" fill="#7FF0C8" className="kz-blink" style={{ animationDelay: '-1.6s' }} />
       </g>
@@ -371,7 +371,7 @@ const OfficeScene = memo(function OfficeScene() {
       ))}
       <rect x="292" y="196" width="120" height="84" fill="#D9D2BF" transform="rotate(3 352 238)" />
       <path d="M304 214H398M304 230H380M304 246H392M304 262H360" stroke="#8A8270" strokeWidth="3" transform="rotate(3 352 238)" />
-      <rect x="420" y="352" width="70" height="70" fill="#FFC547" transform="rotate(-6 455 387)" />
+      <rect x="420" y="352" width="70" height="70" fill="#A396FF" transform="rotate(-6 455 387)" />
       <text x="455" y="402" textAnchor="middle" fontSize="40" fontWeight="800" fontFamily="var(--font-display)" fill="#1A1B2E" transform="rotate(-6 455 387)">
         ?
       </text>
@@ -454,7 +454,7 @@ const InterrogationScene = memo(function InterrogationScene() {
       <g opacity=".55">
         {[0, 1, 2, 3, 4].map((i) => (
           <g key={i}>
-            <rect x="110" y={230 + i * 70} width="210" height="3" fill="#ECE4D3" opacity=".1" />
+            <rect x="110" y={230 + i * 70} width="210" height="3" fill="#EDF0FB" opacity=".1" />
             <text x="110" y={222 + i * 70} fill="#8F98C0" fontSize="16" fontFamily="var(--font-display)" fontWeight="700">
               {(2 - i * 0.2).toFixed(1).replace('.', ',')}
             </text>
@@ -462,7 +462,7 @@ const InterrogationScene = memo(function InterrogationScene() {
         ))}
       </g>
 
-      {/* Chão, mesa de madeira e cadeiras */}
+      {/* Chão, mesa da noite e cadeiras */}
       <rect y="720" width={W} height="180" fill="#0B1230" />
       <rect y="720" width={W} height="4" fill="#0A1029" />
       <g fill="#111A3D">
@@ -471,12 +471,12 @@ const InterrogationScene = memo(function InterrogationScene() {
         <rect x="1000" y="690" width="40" height="120" rx="6" />
         <rect x="988" y="600" width="64" height="100" rx="10" />
       </g>
-      <rect x="590" y="716" width="420" height="24" rx="4" fill="#6B4630" />
-      <rect x="800" y="716" width="210" height="24" rx="4" fill="#523422" />
-      <rect x="590" y="736" width="420" height="8" fill="#3A2418" />
-      <rect x="620" y="744" width="14" height="110" fill="#3A2418" />
-      <rect x="966" y="744" width="14" height="110" fill="#3A2418" />
-      <rect x="752" y="700" width="62" height="17" rx="2" fill="#ECE4D3" transform="rotate(-6 783 708)" />
+      <rect x="590" y="716" width="420" height="24" rx="4" fill="#2C2870" />
+      <rect x="800" y="716" width="210" height="24" rx="4" fill="#24205e" />
+      <rect x="590" y="736" width="420" height="8" fill="#17154a" />
+      <rect x="620" y="744" width="14" height="110" fill="#17154a" />
+      <rect x="966" y="744" width="14" height="110" fill="#17154a" />
+      <rect x="752" y="700" width="62" height="17" rx="2" fill="#EDF0FB" transform="rotate(-6 783 708)" />
 
       <HangingLamp x={800} cone={0.18} floorY={H} />
       <Dust x={800} seed={7} count={28} />

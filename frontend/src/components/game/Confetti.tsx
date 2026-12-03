@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 /** Papéis do caso voando: papel, papel envelhecido e, de vez em quando, o amarelo da marca. */
-const COLORS = ['#ECE4D3', '#D6CCB8', '#ECE4D3', '#D6CCB8', '#FFC547'];
+const COLORS = ['#EDF0FB', '#A396FF', '#6A58EE', '#C6CCE6', '#F38AD9'];
 
 /** Chuva de papéis em CSS puro (some sozinha; desativada no modo leve e com movimento reduzido). */
 export function Confetti({ count = 44 }: { count?: number }) {

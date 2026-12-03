@@ -34,7 +34,7 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
                 <span
                   className={cn(
                     'size-2 rounded-full transition-colors',
-                    i === current ? 'bg-paper ring-4 ring-paper/20' : i < current ? 'bg-fg-muted' : 'bg-paper/15',
+                    i === current ? 'bg-brand-light ring-4 ring-brand-light/25' : i < current ? 'bg-fg-muted' : 'bg-paper/15',
                   )}
                 />
                 <span
@@ -50,7 +50,7 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
             </li>
           ))}
         </ol>
-        <span className="hidden h-7 items-center rounded-[3px] bg-paper px-2.5 font-code text-[12.5px] text-ink-text sm:inline-flex">
+        <span className="hidden h-7 items-center rounded-[3px] bg-ink-950/70 px-2.5 font-code text-[12.5px] text-fg ring-1 ring-[var(--line-strong)] sm:inline-flex">
           {splitCode(code)}
         </span>
         <Button size="sm" variant="ghost" icon={<LogOut className="size-3.5" />} onClick={() => setConfirm(true)}>

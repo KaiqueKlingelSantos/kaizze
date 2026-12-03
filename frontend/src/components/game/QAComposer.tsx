@@ -12,7 +12,7 @@ interface Props {
   pending?: boolean;
   onSubmit: (text: string) => void;
   onCancel?: () => void;
-  tone?: 'signal' | 'violet';
+  tone?: 'signal' | 'spy';
 }
 
 /** Caixa de pergunta/resposta do modo texto. */
@@ -34,7 +34,7 @@ export function QAComposer({ label, placeholder, submitLabel, pending, onSubmit,
       transition={{ type: 'spring', stiffness: 400, damping: 28 }}
       className={cn(
         'mx-auto w-full max-w-[620px] rounded-[var(--radius-card)] bg-ink-850 p-4 shadow-[0_5px_0_rgb(4_6_14/0.6)] ring-2',
-        tone === 'signal' ? 'ring-signal/50' : 'ring-violet/50',
+        tone === 'signal' ? 'ring-signal/50' : 'ring-spy/50',
       )}
     >
       <div className="mb-2 flex items-center justify-between">

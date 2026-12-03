@@ -48,10 +48,10 @@ export function HistoryPanel({ history, byId, participantIds, myId, spyIds = [],
     return (
       <span className="flex min-w-0 items-center gap-1.5">
         {p ? <Avatar id={p.avatar} size={22} /> : <span className="size-[22px] shrink-0 rounded-md bg-ink-700" />}
-        <span className={cn('truncate font-bold', spy && 'text-violet')} style={spy ? undefined : { color: colors[id] ?? 'var(--color-fg)' }}>
+        <span className={cn('truncate font-bold', spy && 'text-spy')} style={spy ? undefined : { color: colors[id] ?? 'var(--color-fg)' }}>
           {id === myId ? 'Você' : (p?.nickname ?? 'Jogador que saiu')}
         </span>
-        {spy && <span className="shrink-0 rounded-full bg-violet/15 px-1.5 text-[12.5px] font-bold text-violet">espião</span>}
+        {spy && <span className="shrink-0 rounded-full bg-spy/15 px-1.5 text-[12.5px] font-bold text-spy">espião</span>}
       </span>
     );
   };
@@ -65,7 +65,7 @@ export function HistoryPanel({ history, byId, participantIds, myId, spyIds = [],
             return (
               <li key={c.id} className="flex shrink-0 items-center gap-2 rounded-full bg-ink-950/60 py-1 pl-1 pr-3 ring-1 ring-paper/10">
                 {p && <Avatar id={p.avatar} size={22} />}
-                <span className={cn('max-w-[88px] truncate text-[12.5px] font-semibold', spyIds.includes(c.id) && 'text-violet')}>
+                <span className={cn('max-w-[88px] truncate text-[12.5px] font-semibold', spyIds.includes(c.id) && 'text-spy')}>
                   {c.id === myId ? 'Você' : (p?.nickname ?? '—')}
                 </span>
                 <span className="text-[12.5px] tabular-nums text-fg-subtle" title="Perguntas feitas e recebidas">

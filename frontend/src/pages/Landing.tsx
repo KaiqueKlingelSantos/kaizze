@@ -281,7 +281,7 @@ function Rules() {
               items={['Quando a votação acusa o espião.', 'Quando o espião erra o palpite do local.', 'Quando o espião abandona a partida.']}
             />
             <WinPanel
-              tone="violet"
+              tone="spy"
               title="O espião vence"
               items={['Quando acerta o local secreto.', 'Quando um inocente é acusado.', 'Quando o tempo acaba sem acusação definida.']}
             />
@@ -292,16 +292,16 @@ function Rules() {
   );
 }
 
-function WinPanel({ tone, title, items }: { tone: 'ok' | 'violet'; title: string; items: string[] }) {
+function WinPanel({ tone, title, items }: { tone: 'ok' | 'spy'; title: string; items: string[] }) {
   return (
     <motion.div {...fadeUp}>
       <Panel className="h-full p-6">
-        <div className={tone === 'ok' ? 'label-file !text-ok' : 'label-file !text-violet'}>Condição de vitória</div>
+        <div className={tone === 'ok' ? 'label-file !text-ok' : 'label-file !text-spy'}>Condição de vitória</div>
         <h3 className="mt-3 text-xl font-bold tracking-[-0.015em]">{title}</h3>
         <ul className="mt-5 space-y-3">
           {items.map((it) => (
             <li key={it} className="flex gap-3 text-[14.5px] leading-snug text-fg-muted">
-              <span className={`mt-[7px] h-px w-3 shrink-0 ${tone === 'ok' ? 'bg-ok' : 'bg-violet'}`} />
+              <span className={`mt-[7px] h-px w-3 shrink-0 ${tone === 'ok' ? 'bg-ok' : 'bg-spy'}`} />
               {it}
             </li>
           ))}

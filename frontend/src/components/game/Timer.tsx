@@ -79,7 +79,7 @@ export function CountdownBar({ endsAt, totalMs }: { endsAt: number | null; total
     <div className="flex items-center gap-3">
       <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-paper/12">
         <div
-          className={cn('h-full rounded-full transition-[width] duration-300 ease-linear', ms < 10_000 ? 'bg-danger' : 'bg-paper')}
+          className={cn('h-full rounded-full transition-[width] duration-300 ease-linear', ms < 10_000 ? 'bg-danger' : 'bg-brand-light')}
           style={{ width: `${pct * 100}%` }}
         />
       </div>

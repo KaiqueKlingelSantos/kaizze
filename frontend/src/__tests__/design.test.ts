@@ -11,14 +11,58 @@ const token = (name: string) => {
   return m[1];
 };
 
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+/** Matiz (0–360) e saturação (0–1) de uma cor hex. */
+const hsl = (hex: string) => {
+  const [r, g, b] = rgb(hex);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s };
+};
+const themeHexes = [...theme.matchAll(/--color-[\w-]+:\s*(#[0-9a-fA-F]{6})\b/g)].map((m) => m[1]!);
+
 describe('contraste dos tokens', () => {
   it.each(['fg', 'fg-muted', 'fg-subtle'])('%s legível sobre o fundo e as superfícies', (t) => {
     expect(contrast(token(t), token('ink-950'))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token(t), token('ink-850'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token(t), token('doc'))).toBeGreaterThanOrEqual(4.5);
   });
-  it('tinta sobre papel', () => expect(contrast(token('ink-text'), token('paper'))).toBeGreaterThanOrEqual(4.5));
-  it('texto sobre o amarelo da marca', () => expect(contrast(token('on-brand'), token('brand'))).toBeGreaterThanOrEqual(4.5));
-  it.each(['violet-fill', 'danger-fill'])('branco sobre %s', (t) => expect(contrast('#ffffff', token(t))).toBeGreaterThanOrEqual(4.5));
+  it('texto sobre o violeta da marca', () => expect(contrast(token('on-brand'), token('brand'))).toBeGreaterThanOrEqual(4.5));
+  it.each(['brand-light', 'spy', 'danger'])('%s legível sobre a noite', (t) => expect(contrast(token(t), token('ink-950'))).toBeGreaterThanOrEqual(4.5));
+  it.each(['spy-fill', 'danger-fill'])('branco sobre %s', (t) => expect(contrast('#ffffff', token(t))).toBeGreaterThanOrEqual(4.5));
+});
+
+describe('paleta da noite', () => {
+  it('não tem amarelo de destaque (a marca é violeta)', () => {
+    const yellows = themeHexes.filter((hex) => {
+      const { h, s } = hsl(hex);
+      return h >= 35 && h <= 65 && s > 0.6;
+    });
+    // âmbar de atenção do relógio é a única exceção
+    expect(yellows.filter((y) => y.toLowerCase() !== token('warn').toLowerCase())).toEqual([]);
+    expect(hsl(token('brand')).h).toBeGreaterThan(240);
+    expect(hsl(token('brand')).h).toBeLessThan(260);
+  });
+  it('o texto é branco frio, não creme', () => {
+    const [r, , b] = rgb(token('fg'));
+    expect(b).toBeGreaterThanOrEqual(r);
+  });
+  it('o espião tem cor própria, longe do violeta da marca', () => {
+    expect(Math.abs(hsl(token('spy')).h - hsl(token('brand')).h)).toBeGreaterThan(50);
+  });
+  it('documentos do jogo são superfícies da noite, não papel', () => {
+    const doc = css.slice(css.indexOf('.doc {'), css.indexOf('}', css.indexOf('.doc {')));
+    expect(doc).toContain('var(--color-doc)');
+    expect(contrast(token('doc'), token('ink-950'))).toBeLessThan(1.5);
+  });
+
+  it('a tarja que esconde o papel é neutra (não usa a cor do espião)', () => {
+    const start = css.indexOf('.redact {');
+    const redact = css.slice(start, css.indexOf('}', start));
+    expect(redact).not.toMatch(/--color-spy/);
+  });
 });
 
 describe('nave com movimento reduzido', () => {

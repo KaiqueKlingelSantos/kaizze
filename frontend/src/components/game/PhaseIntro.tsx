@@ -6,12 +6,12 @@ import { cn } from '@/lib/cn';
 export interface IntroCopy {
   title: string;
   subtitle: string;
-  tone: 'signal' | 'violet' | 'warn';
+  tone: 'signal' | 'spy' | 'warn';
 }
 
 const TONES = {
-  signal: { bar: 'bg-paper', text: 'text-fg-muted' },
-  violet: { bar: 'bg-violet', text: 'text-violet' },
+  signal: { bar: 'bg-brand-light', text: 'text-fg-muted' },
+  spy: { bar: 'bg-spy', text: 'text-spy' },
   warn: { bar: 'bg-warn', text: 'text-warn' },
 } as const;
 

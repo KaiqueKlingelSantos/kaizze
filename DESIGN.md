@@ -9,12 +9,12 @@ Um de vocês não sabe onde está. O KAIZZE é dedução social na mesa: todos s
 Três coisas sustentam a marca:
 
 1. **A cidade de noite.** Um azul-noite quente, janelas acesas e um disco voador cruzando o céu. É o fundo de tudo e nunca disputa atenção com o conteúdo.
-2. **O documento.** Carta de papel, ficha, placa e carimbo. O que é informação do jogo aparece em papel claro sobre a noite.
-3. **A tarja.** A barra preta que cobre o local. É a assinatura do KAIZZE: o espião vê a tarja; o investigador vê a tarja se levantar.
+2. **O documento.** Carta, ficha, placa e carimbo, feitos da mesma noite (`doc`), com contorno violeta e texto em luz fria. Não há papel bege: tudo combina com o fundo.
+3. **A tarja.** A barra clara que cobre o local. É a assinatura do KAIZZE: o espião vê a tarja; o investigador vê a tarja se levantar.
 
 ## Direção: "Modern Social Mystery"
 
-- A **partida** é uma mesa de interrogatório: mesa de madeira, luz de luminária que segue quem pergunta e uma pasta no centro com a vez e o relógio.
+- A **partida** é uma mesa de interrogatório: mesa violeta-noite, luz de luminária que segue quem pergunta e uma pasta no centro com a vez e o relógio.
 - A **sala de espera** é uma fila de reconhecimento, com régua de altura (1,2–1,8 m) atrás dos jogadores.
 - A **votação** é a identificação do suspeito: parede com régua, placas "Suspeito N" e um lacre de cera quando o voto é registrado.
 - O **resultado** é o caso encerrado: carimbo CAPTURADO / ESCAPOU, o local revelado sob a tarja e o placar.
@@ -28,24 +28,24 @@ Cada cor tem **um** trabalho. Quando uma cor aparece fora da sua função, a tel
 
 | Token | Hex | Função |
 |---|---|---|
-| `ink-950` | `#0c1433` | Noite: fundo do app, `theme-color`, manifest |
+| `ink-950` | `#0c1433` | Noite: fundo do app, `theme-color`, manifest, fundo do símbolo |
 | `ink-900 … ink-600` | `#111a3d` → `#2a3870` | Superfícies em alturas (painel, campo, borda forte) |
-| `fg` / `paper` | `#ece4d3` | Texto principal e documentos (o papel é o próprio texto) |
-| `fg-muted` | `#b3bad9` | Texto de apoio |
-| `fg-subtle` | `#959ec6` | Legendas e metadados |
-| `paper-dim` | `#d6ccb8` | Verso de carta, envelope |
-| `ink-text` | `#13262b` | Texto sobre papel; cor da tarja |
-| `brand` | `#ffc547` | **Marca e a ação principal.** Um botão amarelo por tela |
-| `violet` / `violet-fill` | `#a396ff` / `#6a58ee` | **Segredo:** o que é do espião (papel, palpite, jogada secreta) |
+| `doc` / `doc-edge` | `#161f4a` / `#3b3a8c` | Documentos do jogo (carta, pasta da mesa, ficha, aviso): noite com contorno violeta |
+| `fg` / `paper` | `#edf0fb` | Texto principal em luz fria; `paper` é o mesmo tom, usado em contornos e tintas translúcidas |
+| `fg-muted` | `#b8bfdc` | Texto de apoio |
+| `fg-subtle` | `#979fc6` | Legendas, metadados e a tarja do "Seu papel" |
+| `ink-text` | `#0c1433` | Texto escuro sobre cores claras (cor do jogador, `warn`) |
+| `brand` / `brand-light` | `#6a58ee` / `#a396ff` | **Marca e ação principal** (um botão violeta por tela); `brand-light` para destaques, foco, progresso e carimbos |
+| `spy` / `spy-fill` | `#f38ad9` / `#b8309a` | **Segredo:** o que é do espião (papel, palpite, jogada secreta). Magenta, longe do violeta da marca |
 | `danger` / `danger-fill` | `#ff7a7d` / `#c2343a` | **Lacre:** acusar, votar, expulsar, erro, relógio nos últimos 30 s (vez de perguntar: 10 s) |
 | `ok` | `#4cc38a` | Confirmado, conectado, vitória dos investigadores |
-| `warn` | `#ffb547` | Atenção (relógio no último minuto) |
+| `warn` | `#ffb547` | Atenção (relógio no último minuto). O único laranja/amarelo do tema |
 | Cor do jogador | `usePlayerColor(id)` | Identidade: faixa da placa, nome no chat e no histórico, linha de pergunta. Calculada só da lista atual (cor preferida pelo id, colisão resolvida por ordem de entrada), então todos os clientes veem a mesma cor |
 
 Regras:
 
-- **Amarelo só para marca e CTA principal.** Destaque, foco e seleção usam papel (`paper`), não amarelo. O anel de foco é `2px solid var(--color-paper)`.
-- **Violeta nunca aparece para o investigador** como pista de quem é o espião. Ela marca o que o próprio espião vê ou faz.
+- **Uma família de cor.** Noite para fundos e documentos, luz fria para texto, violeta para marca e ação. Não existe papel bege nem amarelo de destaque (um teste em `design.test.ts` barra qualquer amarelo saturado além de `warn`).
+- **Magenta nunca aparece para o investigador** como pista de quem é o espião. Ela marca o que o próprio espião vê ou faz. A tarja que esconde o "Seu papel" é neutra para todos.
 - **Vermelho só para ações que não se desfazem** ou para perigo real.
 - A cor do jogador nunca é o único sinal: sempre vem com o nome.
 
@@ -53,16 +53,15 @@ Regras:
 
 | Par | Razão |
 |---|---|
-| `fg` | 14,3 : 1 |
-| `fg-muted` | 9,4 : 1 |
-| `fg-subtle` | 6,9 : 1 (5,6 sobre `ink-800`) |
-| `on-brand` sobre `brand` | 11,6 : 1 |
-| `ink-text` sobre `paper` | 12,4 : 1 |
-| branco sobre `violet-fill` | 4,9 : 1 |
+| `fg` | 15,9 : 1 (13,9 sobre `doc`) |
+| `fg-muted` | 9,9 : 1 |
+| `fg-subtle` | 7,0 : 1 (6,1 sobre `doc`) |
+| branco sobre `brand` | 4,9 : 1 |
+| branco sobre `spy-fill` | 5,3 : 1 |
 | branco sobre `danger-fill` | 5,5 : 1 |
-| `violet` / `danger` / `ok` | 7,2 / 7,2 / 8,1 : 1 |
+| `brand-light` / `spy` / `danger` / `ok` | 7,2 / 8,1 / 7,2 / 8,1 : 1 |
 
-Todos os pares de texto passam AA; os de texto normal passam AAA, exceto os botões violeta e vermelho, que passam AA.
+Todos os pares de texto passam AA; os de texto normal passam AAA, exceto os botões (violeta, magenta e vermelho), que passam AA.
 
 ## Tipografia
 
@@ -79,10 +78,10 @@ Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Tex
 
 ## Sistema
 
-- **Raios:** `--radius-doc 3px` (papel), `--radius-card 6px` (painéis), `--radius-control 8px` (botões e campos). A hierarquia está no raio: papel é quase reto e controles são macios.
-- **Linhas:** `--line` (papel a 9 %) e `--line-strong` (16 %). Bordas são finas e quentes, nunca cinza puro.
+- **Raios:** `--radius-doc 3px` (documentos), `--radius-card 6px` (painéis), `--radius-control 8px` (botões e campos). A hierarquia está no raio: documento é quase reto e controles são macios.
+- **Linhas:** `--line` (luz fria a 9 %) e `--line-strong` (16 %). Bordas são finas e azuladas, nunca cinza puro.
 - **Sombras:** só onde existe objeto físico (carta, pasta, botão com degrau). Painéis não têm sombra.
-- **Superfícies:** `.doc` é a superfície de papel (fundo `paper`, texto `ink-text`, raio de documento). Painéis usam `ink-900`/`ink-850` com `--line`.
+- **Superfícies:** `.doc` é a superfície de documento (fundo `doc`, contorno `doc-edge`, texto `fg`, raio de documento). Painéis usam `ink-900`/`ink-850` com `--line`.
 - **Alvos de toque:** no mínimo 44 × 44 px em tudo que é clicável na partida (reações, chat, enviar, menu). `touch-action: manipulation` em botões e links.
 - **Espaço:** grade de 4 px; gutter lateral de 16 px no celular e 24–32 px no desktop.
 
@@ -90,16 +89,16 @@ Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Tex
 
 | Componente | Arquivo | Notas |
 |---|---|---|
-| `Button` | `components/ui/Button.tsx` | `primary` (amarelo, degrau), `secondary` (contorno de papel), `ghost`, `signal` (violeta, espião), `danger` (lacre). `sm` 36 px, `md` 44 px, `lg` 48 px |
-| `LogoMark` / `Logo` | `components/brand/Logo.tsx` | O "K" com tarja; também é o selo do envelope |
+| `Button` | `components/ui/Button.tsx` | `primary` (violeta, degrau), `secondary` (contorno claro), `ghost`, `signal` (magenta, espião), `danger` (lacre). `sm` 36 px, `md` 44 px, `lg` 48 px |
+| `LogoMark` / `Wordmark` / `Logo` | `components/brand/Logo.tsx`, `mark.ts` | Símbolo "Infiltrado" (Noite): K claro, cópia violeta deslocada e a faixa do meio cortada para o lado, como um sinal interceptado. Cores fixas em `BRAND_MARK` para servir também no canvas e nos ícones (`scripts/icons.mjs` gera `favicon-k2.svg` e `icon-k2-*.png`; o `k2` evita ícone antigo em cache). Também é o selo do envelope e o topo do cartão de compartilhar |
 | `CaseCard` / `TarjaText` | `components/game/CaseCard.tsx` | Documento girado −1,4°, com carimbo CONFIDENCIAL / SEM ACESSO. `TarjaText` é a tarja que se levanta (550 ms, `cubic-bezier(.65,0,.35,1)`) |
-| `RoleCardFace` / `RoleCardBack` / `RolePeek` | `components/game/RoleCard.tsx` | Carta de papel com foto do local. O espião vê a tarja fixa sobre "Local desconhecido"; o investigador vê a tarja subir após 380 ms. `data-testid="location-name"` |
-| `TableScene` / `Character` | `components/game/` | Mesa, luz que segue quem pergunta, pasta central com o relógio. Placa de papel com faixa na cor do jogador |
-| `Timer` / `CountdownBar` | `components/game/Timer.tsx` | Só linha e número (`font-code`). Papel, depois `warn` no último minuto e `danger` nos últimos 30 s; o relógio da vez (pasta da mesa) e a `CountdownBar` ficam vermelhos nos últimos 10 s. `role="timer"` |
+| `RoleCardFace` / `RoleCardBack` / `RolePeek` | `components/game/RoleCard.tsx` | Carta da noite com foto do local. O espião vê a tarja fixa sobre "Local desconhecido"; o investigador vê a tarja subir após 380 ms. `data-testid="location-name"` |
+| `TableScene` / `Character` | `components/game/` | Mesa violeta-noite, luz fria que segue quem pergunta, pasta central com o relógio. Placa escura com faixa na cor do jogador |
+| `Timer` / `CountdownBar` | `components/game/Timer.tsx` | Só linha e número (`font-code`). Violeta claro, depois `warn` no último minuto e `danger` nos últimos 30 s; o relógio da vez (pasta da mesa) e a `CountdownBar` ficam vermelhos nos últimos 10 s. `role="timer"` |
 | `ReactionGlyph` / `ReactionBar` | `components/game/` | Ícones da marca dentro de um selo na cor do jogador, sem emoji |
 | `WaxSeal` | `VotingScreen` | Lacre de cera com martelo; marca "Voto registrado" |
-| `LocationsPanel` | `components/game/` | Lista em texto, duas colunas; riscar usa `line-through decoration-danger`; o palpite do espião usa a mira violeta |
-| `Confetti` | `components/game/` | Tiras de papel; some com movimento reduzido |
+| `LocationsPanel` | `components/game/` | Lista em texto, duas colunas; riscar usa `line-through decoration-danger`; o palpite do espião usa a mira magenta |
+| `Confetti` | `components/game/` | Tiras em luz fria, violeta e magenta; some com movimento reduzido |
 | Cartão de compartilhar | `lib/shareCard.ts` | Canvas com a mesma paleta, Archivo condensada e carimbo |
 
 ## Animação
@@ -130,8 +129,8 @@ O movimento existe para **mostrar o que mudou** ou **dar vida ao cenário**, nun
 ## Padrão para telas novas
 
 1. **Escolha a metáfora.** Que objeto do caso esta tela é: ficha, placa, carta, pasta, mural? Se não for nenhum, use um painel `ink-900` simples.
-2. **Um amarelo.** Decida qual é a ação principal. Ela é `Button variant="primary"`; o resto é `secondary` ou `ghost`.
-3. **Informação do jogo vai no papel** (`.doc`, `text-ink-text`). Controles ficam na noite.
+2. **Um violeta.** Decida qual é a ação principal. Ela é `Button variant="primary"`; o resto é `secondary` ou `ghost`.
+3. **Informação do jogo vai no documento** (`.doc`, texto `fg`). Controles ficam direto na noite.
 4. **Segredos:** se algo só uma pessoa pode ver, renderize no cliente dela e nunca coloque o valor em atributo, `title` ou texto oculto. Cubra com `TarjaText` quando fizer sentido. Teste como em `__tests__/secrecy.test.tsx`.
 5. **Título** com `h1`/`h2` (já vem condensado), em caixa de frase, sem rótulo acima.
 6. **Verifique** em 320, 375, 768, 1280 e 1440 px; com movimento reduzido; teclado (foco visível); `npm run check` e `npm run test:e2e` (axe sem violações graves ou críticas).
@@ -143,15 +142,15 @@ Avaliação do redesign no branch `redesign`, em 03/12/2026.
 
 | Critério | Nota | Evidência |
 |---|---|---|
-| Identidade própria | 9 | Cidade de noite, documento e tarja aparecem do início ao cartão de compartilhar. O logo "K" com tarja vira selo do envelope. Nenhum componente parece de kit pronto. |
-| Coerência do sistema | 8,5 | Uma família, três raios por hierarquia e cores com função única. Uma varredura trocou `white/` por `paper/`, `font-mono` por `font-code` e removeu `backdrop-blur` de todas as telas secundárias. Ainda há alguns hex soltos em estados de hover dos botões. |
-| Hierarquia e clareza | 8,5 | Um CTA amarelo por tela (o "Jogar" do cabeçalho virou secundário no perfil). Pasta central da mesa diz de quem é a vez. Relógio muda de cor em 1 min e 30 s; o da vez, em 10 s. |
+| Identidade própria | 9 | Cidade de noite, documento e tarja aparecem do início ao cartão de compartilhar. O símbolo "Infiltrado" (K com cópia violeta e corte deslocado) é o mesmo no cabeçalho, no ícone do app, no selo do envelope e no cartão de compartilhar. Nenhum componente parece de kit pronto. |
+| Coerência do sistema | 9 | Uma família de cor (noite, luz fria, violeta), três raios por hierarquia e cores com função única; papel bege e amarelo saíram de cartas, pasta, placas, carimbos e botões em 04/12. `design.test.ts` barra amarelo saturado e confere que `.doc` é noite. Uma varredura trocou `white/` por `paper/`, `font-mono` por `font-code` e removeu `backdrop-blur` de todas as telas secundárias. Ainda há alguns hex soltos em estados de hover dos botões. |
+| Hierarquia e clareza | 8,5 | Um CTA violeta por tela (o "Jogar" do cabeçalho virou secundário no perfil). Pasta central da mesa diz de quem é a vez. Relógio muda de cor em 1 min e 30 s; o da vez, em 10 s. |
 | Mobile | 8,5 | Varredura de 320 a 1440 px em `/` e `/jogar` e capturas da partida em 320/375/1280 sem rolagem lateral. Alvos de 44 px na partida. A régua da sala de espera some no celular, o que é uma perda aceita. |
-| Acessibilidade | 8,5 | Os dois E2E com axe passam com 0 violações graves ou críticas. Contraste AA em todos os pares e AAA no texto. `role="timer"`, `aria-pressed` nos toggles, `aria-label` nas reações, foco em papel visível. |
+| Acessibilidade | 8,5 | Os três E2E com axe passam com 0 violações graves ou críticas. Contraste AA em todos os pares e AAA no texto. `role="timer"`, `aria-pressed` nos toggles, `aria-label` nas reações, foco visível. |
 | Movimento | 8,5 | Quatro momentos assinados; o resto é cenário lento. Medido: 0 animações infinitas com movimento reduzido. Transições com propriedades declaradas. |
 | Sigilo dos jogadores | 9,5 | `secrecy.test.tsx` garante que o HTML do espião não contém nenhum nome de local nem `data-location`. O local do investigador só entra no DOM da própria carta. |
-| Funcionalidade preservada | 9,5 | `npm run check`: shared 18, backend 98 (6 ignorados que precisam de Postgres local), frontend 37. Os E2E de partida completa com 5 jogadores e de modos/acessibilidade passam sem mudar nenhuma regra. |
+| Funcionalidade preservada | 9,5 | `npm run check`: shared 18, backend 98 (6 ignorados que precisam de Postgres local), frontend 55. Os E2E de partida completa com 5 jogadores, de modos/acessibilidade e de League of Legends passam sem mudar nenhuma regra. |
 | Desempenho | 8 | Quatro pacotes de fonte (Geist, Geist Mono, Rubik, Instrument Serif) viraram um só (`@fontsource-variable/archivo`); nenhuma outra dependência entrou. Cenário em SVG e CSS, desligável com `.kz-lite`. O cenário animado ainda custa algum processamento em aparelhos fracos sem a classe. |
-| **Geral** | **8,7** | |
+| **Geral** | **8,8** | |
 
 Próximos passos sugeridos: transformar os hex de hover em tokens, aplicar `.kz-lite` automaticamente quando `navigator.hardwareConcurrency` for baixo e capturar a sala de espera em 768 px nos testes visuais.

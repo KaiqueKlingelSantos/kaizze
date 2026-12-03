@@ -113,10 +113,10 @@ export function VotingScreen() {
                 <div
                   className={cn(
                     'mt-3 min-w-[96px] rounded-[3px] px-3 py-1.5 text-center shadow-[0_3px_0_rgb(6_10_28/0.5)] transition-colors duration-200',
-                    isChosen ? 'bg-danger-fill text-white' : 'bg-paper text-ink-text',
+                    isChosen ? 'bg-danger-fill text-white' : 'bg-ink-800 text-fg ring-1 ring-brand-light/30',
                   )}
                 >
-                  <div className={cn('font-code text-[12px]', isChosen ? 'text-white/85' : 'text-[#4c5b5c]')}>Suspeito {i + 1}</div>
+                  <div className={cn('font-code text-[12px]', isChosen ? 'text-white/85' : 'text-fg-subtle')}>Suspeito {i + 1}</div>
                   <div className="max-w-[120px] truncate font-display text-[14px] font-extrabold">{self ? 'Você' : p.nickname}</div>
                 </div>
               </motion.div>

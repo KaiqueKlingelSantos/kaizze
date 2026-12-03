@@ -84,7 +84,7 @@ export function SoundToggle() {
           <div className="my-3 h-px bg-[var(--line)]" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Music className="size-4 text-violet" />
+              <Music className="size-4 text-spy" />
               <div>
                 <div className="text-[14px] font-semibold">Música</div>
                 <div className="text-[12px] text-fg-subtle">Trilha própria de cada fase</div>

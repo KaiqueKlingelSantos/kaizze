@@ -56,7 +56,7 @@ export function OverflowMenu({
           sfx.click();
           setOpen((v) => !v);
         }}
-        className="grid size-11 place-items-center rounded-[8px] bg-ink-950/40 text-fg-muted shadow-[inset_0_0_0_1px_rgb(236_228_211/0.24)] transition-[color,background-color,transform] hover:bg-paper/[0.07] hover:text-fg active:scale-[0.97]"
+        className="grid size-11 place-items-center rounded-[8px] bg-ink-950/40 text-fg-muted shadow-[inset_0_0_0_1px_rgb(237_240_251/0.24)] transition-[color,background-color,transform] hover:bg-paper/[0.07] hover:text-fg active:scale-[0.97]"
       >
         <MoreHorizontal className="size-5" />
       </button>

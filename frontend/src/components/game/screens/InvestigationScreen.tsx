@@ -156,7 +156,7 @@ export function InvestigationScreen() {
             >
               <span className="min-w-0 truncate">
                 {peek ? (
-                  isSpy ? <span className="text-violet">Espião</span> : <span className="font-semibold">{role.role === 'investigator' ? role.location.name : ''}</span>
+                  isSpy ? <span className="text-spy">Espião</span> : <span className="font-semibold">{role.role === 'investigator' ? role.location.name : ''}</span>
                 ) : (
                   <span className="text-fg-muted">Meu papel</span>
                 )}
@@ -200,7 +200,7 @@ export function InvestigationScreen() {
             label="Sua resposta"
             placeholder="Responda sem entregar o local…"
             submitLabel="Responder"
-            tone="violet"
+            tone="spy"
             pending={answered.pending}
             onSubmit={(text) => answered.run(text)}
           />
@@ -291,7 +291,7 @@ export function InvestigationScreen() {
             <RolePeek role={role} shown={peek} onToggle={() => setPeek((v) => !v)} />
           </div>
           {isSpy && (
-            <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-violet">
+            <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-spy">
               <MapPinned className="mt-px size-3.5 shrink-0" />
               {secretTerms(state.settings.mode).spyHint}
             </p>

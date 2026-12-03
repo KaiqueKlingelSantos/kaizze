@@ -81,7 +81,7 @@ function introFor(state: PublicRoomState): IntroCopy | null {
   const name = (id: string | null | undefined) => state.players.find((p) => p.id === id)?.nickname ?? 'Alguém';
   switch (state.phase) {
     case 'reveal':
-      return { title: 'Cartas na mesa', subtitle: 'Revele seu papel — em segredo', tone: 'violet' };
+      return { title: 'Cartas na mesa', subtitle: 'Revele seu papel — em segredo', tone: 'spy' };
     case 'investigation':
       return m?.turn && m.turn.turnCount === 0 && !m.earlyVoteUsedBy.length
         ? { title: 'A investigação começou', subtitle: `${name(m.turn.askerId)} faz a primeira pergunta`, tone: 'signal' }
@@ -91,7 +91,7 @@ function introFor(state: PublicRoomState): IntroCopy | null {
         ? { title: 'Votação convocada', subtitle: `${name(m.voting.calledBy)} acha que sabe quem é o espião`, tone: 'warn' }
         : { title: 'O tempo acabou', subtitle: 'Hora de apontar o espião', tone: 'warn' };
     case 'last_chance':
-      return { title: 'Espião descoberto!', subtitle: `${name(m?.lastChance?.spyId)} tem 30 segundos para acertar o ${state.settings.mode === 'champions' ? 'campeão' : 'local'}`, tone: 'violet' };
+      return { title: 'Espião descoberto!', subtitle: `${name(m?.lastChance?.spyId)} tem 30 segundos para acertar o ${state.settings.mode === 'champions' ? 'campeão' : 'local'}`, tone: 'spy' };
     default:
       return null;
   }

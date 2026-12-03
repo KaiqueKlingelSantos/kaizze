@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import type { AvatarId, MatchResult } from '@kaizze/shared';
 import { Avatar } from '@/components/brand/Avatar';
+import { LogoMark } from '@/components/brand/Logo';
 import { locationArt } from '@/lib/locationArt';
 import { formatDuration } from '@/lib/cn';
 
@@ -22,18 +23,15 @@ export interface ShareCardInput {
 
 const W = 1080;
 const H = 1350;
-// Mesma paleta do @theme: noite, papel, amarelo da marca, ultravioleta e lacre.
+// Mesma paleta do @theme: noite, luz fria, violeta da marca, magenta do espião e lacre.
 const INK = '#0c1433';
-const FG = '#ece4d3';
-const PAPER = '#ece4d3';
-const INK_TEXT = '#13262b';
-const MUTED = '#b3bad9';
-const SUBTLE = '#959ec6';
-const BRAND = '#ffc547';
-const VIOLET = '#a396ff';
-const VIOLET_FILL = '#6a58ee';
+const FG = '#edf0fb';
+const PLATE = '#161f4a';
+const MUTED = '#b8bfdc';
+const SUBTLE = '#979fc6';
+const BRAND_LIGHT = '#a396ff';
+const SPY = '#f38ad9';
 const DANGER = '#ff7a7d';
-const DANGER_FILL = '#c2343a';
 const DISPLAY = '"Archivo Variable", system-ui, sans-serif';
 const SANS = '"Archivo Variable", system-ui, sans-serif';
 
@@ -110,7 +108,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
 
   const { result, players, reason, host } = input;
   const investigatorsWon = result.winner === 'investigators';
-  const accent = investigatorsWon ? BRAND : VIOLET;
+  const accent = investigatorsWon ? BRAND_LIGHT : SPY;
   const art = locationArt(result.location.id, result.location.category);
   const byId = new Map(players.map((p) => [p.id, p]));
   const spies = result.spyIds.map((id) => byId.get(id) ?? { id, nickname: 'Jogador que saiu', avatar: 'agente' as const });
@@ -121,7 +119,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
     loadImage(svgUrl(renderToStaticMarkup(createElement(art.icon, { size, strokeWidth: stroke, color }))));
   const patternSrc = art.palette.pattern.slice(5, -2);
   const [mark, spyImgs, crowdImgs, iconSmall, iconGhost, patternImg] = await Promise.all([
-    avatarImg('agente', 128),
+    loadImage(svgUrl(renderToStaticMarkup(createElement(LogoMark, { size: 128 })))),
     Promise.all(spies.map((s) => avatarImg(s.avatar, 560))),
     Promise.all(players.slice(0, 10).map((p) => avatarImg(p.avatar, 152))),
     iconImg(128, 2.25),
@@ -144,8 +142,8 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
   const beam = ctx.createLinearGradient(0, 0, 0, 560);
-  beam.addColorStop(0, 'rgba(255,233,168,0.20)');
-  beam.addColorStop(1, 'rgba(255,233,168,0)');
+  beam.addColorStop(0, 'rgba(190,180,255,0.18)');
+  beam.addColorStop(1, 'rgba(190,180,255,0)');
   ctx.fillStyle = beam;
   ctx.beginPath();
   ctx.moveTo(W / 2 - 70, 0);
@@ -182,7 +180,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
     ctx.shadowBlur = 44;
     ctx.shadowOffsetY = 20;
     roundRect(ctx, x - 10, top - 10, size + 20, size + 20, size * 0.16);
-    ctx.fillStyle = investigatorsWon ? DANGER : VIOLET;
+    ctx.fillStyle = investigatorsWon ? DANGER : SPY;
     ctx.fill();
     ctx.restore();
     ctx.drawImage(spyImgs[i]!, x, top, size, size);
@@ -192,9 +190,9 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
     const lw = Math.min(ctx.measureText(label).width, size + 60) + 40;
     const cx = x + size / 2;
     roundRect(ctx, cx - lw / 2, top + size + 24, lw, 46, 5);
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = PLATE;
     ctx.fill();
-    ctx.fillStyle = INK_TEXT;
+    ctx.fillStyle = FG;
     ctx.textAlign = 'center';
     ctx.fillText(label, cx, top + size + 57, size + 60);
   });
@@ -204,7 +202,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.fillText(n > 1 ? 'eram os espiões' : 'era o espião', W / 2, top + size + 102);
 
   const stamp = investigatorsWon ? (n > 1 ? 'CAPTURADOS' : 'CAPTURADO') : n > 1 ? 'ESCAPARAM' : 'ESCAPOU';
-  const stampColor = investigatorsWon ? DANGER_FILL : VIOLET_FILL;
+  const stampColor = investigatorsWon ? DANGER : SPY;
   ctx.save();
   ctx.translate(W / 2 + total / 2 - 30, top + size * 0.8);
   ctx.rotate((-8 * Math.PI) / 180);
@@ -212,7 +210,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   spaced(ctx, 2);
   const sw = ctx.measureText(stamp).width + 48;
   roundRect(ctx, -sw / 2, -46, sw, 78, 6);
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = INK;
   ctx.fill();
   ctx.lineWidth = 7;
   ctx.strokeStyle = stampColor;
@@ -339,7 +337,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.fillText(facts, W / 2, ay + av + 46);
 
   // ── Rodapé ──
-  ctx.strokeStyle = 'rgba(236,228,211,0.12)';
+  ctx.strokeStyle = 'rgba(237,240,251,0.12)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(72, H - 112);

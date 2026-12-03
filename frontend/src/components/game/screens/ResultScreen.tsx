@@ -87,8 +87,8 @@ export function ResultScreen() {
                 />
                 <div
                   className={cn(
-                    'kz-stamp absolute bottom-[78px] left-[30%] whitespace-nowrap rounded-[3px] border-[3px] bg-paper px-2 py-0.5 font-code text-[15px] sm:left-[58%] sm:px-2.5 sm:text-[22px]',
-                    investigatorsWon ? 'border-danger-fill text-danger-fill' : 'border-violet-fill text-violet-fill',
+                    'kz-stamp absolute bottom-[78px] left-[30%] whitespace-nowrap rounded-[3px] border-[3px] bg-ink-950 px-2 py-0.5 font-code text-[15px] sm:left-[58%] sm:px-2.5 sm:text-[22px]',
+                    investigatorsWon ? 'border-danger text-danger' : 'border-spy text-spy',
                   )}
                   style={{ animationDelay: `${0.7 + i * 0.15}s` }}
                 >
@@ -132,15 +132,15 @@ export function ResultScreen() {
           >
             {/* Etiqueta em papel: a tarja se retira e revela o local */}
             <div className="doc relative max-w-[calc(100%-6.5rem)] -rotate-1 px-4 py-3 sm:max-w-[80%]">
-              <div className="text-[13px] text-[#4c5b5c]">{isChampionId(result.location.id) ? 'O campeão secreto era' : 'O local secreto era'}</div>
+              <div className="text-[13px] text-fg-subtle">{isChampionId(result.location.id) ? 'O campeão secreto era' : 'O local secreto era'}</div>
               <TarjaText covered={!lifted} className="mt-1.5 text-[30px] sm:text-[34px]">
                 {result.location.name}
               </TarjaText>
-              <div className="mt-1.5 text-[13px] text-[#4c5b5c]">{result.location.category}</div>
+              <div className="mt-1.5 text-[13px] text-fg-subtle">{result.location.category}</div>
               {guessed && (
-                <div className="mt-2 border-t border-dashed border-ink-text/25 pt-2 text-[13px] text-ink-text">
+                <div className="mt-2 border-t border-dashed border-[var(--line-strong)] pt-2 text-[13px] text-fg">
                   Palpite do espião:{' '}
-                  <b className={result.reason === 'spy_guessed' || result.reason === 'spy_last_guess' ? 'text-[#1f6b4f]' : 'text-danger-fill'}>
+                  <b className={result.reason === 'spy_guessed' || result.reason === 'spy_last_guess' ? 'text-ok' : 'text-danger'}>
                     {guessed.name}
                   </b>
                 </div>
@@ -164,7 +164,7 @@ export function ResultScreen() {
           <Panel className="flex items-center gap-5 overflow-hidden p-5 sm:p-6">
             <div className="relative shrink-0">
               <Character playerId={mvp.id} avatar={byId.get(mvp.id)!.avatar} size={76} cosmetics={byId.get(mvp.id)!.cosmetics} />
-              <span className="absolute -left-2 -top-2 grid size-8 place-items-center rounded-full bg-paper text-ink-text ring-2 ring-ink-950">
+              <span className="absolute -left-2 -top-2 grid size-8 place-items-center rounded-full bg-brand text-on-brand ring-2 ring-ink-950">
                 <Medal className="size-4" strokeWidth={2.5} />
               </span>
             </div>
@@ -199,14 +199,14 @@ export function ResultScreen() {
                         <li key={t.playerId} className="grid grid-cols-[110px_1fr_28px] items-center gap-3 sm:grid-cols-[140px_1fr_28px]">
                           <span className="truncate text-[13.5px] font-semibold">
                             {name(t.playerId)}
-                            {spy && <span className="ml-1.5 text-[12.5px] text-violet">espião</span>}
+                            {spy && <span className="ml-1.5 text-[12.5px] text-spy">espião</span>}
                           </span>
                           <div className="h-3 overflow-hidden rounded-full bg-paper/10">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${(t.votes / maxVotes) * 100}%` }}
                               transition={{ delay: 2.1 + i * 0.08, duration: 0.6, ease }}
-                              className={cn('h-full rounded-full', spy ? 'bg-violet' : 'bg-fg-subtle')}
+                              className={cn('h-full rounded-full', spy ? 'bg-spy' : 'bg-fg-subtle')}
                             />
                           </div>
                           <span className="text-right font-display text-[15px] font-bold tabular-nums">{t.votes}</span>
@@ -221,7 +221,7 @@ export function ResultScreen() {
                       <li key={voter} className="flex items-center gap-1.5 text-fg-muted">
                         <span className="truncate text-fg">{name(voter)}</span>
                         <span className="text-fg-subtle">→</span>
-                        <span className={cn('truncate', result.spyIds.includes(target) && 'text-violet')}>{name(target)}</span>
+                        <span className={cn('truncate', result.spyIds.includes(target) && 'text-spy')}>{name(target)}</span>
                       </li>
                     ))}
                   </ul>

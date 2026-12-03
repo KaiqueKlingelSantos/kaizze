@@ -25,9 +25,9 @@ export const toast = {
 };
 
 const icons = {
-  info: <Info className="size-4 text-ink-text/70" />,
-  success: <CheckCircle2 className="size-4 text-[#1f7a52]" />,
-  error: <AlertCircle className="size-4 text-danger-fill" />,
+  info: <Info className="size-4 text-brand-light" />,
+  success: <CheckCircle2 className="size-4 text-ok" />,
+  error: <AlertCircle className="size-4 text-danger" />,
 };
 
 export function Toaster() {

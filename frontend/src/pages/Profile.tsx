@@ -225,7 +225,7 @@ export default function Profile() {
                             </td>
                             <td className="py-3 pr-4">{m.locationName}</td>
                             <td className="py-3 pr-4">
-                              <Tag tone={m.wasSpy ? 'violet' : 'signal'}>{m.wasSpy ? 'Espião' : 'Investigador'}</Tag>
+                              <Tag tone={m.wasSpy ? 'spy' : 'signal'}>{m.wasSpy ? 'Espião' : 'Investigador'}</Tag>
                             </td>
                             <td className="py-3 pr-4">
                               <span className={m.won ? 'text-ok' : 'text-fg-subtle'}>{m.won ? 'Vitória' : 'Derrota'}</span>
@@ -350,12 +350,12 @@ function BalancePanel() {
       <h3 className="text-[17px]">Equilíbrio do jogo · últimos {b.days} dias</h3>
       <p className="mt-1 text-[13px] text-fg-subtle">{b.matches} partidas no servidor · duração média {formatDuration(b.avgDurationSec)}</p>
       <div className="mt-4 flex h-4 overflow-hidden rounded-full">
-        <div className="bg-paper" style={{ width: `${inv}%` }} />
-        <div className="flex-1 bg-violet" />
+        <div className="bg-brand-light" style={{ width: `${inv}%` }} />
+        <div className="flex-1 bg-spy" />
       </div>
       <div className="mt-2 flex justify-between text-[13px] font-semibold">
         <span className="text-fg">Investigadores {inv}%</span>
-        <span className="text-violet">Espiões {100 - inv}%</span>
+        <span className="text-spy">Espiões {100 - inv}%</span>
       </div>
     </Panel>
   );

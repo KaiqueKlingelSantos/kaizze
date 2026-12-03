@@ -26,13 +26,13 @@ export function Tag({
   className,
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'signal' | 'violet' | 'ok' | 'warn' | 'danger';
+  tone?: 'neutral' | 'signal' | 'spy' | 'ok' | 'warn' | 'danger';
   className?: string;
 }) {
   const tones = {
     neutral: 'text-fg-muted border-paper/20',
     signal: 'text-fg border-paper/40',
-    violet: 'text-violet border-violet/40',
+    spy: 'text-spy border-spy/40',
     ok: 'text-ok border-ok/35',
     warn: 'text-warn border-warn/40',
     danger: 'text-danger border-danger/45',
@@ -124,7 +124,7 @@ export function Switch({
       <span
         className={cn(
           'absolute top-[2px] size-4 rounded-full shadow transition-[left] duration-200 ease-[var(--ease-out-quart)]',
-          checked ? 'bg-on-brand' : 'bg-paper',
+          checked ? 'bg-on-brand' : 'bg-fg-muted',
           checked ? 'left-[18px]' : 'left-[2px]',
         )}
       />
@@ -194,7 +194,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             'h-9 flex-1 rounded-[6px] px-3 text-[14px] font-medium transition-colors',
-            value === o.value ? 'bg-paper text-ink-text' : 'text-fg-muted hover:text-fg',
+            value === o.value ? 'bg-brand text-on-brand' : 'text-fg-muted hover:text-fg',
           )}
         >
           {o.label}

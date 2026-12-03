@@ -8,16 +8,16 @@ type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
   // Botões de jogo: cor sólida com "degrau" inferior que afunda ao clicar.
-  // Amarelo KAIZZE: a ação principal da tela (uma por tela).
+  // Violeta KAIZZE: a ação principal da tela (uma por tela).
   primary:
-    'bg-brand text-on-brand shadow-[0_3px_0_var(--color-brand-deep)] hover:bg-[#ffd066] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-brand-deep)] disabled:shadow-none',
-  // Alternativa: contorno de papel sobre a noite.
+    'bg-brand text-on-brand shadow-[0_3px_0_var(--color-brand-deep)] hover:bg-[#7a6af2] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-brand-deep)] disabled:shadow-none',
+  // Alternativa: contorno claro sobre a noite.
   secondary:
-    'bg-ink-950/40 text-fg shadow-[inset_0_0_0_1px_rgb(236_228_211/0.24)] hover:bg-paper/[0.07] hover:shadow-[inset_0_0_0_1px_rgb(236_228_211/0.4)] active:scale-[0.97]',
+    'bg-ink-950/40 text-fg shadow-[inset_0_0_0_1px_rgb(237_240_251/0.24)] hover:bg-paper/[0.07] hover:shadow-[inset_0_0_0_1px_rgb(237_240_251/0.4)] active:scale-[0.97]',
   ghost: 'text-fg-muted hover:text-fg hover:bg-paper/[0.06] active:scale-[0.97]',
-  // Ultravioleta: jogada secreta (espião).
+  // Magenta: jogada secreta (espião).
   signal:
-    'bg-violet-fill text-white shadow-[0_3px_0_var(--color-violet-deep)] hover:bg-[#7a6af2] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-violet-deep)] disabled:shadow-none',
+    'bg-spy-fill text-white shadow-[0_3px_0_var(--color-spy-deep)] hover:bg-[#c940a9] active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-spy-deep)] disabled:shadow-none',
   // Lacre: acusar, votar, sair.
   danger:
     'bg-danger-fill text-white shadow-[0_3px_0_#8f2328] hover:bg-[#cf3d43] active:translate-y-[2px] active:shadow-[0_1px_0_#8f2328] disabled:shadow-none',

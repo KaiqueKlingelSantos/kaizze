@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { introAfterPhase, type IntroCopy } from '@/components/game/PhaseIntro';
 
-const caught: IntroCopy = { title: 'Espião descoberto!', subtitle: 'Gabi tem 30 segundos', tone: 'violet' };
+const caught: IntroCopy = { title: 'Espião descoberto!', subtitle: 'Gabi tem 30 segundos', tone: 'spy' };
 
 describe('vinheta de troca de fase', () => {
   it('não aparece no primeiro carregamento da sala', () => {

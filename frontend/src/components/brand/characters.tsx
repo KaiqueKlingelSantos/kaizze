@@ -526,7 +526,7 @@ const RAW: Record<AvatarId | 'agente', Character> = {
         <rect x="18" y="20.5" width="28" height="4.4" fill="#C2343A" />
         <rect x="34.5" y="20.5" width="11.5" height="4.4" fill="#8E252B" />
         <path d="M20.5 34.5H43.5V37C43.5 40 41 41.5 38.5 41.5C35.5 41.5 33.5 39.6 32 37.6C30.5 39.6 28.5 41.5 25.5 41.5C23 41.5 20.5 40 20.5 37Z" fill="#070C0D" />
-        <path d="M23 35.6L26.6 36.6M41 35.6L37.4 36.6" stroke="#ECE4D3" strokeOpacity=".85" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M23 35.6L26.6 36.6M41 35.6L37.4 36.6" stroke="#EDF0FB" strokeOpacity=".85" strokeWidth="1.2" strokeLinecap="round" />
         <path d="M29 46.2H35" stroke="#33474D" strokeWidth="1.3" strokeLinecap="round" />
       </>
     ),

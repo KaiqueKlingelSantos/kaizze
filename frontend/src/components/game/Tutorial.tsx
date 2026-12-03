@@ -76,7 +76,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
               <div key={k} className="kz-idle relative" style={{ animationDelay: `${k * 0.3}s` }}>
                 <Avatar id={a} size={a === 'agente' && step.art.length > 1 ? 84 : 72} />
                 {k === step.art.length - 1 && step.badge && (
-                  <span className="absolute -right-3 -top-3 grid min-w-8 place-items-center rounded-[8px] rounded-bl-[2px] bg-paper px-2 py-1 font-display font-extrabold text-ink-text">
+                  <span className="absolute -right-3 -top-3 grid min-w-8 place-items-center rounded-[8px] rounded-bl-[2px] bg-brand px-2 py-1 font-display font-extrabold text-on-brand">
                     {step.badge}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
       <div className="mt-6 flex items-center justify-between">
         <div className="flex gap-1.5">
           {STEPS.map((_, k) => (
-            <span key={k} className={cn('h-2 rounded-full transition-[width,background-color] duration-200', k === i ? 'w-6 bg-paper' : 'w-2 bg-paper/20')} />
+            <span key={k} className={cn('h-2 rounded-full transition-[width,background-color] duration-200', k === i ? 'w-6 bg-brand-light' : 'w-2 bg-paper/20')} />
           ))}
         </div>
         <div className="flex gap-2">

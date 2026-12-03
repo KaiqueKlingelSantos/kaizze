@@ -61,7 +61,7 @@ export function Character({
   const playerColor = usePlayerColor(playerId);
   const ring = {
     idle: 'ring-transparent',
-    asking: 'ring-paper shadow-[0_0_0_7px_rgb(236_228_211/0.18)]',
+    asking: 'ring-brand-light shadow-[0_0_0_7px_rgb(163_150_255/0.22)]',
     answering: 'ring-paper/55',
     selected: 'ring-danger shadow-[0_0_0_7px_rgb(255_122_125/0.22)]',
     away: 'ring-transparent',
@@ -147,8 +147,8 @@ export function Character({
         </motion.div>
       </div>
       {label && (
-        // Placa de identificação: papel com a faixa na cor do jogador.
-        <div className="mt-2 flex max-w-[132px] items-stretch overflow-hidden rounded-[3px] bg-paper text-ink-text shadow-[0_2px_0_rgb(6_10_28/0.45)]">
+        // Placa de identificação: faixa na cor do jogador.
+        <div className="mt-2 flex max-w-[132px] items-stretch overflow-hidden rounded-[3px] bg-ink-800 text-fg ring-1 ring-[var(--line-strong)] shadow-[0_2px_0_rgb(6_10_28/0.45)]">
           {playerColor && <span aria-hidden className="w-1.5 shrink-0" style={{ background: playerColor }} />}
           <span className="truncate px-2 py-0.5 text-center text-[13px] font-bold">{label}</span>
         </div>
@@ -180,14 +180,14 @@ export function Bubble({
   color,
 }: {
   children: ReactNode;
-  tone?: 'warn' | 'signal' | 'violet' | 'danger' | 'ok';
+  tone?: 'warn' | 'signal' | 'spy' | 'danger' | 'ok';
   /** Cor do jogador: substitui o tom (texto sempre escuro por cima). */
   color?: string;
 }) {
   const tones = {
-    warn: 'bg-paper text-ink-text',
-    signal: 'bg-paper text-ink-text',
-    violet: 'bg-violet-fill text-white',
+    warn: 'bg-warn text-ink-text',
+    signal: 'bg-brand text-on-brand',
+    spy: 'bg-spy-fill text-white',
     danger: 'bg-danger-fill text-white',
     ok: 'bg-ok text-ink-950',
   } as const;

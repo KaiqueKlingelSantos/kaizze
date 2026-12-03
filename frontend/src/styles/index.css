@@ -5,8 +5,8 @@
  * KAIZZE — "Modern Social Mystery"
  * Uma cidade que não dorme, vista da sala de interrogatório.
  * Cada cor tem uma função (ver DESIGN.md):
- *   noite = fundo e superfícies · papel = texto e documentos
- *   amarelo = marca e ação principal · ultravioleta = segredo/espião
+ *   noite = fundo, superfícies e documentos · branco frio = texto
+ *   violeta = marca e ação principal · magenta = segredo/espião
  *   lacre = acusação, voto, erro · verde = confirmado · cor do jogador = identidade
  */
 @theme {
@@ -23,32 +23,37 @@
   --color-ink-700: #1e2a5c;
   --color-ink-600: #2a3870;
 
-  /* Texto: o próprio papel. */
-  --color-fg: #ece4d3;
-  --color-fg-muted: #b3bad9;
-  --color-fg-subtle: #959ec6;
+  /* Texto: branco frio da noite. */
+  --color-fg: #edf0fb;
+  --color-fg-muted: #b8bfdc;
+  --color-fg-subtle: #979fc6;
 
-  /* Documentos do jogo (carta, código da sala, placas, avisos). */
-  --color-paper: #ece4d3;
-  --color-paper-dim: #d6ccb8;
-  --color-ink-text: #13262b;
+  /* "paper" = luz fria: texto forte, contornos e realces sobre a noite. */
+  --color-paper: #edf0fb;
+  --color-paper-dim: #c6cce6;
+  --color-ink-text: #0c1433;
 
-  /* Amarelo KAIZZE: marca e um botão principal por tela. */
-  --color-brand: #ffc547;
-  --color-brand-deep: #d99a1e;
-  --color-on-brand: #1a1405;
+  /* Documentos do jogo (carta, pasta da mesa, placas): superfícies da noite com borda violeta. */
+  --color-doc: #161f4a;
+  --color-doc-edge: #3b3a8c;
 
-  /* "signal" = destaque/realce; aponta para o amarelo da marca. */
-  --color-signal: #ffc547;
-  --color-signal-deep: #d99a1e;
-  --color-signal-soft: #ffc54724;
-  --color-signal-fill: #ffc547;
+  /* Violeta KAIZZE: marca e um botão principal por tela. */
+  --color-brand: #6a58ee;
+  --color-brand-deep: #4b3bc0;
+  --color-brand-light: #a396ff;
+  --color-on-brand: #ffffff;
 
-  /* Ultravioleta = segredo. Lacre = acusação. */
-  --color-violet: #a396ff;
-  --color-violet-deep: #4b3bc0;
-  --color-violet-soft: #a396ff24;
-  --color-violet-fill: #6a58ee;
+  /* "signal" = destaque/realce; aponta para o violeta da marca. */
+  --color-signal: #a396ff;
+  --color-signal-deep: #6a58ee;
+  --color-signal-soft: #a396ff24;
+  --color-signal-fill: #6a58ee;
+
+  /* Magenta = segredo (espião). Lacre = acusação. */
+  --color-spy: #f38ad9;
+  --color-spy-deep: #8e2a77;
+  --color-spy-soft: #f38ad924;
+  --color-spy-fill: #b8309a;
   --color-danger: #ff7a7d;
   --color-danger-fill: #c2343a;
   --color-ok: #4cc38a;
@@ -124,7 +129,7 @@
   }
 
   ::selection {
-    background: rgb(255 197 71 / 0.35);
+    background: rgb(106 88 238 / 0.45);
     color: var(--color-fg);
   }
 
@@ -149,7 +154,7 @@
 @keyframes kz-window { 0%, 92%, 100% { opacity: 0.85; } 94%, 98% { opacity: 0.05; } }
 @keyframes kz-blink { 0%, 60%, 100% { opacity: 1; } 70%, 90% { opacity: 0.15; } }
 @keyframes kz-beam { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
-@keyframes kz-ufo { from { transform: translate(-160px, 170px); } to { transform: translate(1760px, 90px); } }
+@keyframes kz-ufo { from { transform: translate(-160px, 74px); } to { transform: translate(1760px, 34px); } }
 @keyframes kz-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes kz-ray { 0%, 100% { opacity: 0; } 40%, 60% { opacity: 1; } }
 @keyframes kz-rain { from { transform: translateY(-40px); } to { transform: translateY(460px); } }
@@ -189,8 +194,8 @@
 .kz-lite .kz-confetti { display: none; }
 @media (prefers-reduced-motion: reduce) { .kz-confetti { display: none; } }
 /* Sem movimento, a nave fica parada no céu à direita (senão voltaria ao canto superior esquerdo). */
-.kz-lite .kz-ufo { animation: none !important; transform: translate(1440px, 100px); }
-@media (prefers-reduced-motion: reduce) { .kz-ufo { animation: none !important; transform: translate(1440px, 100px); } }
+.kz-lite .kz-ufo { animation: none !important; transform: translate(1440px, 44px); }
+@media (prefers-reduced-motion: reduce) { .kz-ufo { animation: none !important; transform: translate(1440px, 44px); } }
 
 .kz-curtain-l, .kz-curtain-r { animation: kz-sway 8s ease-in-out infinite; transform-origin: top; transform-box: fill-box; }
 
@@ -231,12 +236,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Documento do jogo: papel sobre a mesa. */
+  /* Documento do jogo: superfície da noite com borda violeta, sobre a mesa. */
   .doc {
-    background: var(--color-paper);
-    color: var(--color-ink-text);
+    background: var(--color-doc);
+    color: var(--color-fg);
     border-radius: var(--radius-doc);
-    box-shadow: 0 1px 0 var(--color-paper-dim), 0 18px 30px -18px rgb(0 0 0 / 0.75);
+    box-shadow: inset 0 0 0 1px var(--color-doc-edge), 0 18px 30px -18px rgb(0 0 0 / 0.75);
   }
 
   .hairline {
@@ -249,7 +254,7 @@
 
   /* Tarja de censura. */
   .redact {
-    background: var(--color-violet-fill);
+    background: var(--color-fg-subtle);
     color: transparent;
     border-radius: 2px;
     user-select: none;
