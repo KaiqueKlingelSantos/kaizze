@@ -16,6 +16,17 @@ const TONES = {
 } as const;
 
 /**
+ * O que a vinheta faz quando a fase muda: `null` = nada muda (primeiro
+ * carregamento ou mesma fase); `{ show }` = mostra `show`, ou esconde se for
+ * `null`. Esconder importa: se a fase muda de novo antes da vinheta sumir para
+ * uma fase sem vinheta, a anterior não pode ficar presa na tela.
+ */
+export function introAfterPhase(previous: Phase | null, phase: Phase, copy: IntroCopy | null): { show: IntroCopy | null } | null {
+  if (previous === null || previous === phase) return null;
+  return { show: copy };
+}
+
+/**
  * Vinheta cinematográfica exibida quando a fase da partida muda.
  * Não bloqueia cliques e some sozinha em ~1,8 s.
  */
@@ -24,10 +35,14 @@ export function PhaseIntro({ phase, copy, onShow }: { phase: Phase; copy: IntroC
   const [shown, setShown] = useState<(IntroCopy & { key: number }) | null>(null);
 
   useEffect(() => {
-    const changed = previous.current !== null && previous.current !== phase;
+    const next = introAfterPhase(previous.current, phase, copy);
     previous.current = phase;
-    if (!changed || !copy) return;
-    setShown({ ...copy, key: Date.now() });
+    if (!next) return;
+    if (!next.show) {
+      setShown(null);
+      return;
+    }
+    setShown({ ...next.show, key: Date.now() });
     onShow?.();
     const t = window.setTimeout(() => setShown(null), 1800);
     return () => window.clearTimeout(t);
