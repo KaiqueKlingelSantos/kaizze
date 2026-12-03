@@ -1,14 +1,11 @@
+import { useMemo } from 'react';
 import { assignPlayerColors } from '@/lib/playerColor';
 import { useGame } from '@/store/game';
 
-let memory: Record<string, string> = {};
-
-/** Cores da sala atual, estáveis enquanto o jogador continua no cliente. */
+/** Cores da sala atual; as mesmas em todos os clientes (ver assignPlayerColors). */
 export function usePlayerColors(): Record<string, string> {
   const players = useGame((s) => s.state?.players);
-  if (!players) return {};
-  memory = assignPlayerColors(players, memory);
-  return memory;
+  return useMemo(() => (players ? assignPlayerColors(players) : {}), [players]);
 }
 
 /** Cor de um jogador da sala atual. */

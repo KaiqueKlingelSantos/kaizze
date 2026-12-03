@@ -37,10 +37,10 @@ Cada cor tem **um** trabalho. Quando uma cor aparece fora da sua função, a tel
 | `ink-text` | `#13262b` | Texto sobre papel; cor da tarja |
 | `brand` | `#ffc547` | **Marca e a ação principal.** Um botão amarelo por tela |
 | `violet` / `violet-fill` | `#a396ff` / `#6a58ee` | **Segredo:** o que é do espião (papel, palpite, jogada secreta) |
-| `danger` / `danger-fill` | `#ff7a7d` / `#c2343a` | **Lacre:** acusar, votar, expulsar, erro, relógio nos últimos 10 s |
+| `danger` / `danger-fill` | `#ff7a7d` / `#c2343a` | **Lacre:** acusar, votar, expulsar, erro, relógio nos últimos 30 s (vez de perguntar: 10 s) |
 | `ok` | `#4cc38a` | Confirmado, conectado, vitória dos investigadores |
 | `warn` | `#ffb547` | Atenção (relógio no último minuto) |
-| Cor do jogador | `usePlayerColor(id)` | Identidade: faixa da placa, nome no chat e no histórico, linha de pergunta |
+| Cor do jogador | `usePlayerColor(id)` | Identidade: faixa da placa, nome no chat e no histórico, linha de pergunta. Calculada só da lista atual (cor preferida pelo id, colisão resolvida por ordem de entrada), então todos os clientes veem a mesma cor |
 
 Regras:
 
@@ -75,7 +75,7 @@ Uma família, **Archivo** (variável, com eixo de largura), hospedada no própri
 | Botões | automático | peso 600, largura 92 % |
 | Código da sala, relógio, placar | `.font-code` | largura 125 %, algarismos tabulares |
 
-Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Nenhum texto fica abaixo de 12,5 px. Linhas de texto corrido têm até cerca de 70 caracteres (`max-w-[60ch]`). Títulos usam caixa de frase e uma cor só, sem palavra destacada.
+Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Texto corrido e controles ficam em 12,5 px ou mais; legendas curtas de placas, selos e contadores usam 12 px (e três casos de 11–11,5 px em placas pequenas). Linhas de texto corrido têm até cerca de 70 caracteres (`max-w-[60ch]`). Títulos usam caixa de frase e uma cor só, sem palavra destacada.
 
 ## Sistema
 
@@ -95,7 +95,7 @@ Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Nen
 | `CaseCard` / `TarjaText` | `components/game/CaseCard.tsx` | Documento girado −1,4°, com carimbo CONFIDENCIAL / SEM ACESSO. `TarjaText` é a tarja que se levanta (550 ms, `cubic-bezier(.65,0,.35,1)`) |
 | `RoleCardFace` / `RoleCardBack` / `RolePeek` | `components/game/RoleCard.tsx` | Carta de papel com foto do local. O espião vê a tarja fixa sobre "Local desconhecido"; o investigador vê a tarja subir após 380 ms. `data-testid="location-name"` |
 | `TableScene` / `Character` | `components/game/` | Mesa, luz que segue quem pergunta, pasta central com o relógio. Placa de papel com faixa na cor do jogador |
-| `Timer` / `CountdownBar` | `components/game/Timer.tsx` | Só linha e número (`font-code`). Papel, depois `warn` e, nos últimos 10 s, `danger`. `role="timer"` |
+| `Timer` / `CountdownBar` | `components/game/Timer.tsx` | Só linha e número (`font-code`). Papel, depois `warn` no último minuto e `danger` nos últimos 30 s; o relógio da vez (pasta da mesa) e a `CountdownBar` ficam vermelhos nos últimos 10 s. `role="timer"` |
 | `ReactionGlyph` / `ReactionBar` | `components/game/` | Ícones da marca dentro de um selo na cor do jogador, sem emoji |
 | `WaxSeal` | `VotingScreen` | Lacre de cera com martelo; marca "Voto registrado" |
 | `LocationsPanel` | `components/game/` | Lista em texto, duas colunas; riscar usa `line-through decoration-danger`; o palpite do espião usa a mira violeta |
@@ -123,7 +123,7 @@ O movimento existe para **mostrar o que mudou** ou **dar vida ao cenário**, nun
 - **Celular primeiro, testado em 320 px.** Nenhuma tela pode criar rolagem lateral; `html { overflow-x: clip }` é a rede de segurança, não a solução.
 - **Início no celular:** título, carta do caso, botões, texto e chips, nessa ordem. No desktop, título e carta lado a lado.
 - **Partida no celular:** a mesa ocupa a largura toda, a pasta central tem `w-[78%]` e o painel de locais/chat/histórico vira abas abaixo. No desktop, a mesa fica à esquerda e o painel lateral (relógio, papel, locais) à direita.
-- **Sala de espera:** a régua de altura só aparece a partir de `sm`; no celular os jogadores viram lista.
+- **Sala de espera:** os rótulos da régua de altura só aparecem a partir de `sm`; no celular os personagens quebram em linhas, mantendo a fila.
 - **Carimbos e selos** usam posição diferente no celular (`left-[30%]`/`left-[34%]`) para não sair da tela.
 - Alturas usam `100dvh`, não `100vh`.
 
@@ -145,7 +145,7 @@ Avaliação do redesign no branch `redesign`, em 03/12/2026.
 |---|---|---|
 | Identidade própria | 9 | Cidade de noite, documento e tarja aparecem do início ao cartão de compartilhar. O logo "K" com tarja vira selo do envelope. Nenhum componente parece de kit pronto. |
 | Coerência do sistema | 8,5 | Uma família, três raios por hierarquia e cores com função única. Uma varredura trocou `white/` por `paper/`, `font-mono` por `font-code` e removeu `backdrop-blur` de todas as telas secundárias. Ainda há alguns hex soltos em estados de hover dos botões. |
-| Hierarquia e clareza | 8,5 | Um CTA amarelo por tela (o "Jogar" do cabeçalho virou secundário no perfil). Pasta central da mesa diz de quem é a vez. Relógio muda de cor em 1 min e 10 s. |
+| Hierarquia e clareza | 8,5 | Um CTA amarelo por tela (o "Jogar" do cabeçalho virou secundário no perfil). Pasta central da mesa diz de quem é a vez. Relógio muda de cor em 1 min e 30 s; o da vez, em 10 s. |
 | Mobile | 8,5 | Varredura de 320 a 1440 px em `/` e `/jogar` e capturas da partida em 320/375/1280 sem rolagem lateral. Alvos de 44 px na partida. A régua da sala de espera some no celular, o que é uma perda aceita. |
 | Acessibilidade | 8,5 | Os dois E2E com axe passam com 0 violações graves ou críticas. Contraste AA em todos os pares e AAA no texto. `role="timer"`, `aria-pressed` nos toggles, `aria-label` nas reações, foco em papel visível. |
 | Movimento | 8,5 | Quatro momentos assinados; o resto é cenário lento. Medido: 0 animações infinitas com movimento reduzido. Transições com propriedades declaradas. |

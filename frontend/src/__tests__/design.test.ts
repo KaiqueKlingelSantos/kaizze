@@ -20,3 +20,15 @@ describe('contraste dos tokens', () => {
   it('texto sobre o amarelo da marca', () => expect(contrast(token('on-brand'), token('brand'))).toBeGreaterThanOrEqual(4.5));
   it.each(['violet-fill', 'danger-fill'])('branco sobre %s', (t) => expect(contrast('#ffffff', token(t))).toBeGreaterThanOrEqual(4.5));
 });
+
+describe('nave com movimento reduzido', () => {
+  // Sem animação, a nave voltaria para translate(0,0): um pedaço no canto superior esquerdo.
+  const rest = /\.kz-ufo\s*\{[^}]*animation:\s*none[^}]*transform:\s*translate\(/;
+  it('para numa posição de descanso no céu quando o sistema pede menos movimento', () => {
+    const blocks = css.split('@media (prefers-reduced-motion: reduce)').slice(1).map((b) => b.slice(0, b.indexOf('}\n')+1));
+    expect(blocks.some((b) => rest.test(b))).toBe(true);
+  });
+  it('para numa posição de descanso no modo leve', () => {
+    expect(css).toMatch(/\.kz-lite \.kz-ufo\s*\{[^}]*animation:\s*none[^}]*transform:\s*translate\(/);
+  });
+});

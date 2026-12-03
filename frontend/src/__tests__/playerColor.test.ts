@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrast } from '@/lib/contrast';
-import { PLAYER_COLORS, assignPlayerColors } from '@/lib/playerColor';
+import { PLAYER_COLORS, assignPlayerColors, preferredPlayerColor } from '@/lib/playerColor';
 
 const p = (id: string, joinedAt: number) => ({ id, joinedAt });
 
@@ -11,26 +11,38 @@ describe('cor do jogador', () => {
     expect(new Set(colors).size).toBe(10);
   });
 
-  it('segue a ordem de entrada, não a ordem da lista', () => {
-    const a = assignPlayerColors([p('b', 2), p('a', 1), p('c', 3)]);
-    expect(a).toEqual({ a: PLAYER_COLORS[0], b: PLAYER_COLORS[1], c: PLAYER_COLORS[2] });
+  it('mesmo conjunto de jogadores, em qualquer ordem, dá as mesmas cores', () => {
+    const room = [p('b', 2), p('a', 1), p('c', 3), p('m', 3)];
+    expect(assignPlayerColors([...room].reverse())).toEqual(assignPlayerColors(room));
   });
 
-  it('empate no horário de entrada desempata pelo id', () => {
-    expect(assignPlayerColors([p('z', 5), p('m', 5)])).toEqual({ m: PLAYER_COLORS[0], z: PLAYER_COLORS[1] });
+  it('cliente que viu alguém sair e cliente que chegou depois concordam (sem memória)', () => {
+    // Sala A, B, C, D → B sai → E entra. Quem estava desde o início e quem
+    // abriu a aba agora calculam só a partir da lista atual.
+    const before = assignPlayerColors([p('A', 1), p('B', 2), p('C', 3), p('D', 4)]);
+    const now = assignPlayerColors([p('A', 1), p('C', 3), p('D', 4), p('E', 5)]);
+    for (const id of ['A', 'C', 'D']) expect(now[id]).toBe(before[id]);
   });
 
-  it('quem sai não muda a cor de quem fica; quem entra pega a menor cor livre', () => {
-    const first = assignPlayerColors([p('a', 1), p('b', 2), p('c', 3)]);
-    const after = assignPlayerColors([p('b', 2), p('c', 3), p('d', 4)], first);
-    expect(after.b).toBe(first.b);
-    expect(after.c).toBe(first.c);
-    expect(after.d).toBe(PLAYER_COLORS[0]);
+  it('quem ficou com a cor preferida não muda quando qualquer outro sai', () => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    for (let round = 0; round < 300; round++) {
+      const size = 2 + Math.floor(rnd() * 9);
+      const room = Array.from({ length: size }, (_, i) => p(Math.floor(rnd() * 1e9).toString(36), i));
+      const full = assignPlayerColors(room);
+      const gone = room[Math.floor(rnd() * size)]!;
+      const after = assignPlayerColors(room.filter((x) => x !== gone));
+      for (const x of room) {
+        if (x === gone || full[x.id] !== preferredPlayerColor(x.id)) continue;
+        expect(after[x.id]).toBe(full[x.id]);
+      }
+    }
   });
 
   it('desconectar ou virar anfitrião não muda a cor', () => {
     const first = assignPlayerColors([p('a', 1), p('b', 2)]);
-    expect(assignPlayerColors([{ ...p('b', 2), connected: false }, { ...p('a', 1), isHost: true }], first)).toEqual(first);
+    expect(assignPlayerColors([{ ...p('b', 2), connected: false }, { ...p('a', 1), isHost: true }])).toEqual(first);
   });
 
   it.each(PLAYER_COLORS)('%s legível sobre a superfície', (c) => {
