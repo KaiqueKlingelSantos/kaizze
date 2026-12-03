@@ -1,48 +1,62 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
-@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/archivo/wdth.css';
 
 /*
- * KAIZZE — sistema visual
- * Noite azul-marinho, cores sólidas de jogo, botões com relevo e
- * personagens ilustrados. Azul elétrico = ação; violeta = espião.
+ * KAIZZE — "Modern Social Mystery"
+ * Uma cidade que não dorme, vista da sala de interrogatório.
+ * Cada cor tem uma função (ver DESIGN.md):
+ *   noite = fundo e superfícies · papel = texto e documentos
+ *   amarelo = marca e ação principal · ultravioleta = segredo/espião
+ *   lacre = acusação, voto, erro · verde = confirmado · cor do jogador = identidade
  */
 @theme {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
-  --font-display: 'Rubik Variable', 'Geist Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-display);
 
-  --color-ink-950: #0a0e1d;
-  --color-ink-900: #10162b;
-  --color-ink-850: #141b33;
-  --color-ink-800: #19213d;
-  --color-ink-700: #222c4f;
-  --color-ink-600: #2e3a63;
+  /* Noite: céu, fundo e superfícies em alturas. */
+  --color-ink-950: #0c1433;
+  --color-ink-900: #111a3d;
+  --color-ink-850: #141e45;
+  --color-ink-800: #1a2550;
+  --color-ink-700: #1e2a5c;
+  --color-ink-600: #2a3870;
 
-  --color-fg: #e8eaf0;
-  --color-fg-muted: #a3abc4;
-  --color-fg-subtle: #8189a7;
+  /* Texto: o próprio papel. */
+  --color-fg: #ece4d3;
+  --color-fg-muted: #b3bad9;
+  --color-fg-subtle: #959ec6;
 
-  --color-paper: #e9e5da;
-  --color-paper-dim: #c9c4b6;
+  /* Documentos do jogo (carta, código da sala, placas, avisos). */
+  --color-paper: #ece4d3;
+  --color-paper-dim: #d6ccb8;
+  --color-ink-text: #13262b;
 
-  --color-signal: #4f7dff;
-  --color-signal-deep: #2f56d6;
-  --color-signal-soft: #4f7dff24;
-  /* Preenchimentos com texto branco por cima (contraste ≥ 4,5:1). */
-  --color-signal-fill: #3268ff;
-  --color-violet-fill: #7c52ff;
-  --color-danger-fill: #d33445;
-  --color-violet: #9b7bff;
-  --color-violet-deep: #6f4fe0;
-  --color-violet-soft: #9b7bff24;
-  --color-ok: #3ccf8e;
-  --color-warn: #ffc547;
-  --color-danger: #ff5d6c;
+  /* Amarelo KAIZZE: marca e um botão principal por tela. */
+  --color-brand: #ffc547;
+  --color-brand-deep: #d99a1e;
+  --color-on-brand: #1a1405;
 
-  --radius-card: 20px;
+  /* "signal" = destaque/realce; aponta para o amarelo da marca. */
+  --color-signal: #ffc547;
+  --color-signal-deep: #d99a1e;
+  --color-signal-soft: #ffc54724;
+  --color-signal-fill: #ffc547;
+
+  /* Ultravioleta = segredo. Lacre = acusação. */
+  --color-violet: #a396ff;
+  --color-violet-deep: #4b3bc0;
+  --color-violet-soft: #a396ff24;
+  --color-violet-fill: #6a58ee;
+  --color-danger: #ff7a7d;
+  --color-danger-fill: #c2343a;
+  --color-ok: #4cc38a;
+  --color-warn: #ffb547;
+
+  --radius-card: 6px;
+  --radius-control: 8px;
+  --radius-doc: 3px;
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
@@ -67,8 +81,8 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --line: rgb(255 255 255 / 0.07);
-    --line-strong: rgb(255 255 255 / 0.12);
+    --line: rgb(236 228 211 / 0.09);
+    --line-strong: rgb(236 228 211 / 0.16);
   }
 
   html {
@@ -82,19 +96,8 @@
   body {
     min-height: 100dvh;
     background-color: var(--color-ink-950);
-    /* Céu estrelado discreto — combina com os ETs e não compete com o conteúdo. */
-    background-image:
-      radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.35), transparent 60%),
-      radial-gradient(1px 1px at 72% 9%, rgb(255 255 255 / 0.25), transparent 60%),
-      radial-gradient(1.5px 1.5px at 38% 62%, rgb(255 255 255 / 0.18), transparent 60%),
-      radial-gradient(1px 1px at 86% 48%, rgb(255 255 255 / 0.3), transparent 60%),
-      radial-gradient(1px 1px at 22% 86%, rgb(255 255 255 / 0.22), transparent 60%),
-      radial-gradient(1.5px 1.5px at 58% 32%, rgb(255 255 255 / 0.15), transparent 60%);
-    background-size: 520px 520px;
-    background-attachment: fixed;
     color: var(--color-fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -103,8 +106,9 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    font-stretch: 72%;
+    letter-spacing: -0.005em;
   }
 
   /* Camada própria do app: cenários com z-index negativo ficam acima do fundo do body. */
@@ -115,14 +119,14 @@
   }
 
   ::selection {
-    background: rgb(91 140 255 / 0.35);
-    color: white;
+    background: rgb(255 197 71 / 0.35);
+    color: var(--color-fg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-signal);
+    outline: 2px solid var(--color-paper);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 4px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -188,7 +192,6 @@
     background: var(--color-ink-850);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-card);
-    box-shadow: 0 4px 0 rgb(4 6 14 / 0.55);
   }
 
   .surface-flat {
@@ -204,8 +207,27 @@
     color: var(--color-fg-muted);
   }
 
+  /* Manchete: Archivo condensada e pesada. */
   .font-display {
     font-family: var(--font-display);
+    font-stretch: 72%;
+  }
+
+  /* Código da sala e etiquetas de evidência: Archivo expandida, algarismos tabulares. */
+  .font-code {
+    font-family: var(--font-sans);
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Documento do jogo: papel sobre a mesa. */
+  .doc {
+    background: var(--color-paper);
+    color: var(--color-ink-text);
+    border-radius: var(--radius-doc);
+    box-shadow: 0 1px 0 var(--color-paper-dim), 0 18px 30px -18px rgb(0 0 0 / 0.75);
   }
 
   .hairline {
@@ -218,9 +240,7 @@
 
   /* Tarja de censura. */
   .redact {
-    background:
-      repeating-linear-gradient(135deg, rgb(10 14 29 / 0.35) 0 4px, transparent 4px 9px),
-      var(--color-violet);
+    background: var(--color-violet-fill);
     color: transparent;
     border-radius: 2px;
     user-select: none;
@@ -232,6 +252,12 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-ink-600) transparent;
   }
+}
+
+/* Usos antigos de font-mono viram a Archivo expandida (código, números). */
+.font-mono {
+  font-stretch: 118%;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Cronômetro em alerta: pulso nos últimos 30 s */

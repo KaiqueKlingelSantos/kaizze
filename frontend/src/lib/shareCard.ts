@@ -29,8 +29,8 @@ const SUBTLE = '#6c7699';
 const SIGNAL = '#4f7dff';
 const VIOLET = '#9b7bff';
 const DANGER = '#ff5d6c';
-const DISPLAY = '"Rubik Variable", "Geist Variable", system-ui, sans-serif';
-const SANS = '"Geist Variable", system-ui, sans-serif';
+const DISPLAY = '"Archivo Variable", system-ui, sans-serif';
+const SANS = '"Archivo Variable", system-ui, sans-serif';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -97,8 +97,8 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   const { renderToStaticMarkup } = await import('react-dom/server');
   // Garante as fontes (inclusive acentos) antes de desenhar.
   await Promise.all([
-    document.fonts.load(`900 100px "Rubik Variable"`, 'Investigadores venceram espião ÁÉÍÓÚÃÕÇ'),
-    document.fonts.load(`800 52px "Rubik Variable"`, 'áéíóúãõç'),
+    document.fonts.load(`900 100px "Archivo Variable"`, 'Investigadores venceram espião ÁÉÍÓÚÃÕÇ'),
+    document.fonts.load(`800 52px "Archivo Variable"`, 'áéíóúãõç'),
     document.fonts.load(`600 26px "Geist Variable"`, 'áéíóúãõç'),
     document.fonts.load(`500 30px "Geist Variable"`, 'áéíóúãõç'),
   ]).catch(() => undefined);

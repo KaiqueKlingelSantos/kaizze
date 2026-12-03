@@ -11,10 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.1.0",
-    "@fontsource-variable/geist-mono": "^5.1.0",
-    "@fontsource-variable/rubik": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.1.0",
+    "@fontsource-variable/archivo": "^5.3.0",
     "@kaizze/shared": "*",
     "clsx": "^2.1.1",
     "lucide-react": "^0.460.0",
