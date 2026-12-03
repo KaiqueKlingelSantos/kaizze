@@ -93,6 +93,11 @@
     scroll-behavior: smooth;
   }
 
+  /* Toque rápido: sem a espera do zoom por duplo toque. */
+  button, a, [role='button'] {
+    touch-action: manipulation;
+  }
+
   body {
     min-height: 100dvh;
     background-color: var(--color-ink-950);

@@ -128,7 +128,7 @@ export function RestoreProfile({ onRestored }: { onRestored: (token: string) => 
             setCode(e.target.value);
             setError(null);
           }}
-          placeholder="Código de recuperação"
+          placeholder="Código de recuperação…"
           aria-label="Código de recuperação"
           autoComplete="off"
           spellCheck={false}

@@ -91,7 +91,7 @@ export function ChatPanel({ className, myId }: { className?: string; myId: strin
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={LIMITS.chatMessage.max}
-          placeholder="Mensagem para a sala"
+          placeholder="Mensagem para a sala…"
           aria-label="Mensagem"
           className="h-11 min-w-0 flex-1 rounded-[8px] border border-[var(--line)] bg-ink-950/60 px-3 text-[14px] outline-none placeholder:text-fg-subtle focus:border-paper/60"
         />

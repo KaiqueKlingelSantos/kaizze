@@ -52,7 +52,7 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
     <div className="space-y-6">
       <Field
         label="Apelido"
-        placeholder="Como os outros vão te chamar"
+        placeholder="Como os outros vão te chamar…"
         value={nickname}
         maxLength={LIMITS.nickname.max}
         onChange={(e) => onNickname(e.target.value)}

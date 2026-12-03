@@ -90,7 +90,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
       <div className="mt-6 flex items-center justify-between">
         <div className="flex gap-1.5">
           {STEPS.map((_, k) => (
-            <span key={k} className={cn('h-2 rounded-full transition-all', k === i ? 'w-6 bg-paper' : 'w-2 bg-paper/20')} />
+            <span key={k} className={cn('h-2 rounded-full transition-[width,background-color] duration-200', k === i ? 'w-6 bg-paper' : 'w-2 bg-paper/20')} />
           ))}
         </div>
         <div className="flex gap-2">
