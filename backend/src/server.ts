@@ -90,7 +90,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
   const { io } = attachSocketServer(httpServer, manager, {
     origins,
     maxConnectionsPerIp: env.MAX_CONNECTIONS_PER_IP,
-    trustProxy: env.TRUST_PROXY > 0,
+    trustProxy: env.TRUST_PROXY,
     logger,
     clock,
   });

@@ -20,6 +20,7 @@ import {
 import type { Origin } from '../config/env';
 import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { toPrivateRole, toPublicState } from '../domain/game/serializer';
+import { clientIp } from '../lib/clientIp';
 import { GameError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
 import { RateLimiter } from '../lib/rateLimiter';
@@ -41,7 +42,8 @@ const empty = z.object({}).strict();
 export interface SocketServerOptions {
   origins: Origin[];
   maxConnectionsPerIp: number;
-  trustProxy: boolean;
+  /** Quantos proxies de confiança há na frente do servidor (0 = nenhum). */
+  trustProxy: number;
   logger: Logger;
   clock: Clock;
 }
@@ -95,7 +97,16 @@ export function attachSocketServer(
     join: { capacity: 6, refillPerSecond: 0.2 },
     chat: { capacity: 5, refillPerSecond: 0.5 },
     react: { capacity: 6, refillPerSecond: 1 },
+    // Por IP: reconectar não zera o limite. Cresce com o número de conexões
+    // que um IP pode ter, para caber um grupo inteiro na mesma rede (casa,
+    // escola). Com o padrão de 20 conexões: 20 entradas de uma vez e 1 por
+    // segundo depois; chat 30 e 4/s; reações 30 e 8/s.
+    joinIp: { capacity: opts.maxConnectionsPerIp, refillPerSecond: opts.maxConnectionsPerIp / 20 },
+    chatIp: { capacity: opts.maxConnectionsPerIp * 1.5, refillPerSecond: opts.maxConnectionsPerIp / 5 },
+    reactIp: { capacity: opts.maxConnectionsPerIp * 1.5, refillPerSecond: opts.maxConnectionsPerIp / 2.5 },
   });
+  const ipRule = { join: 'joinIp', chat: 'chatIp', react: 'reactIp' } as const;
+  setInterval(() => limiter.sweep(), 60_000).unref();
   const connectionsPerIp = new Map<string, number>();
 
   let presenceQueued = false;
@@ -110,8 +121,7 @@ export function attachSocketServer(
   setInterval(broadcastPresence, 15_000).unref();
 
   io.use((socket, next) => {
-    const forwarded = opts.trustProxy ? socket.handshake.headers['x-forwarded-for'] : undefined;
-    const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0]?.trim() : undefined) ?? socket.handshake.address;
+    const ip = clientIp(socket.handshake.headers['x-forwarded-for'], socket.handshake.address, opts.trustProxy);
     const count = connectionsPerIp.get(ip) ?? 0;
     if (count >= opts.maxConnectionsPerIp) return next(new Error('too_many_connections'));
     connectionsPerIp.set(ip, count + 1);
@@ -135,7 +145,8 @@ export function attachSocketServer(
       socket.on(event as never, (async (raw: unknown, ack: unknown) => {
         if (typeof ack !== 'function') return;
         const reply = ack as (res: Ack<unknown> | Ack) => void;
-        if (!limiter.take(socket.id, bucket)) {
+        const perIp = bucket === 'action' ? null : ipRule[bucket];
+        if (!limiter.take(socket.id, bucket) || (perIp && !limiter.take(`ip|${socket.data.ip}`, perIp))) {
           return reply({ ok: false, error: { code: 'rate_limited', message: 'Muitas ações em pouco tempo. Aguarde um instante.' } });
         }
         const parsed = schema.safeParse(raw ?? {});
