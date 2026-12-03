@@ -10,3 +10,6 @@ coverage
 
 # Cópia acidental do repositório dentro dele mesmo (ex.: git clone no Codespace)
 /kaizze/
+
+# Cache do Python (scripts das skills)
+__pycache__/
