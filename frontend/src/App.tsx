@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from '@/components/ui/Toast';
+import { WakeNotice } from '@/components/layout/WakeNotice';
 import { connectRealtime } from '@/store/game';
 import Landing from '@/pages/Landing';
 
@@ -29,6 +30,7 @@ export function App() {
   return (
     <BrowserRouter>
       <ScrollManager />
+      <WakeNotice />
       <Suspense fallback={<div className="min-h-dvh" />}>
         <Routes>
           <Route path="/" element={<Landing />} />

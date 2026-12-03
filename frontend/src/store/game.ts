@@ -87,12 +87,16 @@ export function connectRealtime() {
   if (wired) return;
   wired = true;
 
+  // "Reconectando" só faz sentido para quem já esteve conectado nesta visita;
+  // na primeira conexão (servidor acordando) o estado continua "conectando".
+  let everOnline = false;
   socket.on('connect', () => {
+    everOnline = true;
     useGame.setState({ connection: 'online' });
     void resume();
   });
   socket.on('disconnect', () => useGame.setState({ connection: 'reconnecting' }));
-  socket.io.on('reconnect_attempt', () => useGame.setState({ connection: 'reconnecting' }));
+  socket.io.on('reconnect_attempt', () => useGame.setState({ connection: everOnline ? 'reconnecting' : 'connecting' }));
 
   socket.on('room:state', (state) =>
     useGame.setState({ state: normalize(state), clockOffset: state.serverNow - Date.now() }),
