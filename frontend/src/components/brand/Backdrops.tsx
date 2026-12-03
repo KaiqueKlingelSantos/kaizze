@@ -34,9 +34,13 @@ interface Building {
   h: number;
   windows: { x: number; y: number; blink: boolean; delay: number; warm: boolean }[];
   roof: 'flat' | 'antenna' | 'tank' | 'step';
+  /** Letreiro em contorno no topo do prédio (cor de neon). */
+  neon: string | null;
 }
 
-function makeSkyline(seed: number, opts: { minW: number; maxW: number; minH: number; maxH: number; lit: number }) {
+const NEON = ['#FF7AC6', '#7FF0C8', '#FFB547', '#4CC9F0'];
+
+function makeSkyline(seed: number, opts: { minW: number; maxW: number; minH: number; maxH: number; lit: number; neon?: boolean }) {
   const r = rng(seed);
   const out: Building[] = [];
   let x = -20;
@@ -46,11 +50,12 @@ function makeSkyline(seed: number, opts: { minW: number; maxW: number; minH: num
     const windows: Building['windows'] = [];
     for (let wy = 16; wy < h - 14; wy += 20) {
       for (let wx = 10; wx < w - 12; wx += 15) {
-        if (r() < opts.lit) windows.push({ x: wx, y: wy, blink: r() < 0.06, delay: r() * 8, warm: r() < 0.82 });
+        if (r() < opts.lit) windows.push({ x: wx, y: wy, blink: r() < 0.06, delay: r() * 8, warm: r() < 0.86 });
       }
     }
     const roofs: Building['roof'][] = ['flat', 'flat', 'antenna', 'tank', 'step'];
-    out.push({ x, w, h, windows, roof: roofs[Math.floor(r() * roofs.length)]! });
+    const neon = opts.neon && h > 150 && r() < 0.16 ? NEON[Math.floor(r() * NEON.length)]! : null;
+    out.push({ x, w, h, windows, roof: roofs[Math.floor(r() * roofs.length)]!, neon });
     x += w + Math.round(r() * 8);
   }
   return out;
@@ -67,7 +72,7 @@ function SkylineLayer({ buildings, color, windowOpacity }: { buildings: Building
             {b.roof === 'antenna' && (
               <>
                 <rect x={b.x + b.w / 2 - 1} y={top - 34} width="2" height="34" fill={color} />
-                <circle cx={b.x + b.w / 2} cy={top - 36} r="2.4" fill="#ff5e6c" className="kz-blink" style={{ animationDelay: `${i % 5}s` }} />
+                <circle cx={b.x + b.w / 2} cy={top - 36} r="3" fill="#FF5E6C" className="kz-blink" style={{ animationDelay: `${i % 5}s` }} />
               </>
             )}
             {b.roof === 'tank' && (
@@ -78,6 +83,12 @@ function SkylineLayer({ buildings, color, windowOpacity }: { buildings: Building
               </>
             )}
             {b.roof === 'step' && <rect x={b.x + b.w * 0.2} y={top - 18} width={b.w * 0.6} height="18" fill={color} />}
+            {b.neon && (
+              <g>
+                <rect x={b.x + 8} y={top + 12} width={Math.max(24, b.w - 16)} height="20" rx="3" fill="none" stroke={b.neon} strokeWidth="3.5" />
+                <rect x={b.x + 15} y={top + 19} width={Math.max(10, b.w - 30)} height="6" fill={b.neon} opacity=".75" />
+              </g>
+            )}
             {b.windows.map((wdw, j) => (
               <rect
                 key={j}
@@ -86,7 +97,7 @@ function SkylineLayer({ buildings, color, windowOpacity }: { buildings: Building
                 width="6"
                 height="9"
                 rx="1"
-                fill={wdw.warm ? '#FFD98A' : '#9FC3FF'}
+                fill={wdw.warm ? '#FFD27A' : '#9EE6FF'}
                 opacity={windowOpacity}
                 className={wdw.blink ? 'kz-window' : undefined}
                 style={wdw.blink ? { animationDelay: `${wdw.delay}s` } : undefined}
@@ -100,24 +111,57 @@ function SkylineLayer({ buildings, color, windowOpacity }: { buildings: Building
 }
 
 const SKY = {
-  city: { stops: ['#050916', '#0D1636', '#211F57'], haze: '#5B3FB0', moon: true, lit: 1 },
-  'city-dawn': { stops: ['#0A1130', '#3B2C6E', '#E27A5B'], haze: '#FFB36B', moon: false, lit: 0.55 },
-  'city-violet': { stops: ['#08051A', '#22104A', '#5E2A8E'], haze: '#9B7BFF', moon: true, lit: 0.8 },
+  city: { stops: ['#0A1232', '#18205A', '#3B2470'], haze: '#FF8A5B', moon: true, lit: 1, layers: ['#1C2462', '#141A4C', '#0C1135'] },
+  'city-dawn': { stops: ['#18205A', '#5A3A7A', '#F08A5D'], haze: '#FFB36B', moon: false, lit: 0.5, layers: ['#3A2E6E', '#272052', '#17143A'] },
+  'city-violet': { stops: ['#0A0A2E', '#2A1A5E', '#6A2E8E'], haze: '#C27BFF', moon: true, lit: 0.8, layers: ['#241E5E', '#1A1548', '#100D32'] },
 } as const;
 
-const CityScene = memo(function CityScene({ variant }: { variant: 'city' | 'city-dawn' | 'city-violet' }) {
+/** Disco voador chapado: cúpula e casco com lado iluminado e plano de sombra. */
+function Saucer() {
+  return (
+    <g className="kz-ufo">
+      <g className="kz-bob">
+        <path d="M-20 24L-56 170H56L20 24Z" fill="#7FF0C8" opacity=".2" className="kz-ray" />
+        <path d="M-18 14A18 16 0 0 1 18 14Z" fill="#9EE6FF" />
+        <path d="M0 -2A18 16 0 0 1 18 14H0Z" fill="#6CC3E6" />
+        <ellipse cy="20" rx="46" ry="11" fill="#C9D1EA" />
+        <path d="M0 9A46 11 0 0 1 46 20A46 11 0 0 1 0 31Z" fill="#8F9AC2" />
+        <rect x="-46" y="19" width="92" height="3" fill="#6F7AA6" />
+        <circle cx="-27" cy="24" r="3" fill="#FFC547" className="kz-blink" />
+        <circle cx="0" cy="27" r="3" fill="#FF7AC6" className="kz-blink" style={{ animationDelay: '-0.8s' }} />
+        <circle cx="27" cy="24" r="3" fill="#7FF0C8" className="kz-blink" style={{ animationDelay: '-1.6s' }} />
+      </g>
+    </g>
+  );
+}
+
+/** Lua chapada com plano de sombra (mesma luz dos personagens). */
+function Moon({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="78" fill="#3A3A80" opacity=".35" />
+      <circle r="60" fill="#F4EBD0" />
+      <path d="M16 -58A60 60 0 0 1 16 58A46 60 0 0 0 16 -58Z" fill="#D8CBA8" />
+      <circle cx="-18" cy="-16" r="9" fill="#E3D7B6" />
+      <circle cx="8" cy="20" r="13" fill="#E3D7B6" />
+      <circle cx="-4" cy="-34" r="5" fill="#E3D7B6" />
+    </g>
+  );
+}
+
+const CityScene = memo(function CityScene({ variant, ufo = true }: { variant: 'city' | 'city-dawn' | 'city-violet'; ufo?: boolean }) {
   const sky = SKY[variant];
   const layers = useMemo(
     () => ({
-      far: makeSkyline(11, { minW: 50, maxW: 110, minH: 200, maxH: 380, lit: 0.1 * sky.lit }),
-      mid: makeSkyline(23, { minW: 60, maxW: 130, minH: 150, maxH: 330, lit: 0.22 * sky.lit }),
-      near: makeSkyline(37, { minW: 80, maxW: 170, minH: 70, maxH: 200, lit: 0.12 * sky.lit }),
+      far: makeSkyline(11, { minW: 50, maxW: 110, minH: 180, maxH: 360, lit: 0.1 * sky.lit }),
+      mid: makeSkyline(23, { minW: 60, maxW: 130, minH: 130, maxH: 290, lit: 0.22 * sky.lit, neon: true }),
+      near: makeSkyline(37, { minW: 80, maxW: 170, minH: 60, maxH: 170, lit: 0.12 * sky.lit, neon: true }),
     }),
     [sky.lit],
   );
   const stars = useMemo(() => {
     const r = rng(5);
-    return Array.from({ length: 90 }, () => ({ x: r() * W, y: r() * 430, s: 0.6 + r() * 1.4, d: r() * 6, tw: r() < 0.35 }));
+    return Array.from({ length: 110 }, () => ({ x: r() * W, y: r() * 460, s: 1 + r() * 1.8, d: r() * 6, tw: r() < 0.35 }));
   }, []);
 
   return (
@@ -125,80 +169,49 @@ const CityScene = memo(function CityScene({ variant }: { variant: 'city' | 'city
       <defs>
         <linearGradient id={`sky-${variant}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={sky.stops[0]} />
-          <stop offset=".62" stopColor={sky.stops[1]} />
+          <stop offset=".6" stopColor={sky.stops[1]} />
           <stop offset="1" stopColor={sky.stops[2]} />
         </linearGradient>
-        <radialGradient id={`haze-${variant}`} cx=".5" cy="1" r=".7">
-          <stop offset="0" stopColor={sky.haze} stopOpacity=".45" />
-          <stop offset="1" stopColor={sky.haze} stopOpacity="0" />
+        <radialGradient id={`haze-${variant}`} cx=".5" cy="1" r=".75">
+          <stop offset="0" stopColor={sky.haze} stopOpacity=".42" />
+          <stop offset=".5" stopColor="#C2477A" stopOpacity=".14" />
+          <stop offset="1" stopColor="#C2477A" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="moon-glow" cx=".5" cy=".5" r=".5">
-          <stop offset="0" stopColor="#FFF6DA" stopOpacity=".5" />
-          <stop offset="1" stopColor="#FFF6DA" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#CFE0FF" stopOpacity=".32" />
-          <stop offset="1" stopColor="#CFE0FF" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="ufo-ray" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7FF0C8" stopOpacity=".45" />
-          <stop offset="1" stopColor="#7FF0C8" stopOpacity="0" />
-        </linearGradient>
       </defs>
 
       <rect width={W} height={H} fill={`url(#sky-${variant})`} />
-      <rect y={H * 0.35} width={W} height={H * 0.65} fill={`url(#haze-${variant})`} />
+      <rect y={H * 0.3} width={W} height={H * 0.7} fill={`url(#haze-${variant})`} />
 
       {stars.map((s, i) => (
-        <circle
+        <rect
           key={i}
-          cx={s.x}
-          cy={s.y}
-          r={s.s}
-          fill="#fff"
-          opacity={variant === 'city-dawn' ? 0.25 : 0.7}
+          x={s.x}
+          y={s.y}
+          width={s.s}
+          height={s.s}
+          fill="#F4EBD0"
+          opacity={variant === 'city-dawn' ? 0.3 : 0.75}
           className={s.tw ? 'kz-twinkle' : undefined}
-          style={s.tw ? { animationDelay: `${s.d}s` } : undefined}
+          style={s.tw ? { animationDelay: `-${s.d}s` } : undefined}
         />
       ))}
 
-      {sky.moon ? (
-        <g>
-          <circle cx="1270" cy="170" r="150" fill="url(#moon-glow)" />
-          <circle cx="1270" cy="170" r="58" fill="#F4EFDC" />
-          <circle cx="1252" cy="152" r="10" fill="#E2DCC4" />
-          <circle cx="1290" cy="188" r="14" fill="#E2DCC4" />
-          <circle cx="1282" cy="146" r="6" fill="#E2DCC4" />
-        </g>
-      ) : (
-        <circle cx="800" cy={H - 40} r="260" fill="#FFC27A" opacity=".22" />
-      )}
+      {sky.moon ? <Moon x={1270} y={170} /> : <circle cx="800" cy={H - 40} r="260" fill="#FFC27A" opacity=".22" />}
 
-      {/* Holofotes */}
+      {/* Holofotes: planos de luz chapados que varrem o céu */}
       <g className="kz-beam" style={{ transformOrigin: `330px ${H}px` }}>
-        <path d={`M318 ${H}H342L470 0H190Z`} fill="url(#beam)" />
+        <path d={`M318 ${H}H342L480 0H200Z`} fill="#CFE0FF" opacity=".07" />
       </g>
       <g className="kz-beam kz-beam-rev" style={{ transformOrigin: `1180px ${H}px` }}>
-        <path d={`M1168 ${H}H1192L1320 0H1040Z`} fill="url(#beam)" />
+        <path d={`M1168 ${H}H1192L1330 0H1050Z`} fill="#FFE2B8" opacity=".06" />
       </g>
 
-      {/* Disco voador cruzando o céu */}
-      <g className="kz-ufo">
-        <g className="kz-bob">
-          <path d="M-22 26L-46 120H46L22 26Z" fill="url(#ufo-ray)" className="kz-ray" />
-          <ellipse cx="0" cy="12" rx="16" ry="12" fill="#7FD6FF" opacity=".75" />
-          <ellipse cx="0" cy="22" rx="40" ry="10" fill="#A9B4CC" />
-          <ellipse cx="0" cy="20" rx="40" ry="5" fill="#C9D2E4" />
-          <circle cx="-24" cy="23" r="2.4" fill="#FFD166" />
-          <circle cx="0" cy="26" r="2.4" fill="#FF5E7E" />
-          <circle cx="24" cy="23" r="2.4" fill="#7FF0C8" />
-        </g>
-      </g>
+      {ufo && <Saucer />}
 
-      <SkylineLayer buildings={layers.far} color={variant === 'city-dawn' ? '#2A2350' : '#121A3C'} windowOpacity={0.35} />
-      <SkylineLayer buildings={layers.mid} color={variant === 'city-dawn' ? '#1C1838' : '#0D1330'} windowOpacity={0.75} />
-      <SkylineLayer buildings={layers.near} color={variant === 'city-dawn' ? '#100E22' : '#080C20'} windowOpacity={0.9} />
-      <rect y={H - 60} width={W} height="60" fill="#05070F" opacity=".6" />
+      <SkylineLayer buildings={layers.far} color={sky.layers[0]} windowOpacity={0.4} />
+      <SkylineLayer buildings={layers.mid} color={sky.layers[1]} windowOpacity={0.8} />
+      <SkylineLayer buildings={layers.near} color={sky.layers[2]} windowOpacity={0.9} />
+      <rect y={H - 46} width={W} height="46" fill="#080C26" />
     </>
   );
 });
@@ -220,9 +233,9 @@ function HangingLamp({ x, cone = 0.14, floorY = H }: { x: number; cone?: number;
       </defs>
       <path d={`M${x - 48} 118L${x + 48} 118L${x + 330} ${floorY}L${x - 330} ${floorY}Z`} fill={`url(#cone-${x})`} className="kz-flicker" />
       <ellipse cx={x} cy={floorY - 30} rx="360" ry="60" fill={`url(#pool-${x})`} />
-      <rect x={x - 1.5} y="0" width="3" height="78" fill="#2A3459" />
-      <path d={`M${x - 52} 120L${x - 22} 78H${x + 22}L${x + 52} 120Z`} fill="#1D2645" />
-      <path d={`M${x - 52} 120H${x + 52}`} stroke="#3A4777" strokeWidth="3" />
+      <rect x={x - 1.5} y="0" width="3" height="78" fill="#2A3870" />
+      <path d={`M${x - 52} 120L${x - 22} 78H${x + 22}L${x + 52} 120Z`} fill="#1E2A5C" />
+      <path d={`M${x - 52} 120H${x + 52}`} stroke="#33427F" strokeWidth="3" />
       <ellipse cx={x} cy="122" rx="20" ry="7" fill="#FFF3C8" />
     </g>
   );
@@ -275,7 +288,7 @@ function Pin({ x, y }: { x: number; y: number }) {
   return (
     <g>
       <circle cx={x} cy={y + 2} r="6" fill="#000" opacity=".3" />
-      <circle cx={x} cy={y} r="6" fill="#E2475B" />
+      <circle cx={x} cy={y} r="6" fill="#C2343A" />
       <circle cx={x - 2} cy={y - 2} r="2" fill="#fff" opacity=".6" />
     </g>
   );
@@ -423,57 +436,50 @@ function MagnifierArtInline() {
 const InterrogationScene = memo(function InterrogationScene() {
   return (
     <>
-      <defs>
-        <pattern id="bricks" width="120" height="56" patternUnits="userSpaceOnUse">
-          <rect width="120" height="56" fill="#0B1022" />
-          <rect x="2" y="2" width="56" height="24" rx="2" fill="#141B33" />
-          <rect x="62" y="2" width="56" height="24" rx="2" fill="#121931" />
-          <rect x="-28" y="30" width="56" height="24" rx="2" fill="#121931" />
-          <rect x="32" y="30" width="56" height="24" rx="2" fill="#151C35" />
-          <rect x="92" y="30" width="56" height="24" rx="2" fill="#131A32" />
-        </pattern>
-        <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1B2547" />
-          <stop offset="1" stopColor="#0B1128" />
-        </linearGradient>
-      </defs>
-      <rect width={W} height={H} fill="url(#bricks)" />
+      {/* Parede lisa da sala, em painéis */}
+      <rect width={W} height={H} fill="#141C44" />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <rect key={i} x={i * 200 - 2} y="0" width="3" height="720" fill="#0F1638" />
+      ))}
 
-      {/* Espelho falso */}
-      <rect x="1110" y="190" width="400" height="300" rx="6" fill="#1E2747" />
-      <rect x="1124" y="204" width="372" height="272" fill="url(#mirror)" />
-      <path d="M1170 204L1250 204L1150 476L1124 476L1124 330Z" fill="#fff" opacity=".04" />
-      <path d="M1290 204L1320 204L1220 476L1190 476Z" fill="#fff" opacity=".03" />
-      <circle cx="1470" cy="230" r="5" fill="#FF5E6C" className="kz-blink" />
+      {/* Janela para a cidade: a vida lá fora continua (e a nave passa por ela) */}
+      <rect x="430" y="96" width="740" height="372" rx="8" fill="#0A1029" />
+      <svg x="446" y="112" width="708" height="340" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+        <CityScene variant="city" />
+      </svg>
+      <rect x="794" y="112" width="12" height="340" fill="#0A1029" />
+      <rect x="430" y="462" width="740" height="14" rx="3" fill="#1E2A5C" />
 
       {/* Régua de altura */}
-      <g opacity=".5">
+      <g opacity=".55">
         {[0, 1, 2, 3, 4].map((i) => (
           <g key={i}>
-            <rect x="120" y={230 + i * 70} width="200" height="3" fill="#fff" opacity=".08" />
-            <text x="120" y={222 + i * 70} fill="#6C7699" fontSize="16" fontFamily="var(--font-display)" fontWeight="700">
+            <rect x="110" y={230 + i * 70} width="210" height="3" fill="#ECE4D3" opacity=".1" />
+            <text x="110" y={222 + i * 70} fill="#8F98C0" fontSize="16" fontFamily="var(--font-display)" fontWeight="700">
               {(2 - i * 0.2).toFixed(1).replace('.', ',')}
             </text>
           </g>
         ))}
       </g>
 
-      {/* Chão, mesa e cadeiras */}
-      <rect y="720" width={W} height="180" fill="#070B18" />
-      <rect y="720" width={W} height="3" fill="#1A2342" />
-      <g fill="#0F1530">
+      {/* Chão, mesa de madeira e cadeiras */}
+      <rect y="720" width={W} height="180" fill="#0B1230" />
+      <rect y="720" width={W} height="4" fill="#0A1029" />
+      <g fill="#111A3D">
         <rect x="560" y="690" width="40" height="120" rx="6" />
         <rect x="548" y="600" width="64" height="100" rx="10" />
         <rect x="1000" y="690" width="40" height="120" rx="6" />
         <rect x="988" y="600" width="64" height="100" rx="10" />
       </g>
-      <rect x="600" y="720" width="400" height="22" rx="4" fill="#1D2645" />
-      <rect x="620" y="742" width="14" height="110" fill="#141B36" />
-      <rect x="966" y="742" width="14" height="110" fill="#141B36" />
-      <rect x="760" y="704" width="58" height="16" rx="3" fill="#E9E5DA" opacity=".85" transform="rotate(-6 789 712)" />
+      <rect x="590" y="716" width="420" height="24" rx="4" fill="#6B4630" />
+      <rect x="800" y="716" width="210" height="24" rx="4" fill="#523422" />
+      <rect x="590" y="736" width="420" height="8" fill="#3A2418" />
+      <rect x="620" y="744" width="14" height="110" fill="#3A2418" />
+      <rect x="966" y="744" width="14" height="110" fill="#3A2418" />
+      <rect x="752" y="700" width="62" height="17" rx="2" fill="#ECE4D3" transform="rotate(-6 783 708)" />
 
       <HangingLamp x={800} cone={0.18} floorY={H} />
-      <Dust x={800} seed={7} count={32} />
+      <Dust x={800} seed={7} count={28} />
     </>
   );
 });
@@ -577,10 +583,10 @@ export function Backdrop({ scene, position = 'fixed', veil = 0.55, dim = 0, clas
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse 70% 65% at 50% 45%, rgb(10 14 29 / ${veil}), rgb(10 14 29 / ${veil * 0.45}) 70%, rgb(10 14 29 / ${Math.min(1, veil + 0.25)}) 100%)`,
+          background: `radial-gradient(ellipse 70% 65% at 50% 45%, rgb(12 20 51 / ${veil}), rgb(12 20 51 / ${veil * 0.45}) 70%, rgb(12 20 51 / ${Math.min(1, veil + 0.25)}) 100%)`,
         }}
       />
-      {dim > 0 && <div className="absolute inset-0" style={{ background: `rgb(10 14 29 / ${dim})` }} />}
+      {dim > 0 && <div className="absolute inset-0" style={{ background: `rgb(12 20 51 / ${dim})` }} />}
       <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink-950/80 to-transparent" />
     </div>
   );

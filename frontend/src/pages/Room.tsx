@@ -67,7 +67,6 @@ function sceneFor(state: PublicRoomState): Scene {
     case 'reveal':
       return 'stage';
     case 'investigation':
-      return 'office';
     case 'voting':
     case 'last_chance':
       return 'interrogation';
