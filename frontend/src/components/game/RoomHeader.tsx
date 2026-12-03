@@ -34,23 +34,23 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
                 <span
                   className={cn(
                     'size-2 rounded-full transition-colors',
-                    i === current ? 'bg-signal ring-4 ring-signal/25' : i < current ? 'bg-fg-muted' : 'bg-white/15',
+                    i === current ? 'bg-paper ring-4 ring-paper/20' : i < current ? 'bg-fg-muted' : 'bg-paper/15',
                   )}
                 />
                 <span
                   className={cn(
-                    'text-[12.5px] transition-colors',
+                    'text-[13px] transition-colors',
                     i === current ? 'font-semibold text-fg' : i < current ? 'text-fg-muted' : 'text-fg-subtle',
                   )}
                 >
                   {s.label}
                 </span>
               </span>
-              {i < STEPS.length - 1 && <span className={cn('mx-3 h-px w-6', i < current ? 'bg-fg-muted/50' : 'bg-white/10')} />}
+              {i < STEPS.length - 1 && <span className={cn('mx-3 h-px w-6', i < current ? 'bg-fg-muted/50' : 'bg-paper/10')} />}
             </li>
           ))}
         </ol>
-        <span className="hidden h-7 items-center rounded-md border border-[var(--line)] px-2.5 font-mono text-[12px] tracking-[0.18em] text-fg-muted sm:inline-flex">
+        <span className="hidden h-7 items-center rounded-[3px] bg-paper px-2.5 font-code text-[12.5px] text-ink-text sm:inline-flex">
           {splitCode(code)}
         </span>
         <Button size="sm" variant="ghost" icon={<LogOut className="size-3.5" />} onClick={() => setConfirm(true)}>
@@ -64,7 +64,7 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
         title="Sair da sala?"
         description={
           inMatch
-            ? 'A partida está em andamento. Sair conta como desistência — se você for o espião, os investigadores vencem.'
+            ? 'A partida está em andamento. Sair conta como desistência: se você for o espião, os investigadores vencem.'
             : 'Você pode voltar depois com o código, se ainda houver vaga.'
         }
         footer={

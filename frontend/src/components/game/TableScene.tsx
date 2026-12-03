@@ -5,6 +5,7 @@ import { Bubble, Character } from './Character';
 import { cn, formatClock } from '@/lib/cn';
 import { sfx } from '@/lib/sfx';
 import { useCountdown } from '@/hooks/useCountdown';
+import { usePlayerColors } from '@/hooks/usePlayerColor';
 
 export type Note = 'suspect' | 'trusted';
 
@@ -32,8 +33,8 @@ function useCompact() {
 }
 
 /**
- * Mesa de interrogatório vista de cima: os agentes sentados em volta,
- * quem pergunta e quem responde em destaque, ligados por uma linha animada.
+ * Mesa de interrogatório: os agentes sentados em volta, a luminária sobre
+ * quem pergunta e uma linha tracejada na cor dele até quem responde.
  */
 export function TableScene({ players, turn, myId, choosable, onChoose, notes, onToggleNote, headline, subline }: TableSceneProps) {
   const compact = useCompact();
@@ -56,85 +57,44 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
   /** Holofote: alguém foi escolhido e a dupla da pergunta vira o centro da cena. */
   const focus = !!(asker && target);
   const focusKey = focus ? `${turn.turnCount}-${turn.targetId}` : null;
+  const colors = usePlayerColors();
 
   useEffect(() => {
     if (focusKey) sfx.spotlight();
   }, [focusKey]);
 
+  const lineColor = (asker && colors[asker.player.id]) || 'var(--color-paper)';
+
   return (
     <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
-      {/* Escurece o cenário em volta para os jogadores se destacarem */}
-      <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(10_14_29/0.88)_35%,rgb(10_14_29/0.55)_70%,transparent_100%)]" />
-      {/* Mesa */}
-      <div className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
-        <div className="absolute inset-0 rounded-[50%] bg-[#2a1a10] shadow-[0_18px_0_#160d07,0_30px_60px_rgb(0_0_0/0.5)]" />
-        <div className="absolute inset-[3%] rounded-[50%] bg-[radial-gradient(ellipse_at_40%_35%,#7a5236,#4a2f1d_70%)]" />
-        <div
-          className="absolute inset-[3%] rounded-[50%] opacity-25"
-          style={{ backgroundImage: 'repeating-linear-gradient(100deg, transparent 0 18px, rgb(0 0 0 / 0.35) 18px 20px)' }}
-        />
-        {/* Pasta do caso sob a placa: único objeto, sem competir com os jogadores */}
-        <div aria-hidden className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] rounded-md bg-[#c9a66b]/35 shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
-        <div className="absolute inset-[-10%] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_45%,rgb(255_233_168/0.22),transparent_60%)]" />
+      {/* Chão da sala: separa a mesa do cenário atrás */}
+      <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(11_18_48/0.9)_38%,rgb(11_18_48/0.55)_68%,transparent_100%)]" />
+      {/* Mesa de madeira, chapada, com plano de sombra */}
+      <div aria-hidden className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
+        <div className="absolute inset-0 rounded-[50%/42%] bg-[#6B4630] shadow-[0_12px_0_#3A2418,0_28px_44px_rgb(0_0_0/0.5)]" />
+        <div className="absolute inset-0 rounded-[50%/42%] bg-[linear-gradient(115deg,transparent_55%,rgb(40_22_12/0.35)_55%)]" />
       </div>
 
-      {/* Holofote: escurece a cena e abre dois focos de luz sobre a dupla */}
-      <AnimatePresence>
-        {focus && asker && target && (
-          <motion.svg
-            key={focusKey}
-            aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-          >
-            <defs>
-              <radialGradient id="kz-spot-hole">
-                <stop offset="0" stopColor="#000" />
-                <stop offset="0.5" stopColor="#000" />
-                <stop offset="1" stopColor="#fff" />
-              </radialGradient>
-              <radialGradient id="kz-spot-fade">
-                <stop offset="0" stopColor="rgb(4 6 14)" stopOpacity="0.62" />
-                <stop offset="0.72" stopColor="rgb(4 6 14)" stopOpacity="0.5" />
-                <stop offset="1" stopColor="rgb(4 6 14)" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="kz-spot-light">
-                <stop offset="0" stopColor="#ffe9a8" stopOpacity="0.22" />
-                <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
-              </radialGradient>
-              <mask id="kz-spot-mask">
-                <rect width="100%" height="100%" fill="#fff" />
-                <circle cx={`${asker.x}%`} cy={`${asker.y}%`} r="17%" fill="url(#kz-spot-hole)" />
-                <circle cx={`${target.x}%`} cy={`${target.y}%`} r="17%" fill="url(#kz-spot-hole)" />
-              </mask>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#kz-spot-fade)" mask="url(#kz-spot-mask)" />
-            <circle cx={`${asker.x}%`} cy={`${asker.y}%`} r="15%" fill="url(#kz-spot-light)" />
-            <circle cx={`${target.x}%`} cy={`${target.y}%`} r="15%" fill="url(#kz-spot-light)" />
-          </motion.svg>
-        )}
-      </AnimatePresence>
+      {/* Luminária: a poça de luz fica sobre quem está na vez */}
+      {asker && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute aspect-square w-[30%] -translate-x-1/2 -translate-y-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(255_226_160/0.34),rgb(255_226_160/0.12)_60%,transparent)] transition-[left,top] duration-[600ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none"
+          style={{ left: `${asker.x}%`, top: `${asker.y}%` }}
+        />
+      )}
 
-      {/* Linha animada: quem pergunta → quem responde */}
+      {/* Linha tracejada na cor de quem pergunta: quem pergunta → quem responde */}
       {asker && target && (
         <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <defs>
-            <linearGradient id="ask-line" x1={`${asker.x}%`} y1={`${asker.y}%`} x2={`${target.x}%`} y2={`${target.y}%`} gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#4f7dff" />
-              <stop offset="1" stopColor="#9b7bff" />
-            </linearGradient>
-          </defs>
           <line
             x1={asker.x}
             y1={asker.y}
             x2={target.x}
             y2={target.y}
-            stroke="url(#ask-line)"
+            stroke={lineColor}
             strokeWidth="3"
-            strokeDasharray="8 8"
+            strokeDasharray="7 7"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             className="kz-dash"
@@ -142,27 +102,28 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
         </svg>
       )}
 
-      {/* Placa central com o andamento do turno (acima da linha da pergunta) */}
-      <div className="pointer-events-none absolute inset-[16%_14%] grid place-items-center px-[8%] text-center sm:inset-[17%_15%]">
+      {/* Pasta do caso em papel, no centro da mesa: o andamento do turno */}
+      <div className="pointer-events-none absolute inset-[16%_14%] grid place-items-center px-[6%] text-center sm:inset-[17%_15%]">
         <AnimatePresence mode="wait">
           <motion.div
             key={`${turn.turnCount}-${turn.targetId ?? 'choose'}`}
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="rounded-2xl bg-ink-950/85 px-4 py-2.5 shadow-[0_4px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10 backdrop-blur-sm sm:px-5 sm:py-3"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="doc grid w-[78%] max-w-[340px] -rotate-[2deg] gap-1 px-3 py-2.5 sm:w-full sm:px-5 sm:py-3.5"
           >
-            <div className={cn('font-display font-bold leading-tight', turn.question ? 'text-[14px] sm:text-[17px]' : 'text-[15px] sm:text-[19px]')}>{headline}</div>
-            <div className="mt-1 text-[12px] text-fg-muted sm:text-[13px]">{subline}</div>
+            <div className="text-left text-[12px] text-[#4c5b5c] sm:text-[13px]">Rodada {turn.round}, vez {turn.turnCount + 1}</div>
+            <div className={cn('font-display font-extrabold leading-[1.02]', turn.question ? 'text-[15px] sm:text-[19px]' : 'text-[17px] sm:text-[23px]')}>{headline}</div>
+            <div className="hidden text-[13px] text-[#4c5b5c] sm:block">{subline}</div>
             {turn.endsAt !== null && (
               <div
                 className={cn(
-                  'mx-auto mt-2 w-fit rounded-full px-2.5 py-0.5 font-display text-[13px] font-bold tabular-nums',
-                  turnLeft <= 10_000 ? 'bg-warn text-ink-950' : 'bg-white/10 text-fg',
+                  'mx-auto mt-0.5 w-fit rounded-full px-2.5 py-0.5 font-code text-[12.5px]',
+                  turnLeft <= 10_000 ? 'bg-danger-fill text-white' : 'bg-ink-text text-paper',
                 )}
               >
-                ⏱ {formatClock(turnLeft)}
+                {formatClock(turnLeft)}
               </div>
             )}
           </motion.div>
@@ -194,14 +155,14 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
               transition={{ type: 'spring', stiffness: 240, damping: 22 }}
             >
               {can && (
-                <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[24px] ring-4 ring-signal/60" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
+                <span aria-hidden className="kz-pulse-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[14px] ring-4 ring-paper/60" style={{ width: size + 8, height: size + 8, marginTop: -4 }} />
               )}
               <Character
                 playerId={player.id}
                 avatar={player.avatar}
                 size={size}
                 mood={!player.connected ? 'away' : isAsker ? 'asking' : isTarget ? 'answering' : 'idle'}
-                bubble={isAsker ? <Bubble>?</Bubble> : isTarget ? <Bubble tone="violet">!</Bubble> : undefined}
+                bubble={isAsker ? <Bubble color={colors[player.id]}>?</Bubble> : isTarget ? <Bubble color={colors[player.id]}>!</Bubble> : undefined}
                 label={player.id === myId ? 'Você' : player.nickname}
                 onClick={can ? () => onChoose(player.id) : undefined}
                 ariaLabel={`Perguntar para ${player.nickname}`}

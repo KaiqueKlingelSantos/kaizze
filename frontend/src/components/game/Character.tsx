@@ -19,7 +19,7 @@ interface CharacterProps {
   playerId?: string;
   avatar: AvatarId | 'agente';
   size?: number;
-  /** Destaque de estado: perguntando (azul), respondendo (violeta), escolhido (vermelho). */
+  /** Destaque de estado: perguntando (luz de papel), respondendo (anel fraco), escolhido (lacre). */
   mood?: 'idle' | 'asking' | 'answering' | 'selected' | 'away';
   bubble?: ReactNode;
   label?: ReactNode;
@@ -55,15 +55,15 @@ export function Character({
 }: CharacterProps) {
   const frame = cosmetics && cosmetics.frame !== 'nenhuma' ? FRAME_STYLE[cosmetics.frame] : null;
   const sticker = cosmetics && cosmetics.sticker !== 'nenhum' ? STICKER_STYLE[cosmetics.sticker] : null;
-  const radius = Math.round(size * 0.28);
+  const radius = Math.round(size * 0.16);
   const pad = Math.max(2, Math.round(size / 26));
   const reaction = useGame((s) => (playerId ? s.reactions[playerId] : undefined));
   const playerColor = usePlayerColor(playerId);
   const ring = {
     idle: 'ring-transparent',
-    asking: 'ring-signal shadow-[0_0_0_6px_rgb(79_125_255/0.25)]',
-    answering: 'ring-violet shadow-[0_0_0_6px_rgb(155_123_255/0.25)]',
-    selected: 'ring-danger shadow-[0_0_0_6px_rgb(255_93_108/0.25)]',
+    asking: 'ring-paper shadow-[0_0_0_7px_rgb(236_228_211/0.18)]',
+    answering: 'ring-paper/55',
+    selected: 'ring-danger shadow-[0_0_0_7px_rgb(255_122_125/0.22)]',
     away: 'ring-transparent',
   }[mood];
   const Tag = onClick ? 'button' : 'div';
@@ -120,8 +120,8 @@ export function Character({
           transition={{ duration: 0.6 }}
         >
           <div
-            className={cn('kz-idle relative rounded-[22px] ring-4 transition-[box-shadow] duration-300', ring)}
-            style={{ animationDelay: delayFor(playerId ?? String(avatar)), borderRadius: frame ? radius + pad + 1 : undefined }}
+            className={cn('kz-idle relative ring-4 transition-[box-shadow] duration-300', ring)}
+            style={{ animationDelay: delayFor(playerId ?? String(avatar)), borderRadius: frame ? radius + pad + 1 : radius }}
           >
             {frame ? (
               <div style={{ padding: pad, borderRadius: radius + pad, background: frame.background, boxShadow: frame.glow }}>
@@ -147,11 +147,13 @@ export function Character({
         </motion.div>
       </div>
       {label && (
-        <div className="mt-2 max-w-[120px] truncate rounded-full bg-ink-950/80 px-2.5 py-0.5 text-center text-[13px] font-semibold text-fg ring-1 ring-white/10">
-          {label}
+        // Placa de identificação: papel com a faixa na cor do jogador.
+        <div className="mt-2 flex max-w-[132px] items-stretch overflow-hidden rounded-[3px] bg-paper text-ink-text shadow-[0_2px_0_rgb(6_10_28/0.45)]">
+          {playerColor && <span aria-hidden className="w-1.5 shrink-0" style={{ background: playerColor }} />}
+          <span className="truncate px-2 py-0.5 text-center text-[13px] font-bold">{label}</span>
         </div>
       )}
-      {sublabel && <div className="mt-1 text-[11.5px] font-semibold text-fg-muted">{sublabel}</div>}
+      {sublabel && <div className="mt-1 text-[13px] font-semibold text-fg-muted">{sublabel}</div>}
     </Tag>
   );
 }
@@ -172,10 +174,19 @@ export function StickerBadge({ sticker, size }: { sticker: (typeof STICKER_STYLE
 }
 
 /** Balões prontos usados nas cenas. */
-export function Bubble({ children, tone = 'warn' }: { children: ReactNode; tone?: 'warn' | 'signal' | 'violet' | 'danger' | 'ok' }) {
+export function Bubble({
+  children,
+  tone = 'warn',
+  color,
+}: {
+  children: ReactNode;
+  tone?: 'warn' | 'signal' | 'violet' | 'danger' | 'ok';
+  /** Cor do jogador: substitui o tom (texto sempre escuro por cima). */
+  color?: string;
+}) {
   const tones = {
-    warn: 'bg-warn text-ink-950',
-    signal: 'bg-brand text-on-brand',
+    warn: 'bg-paper text-ink-text',
+    signal: 'bg-paper text-ink-text',
     violet: 'bg-violet-fill text-white',
     danger: 'bg-danger-fill text-white',
     ok: 'bg-ok text-ink-950',
@@ -183,9 +194,10 @@ export function Bubble({ children, tone = 'warn' }: { children: ReactNode; tone?
   return (
     <span
       className={cn(
-        'grid min-w-8 place-items-center rounded-2xl rounded-bl-sm px-2 py-1 font-display text-[15px] font-extrabold leading-none shadow-[0_3px_0_rgb(4_6_14/0.5)]',
-        tones[tone],
+        'grid min-w-8 place-items-center rounded-[8px] rounded-bl-[2px] px-2 py-1 font-display text-[15px] font-extrabold leading-none shadow-[0_3px_0_rgb(4_6_14/0.5)]',
+        color ? 'text-on-brand' : tones[tone],
       )}
+      style={color ? { background: color } : undefined}
     >
       {children}
     </span>

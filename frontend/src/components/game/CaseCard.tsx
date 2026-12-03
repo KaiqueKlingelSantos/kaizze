@@ -37,18 +37,9 @@ export function CaseCard({ role, location, caseLine = 'Caso 0417, rodada 1', not
         <span>Só você vê</span>
       </div>
       <p className="mb-1.5 text-[14px] text-[#4c5b5c]">Local secreto</p>
-      <div className="relative mb-4 inline-block font-display text-[clamp(32px,4.4vw,46px)] font-extrabold leading-none tracking-[-0.01em] text-ink-text">
-        <span aria-hidden={spy || undefined}>{shown}</span>
-        <span
-          aria-hidden
-          data-testid="tarja"
-          className={cn(
-            'absolute -inset-x-2 -inset-y-1 origin-right rounded-[2px] bg-ink-text transition-transform duration-[550ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none',
-            spy ? 'scale-x-100' : 'scale-x-0',
-          )}
-        />
-        {spy && <span className="sr-only">Local escondido: você é o espião.</span>}
-      </div>
+      <TarjaText covered={spy} className="mb-4 text-[clamp(32px,4.4vw,46px)]">
+        {shown}
+      </TarjaText>
       <p className="flex items-start gap-2.5 text-[15px] font-semibold leading-snug text-ink-text">
         <i aria-hidden className={cn('mt-[5px] inline-block size-2.5 shrink-0 rounded-[2px]', spy ? 'bg-violet-fill' : 'bg-[#2f7d63]')} />
         <span>{note ?? ROLE_TEXT[role]}</span>
@@ -60,6 +51,39 @@ export function CaseCard({ role, location, caseLine = 'Caso 0417, rodada 1', not
       >
         {stamp ?? (spy ? 'SEM ACESSO' : 'CONFIDENCIAL')}
       </span>
+    </div>
+  );
+}
+
+/**
+ * Texto com a tarja por cima. `covered` decide se a tarja está esticada; ela
+ * recolhe para a direita em 550 ms. Quem chama decide o que vai no texto: para
+ * o espião real, nunca o nome do local.
+ */
+export function TarjaText({
+  covered,
+  children,
+  className,
+  textTestId,
+}: {
+  covered: boolean;
+  children: ReactNode;
+  className?: string;
+  textTestId?: string;
+}) {
+  return (
+    <div className={cn('relative inline-block font-display font-extrabold leading-none tracking-[-0.01em] text-ink-text', className)}>
+      <span aria-hidden={covered || undefined} data-testid={textTestId}>
+        {children}
+      </span>
+      <span
+        aria-hidden
+        data-testid="tarja"
+        className={cn(
+          'absolute -inset-x-2 -inset-y-1 origin-right rounded-[2px] bg-ink-text transition-transform duration-[550ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none',
+          covered ? 'scale-x-100' : 'scale-x-0',
+        )}
+      />
     </div>
   );
 }

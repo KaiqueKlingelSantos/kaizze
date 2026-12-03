@@ -1,68 +1,79 @@
+import { useEffect, useState } from 'react';
 import type { PrivateRole } from '@kaizze/shared';
 import { Eye, EyeOff } from 'lucide-react';
-import { Tag } from '@/components/ui/primitives';
 import { Avatar } from '@/components/brand/Avatar';
+import { LogoMark } from '@/components/brand/Logo';
 import { LocationScene } from '@/components/game/LocationArt';
+import { TarjaText } from '@/components/game/CaseCard';
 import { isChampionId } from '@/lib/secret';
 import { cn } from '@/lib/cn';
 
-/** Frente do cartão: o papel do jogador, ilustrado como uma carta de jogo. */
+/**
+ * Frente do cartão: um documento em papel. Para o investigador, a tarja sobre
+ * o local recolhe logo depois de virar; para o espião, ela fica e o HTML nunca
+ * recebe nome de local (o servidor nem manda).
+ */
 export function RoleCardFace({ role, serial, className }: { role: PrivateRole; serial?: string; className?: string }) {
   const spy = role.role === 'spy';
-  return (
-    <div
-      className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-[22px] border-2 bg-ink-850',
-        spy ? 'border-violet/60' : 'border-signal/50',
-        className,
-      )}
-    >
-      {/* Faixa ilustrada: o agente sem rosto para o espião, a cena do local para o investigador */}
-      {spy ? (
-        <div className="relative flex h-[46%] items-end justify-center overflow-hidden bg-violet-deep">
-          <div
-            aria-hidden
-            className="absolute inset-0 opacity-20"
-            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1.2px, transparent 0)', backgroundSize: '16px 16px' }}
-          />
-          <CardCorners spy serial={serial} />
-          <Avatar id="agente" bare size={150} className="relative -mb-1" />
-        </div>
-      ) : (
-        <LocationScene id={role.location.id} category={role.location.category} medallion={92} className="h-[46%]">
-          <CardCorners spy={false} serial={serial} />
-        </LocationScene>
-      )}
+  const champion = !spy && isChampionId(role.location.id);
+  // A tarja começa esticada e recolhe no quadro seguinte: é a "revelação".
+  const [lifted, setLifted] = useState(false);
+  useEffect(() => {
+    if (spy) return;
+    const id = requestAnimationFrame(() => setLifted(true));
+    return () => cancelAnimationFrame(id);
+  }, [spy]);
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="label-file">{!spy && isChampionId(role.location.id) ? 'Campeão secreto' : 'Local secreto'}</div>
+  return (
+    <div className={cn('doc relative flex h-full flex-col overflow-hidden', className)}>
+      {/* Foto presa ao documento: a cena do local, ou o agente sem rosto */}
+      <div className="relative mx-3 mt-3 h-[38%] overflow-hidden rounded-[2px]">
         {spy ? (
-          <div className="mt-2" aria-label="Local desconhecido">
-            <div className="flex flex-wrap gap-2">
-              <span className="redact inline-block h-8 w-36" />
-              <span className="redact inline-block h-8 w-16" />
-            </div>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-fg-muted">
-              Você é o infiltrado. Descubra onde todos estão sem levantar suspeitas.
-            </p>
+          <div className="flex h-full items-end justify-center bg-ink-text">
+            <Avatar id="agente" bare size={150} className="relative -mb-1 opacity-90" />
           </div>
         ) : (
+          <LocationScene id={role.location.id} category={role.location.category} medallion={88} className="h-full" />
+        )}
+        <span className="absolute left-2.5 top-2.5 rounded-[3px] bg-paper px-2 py-0.5 text-[12.5px] font-bold text-ink-text">
+          {spy ? 'Espião' : 'Investigador'}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col px-5 pb-4 pt-3.5">
+        <div className="mb-2 flex items-baseline justify-between gap-3 border-b border-ink-text/15 pb-2 text-[13px] text-[#4c5b5c]">
+          <span>Carta {serial ?? '—'}</span>
+          <span>Só você vê</span>
+        </div>
+        <p className="text-[13.5px] text-[#4c5b5c]">{champion ? 'Campeão secreto' : 'Local secreto'}</p>
+        {spy ? (
           <>
-            <h3 data-testid="location-name" className="mt-1 text-[30px] font-bold leading-[1.05] text-fg sm:text-[34px]">
+            <TarjaText covered className="mt-1 text-[30px]">
+              Local desconhecido
+            </TarjaText>
+            <p className="mt-3 text-[14.5px] font-semibold leading-snug text-ink-text">
+              Você é o infiltrado. Descubra onde todos estão sem levantar suspeitas.
+            </p>
+          </>
+        ) : (
+          <>
+            <TarjaText covered={!lifted} textTestId="location-name" className="mt-1 text-[30px] sm:text-[32px]">
               {role.location.name}
-            </h3>
-            <div className="mt-1 text-[13px] text-fg-subtle">{role.location.category}</div>
+            </TarjaText>
+            <div className="mt-1.5 text-[13px] text-[#4c5b5c]">{role.location.category}</div>
           </>
         )}
 
-        <div className="mt-auto flex items-baseline justify-between gap-4 rounded-xl bg-ink-950/60 px-3.5 py-3">
-          <span className="label-file shrink-0">{spy ? 'Objetivo' : isChampionId(role.location.id) ? 'Sua missão' : 'Sua função'}</span>
-          <span className="text-right text-sm font-medium text-fg">
+        <div className="mt-auto flex items-baseline justify-between gap-4 border-t border-dashed border-ink-text/25 pt-3">
+          <span className="shrink-0 text-[13px] font-semibold text-[#4c5b5c]">{spy ? 'Objetivo' : champion ? 'Sua missão' : 'Sua função'}</span>
+          <span className="text-right text-[14px] font-semibold text-ink-text">
             {spy
               ? role.spyCount > 1
-                ? `Vocês são ${role.spyCount} espiões — sem saber quem é o outro.`
+                ? `Vocês são ${role.spyCount} espiões, sem saber quem é o outro.`
                 : 'Sobreviver à votação ou acertar o local.'
-              : (isChampionId(role.location.id) ? 'Responda como esse campeão, sem dizer o nome' : (role.character ?? 'Livre — invente a sua'))}
+              : champion
+                ? 'Responda como esse campeão, sem dizer o nome'
+                : (role.character ?? 'Livre: invente a sua')}
           </span>
         </div>
       </div>
@@ -70,38 +81,26 @@ export function RoleCardFace({ role, serial, className }: { role: PrivateRole; s
   );
 }
 
-function CardCorners({ spy, serial }: { spy: boolean; serial?: string }) {
-  return (
-    <>
-      <div className="absolute left-4 top-4 z-10 flex items-center gap-2">
-        <Tag tone={spy ? 'violet' : 'signal'} className="!border-white/20 !bg-ink-950/25 !text-white backdrop-blur-sm">
-          {spy ? 'Espião' : 'Investigador'}
-        </Tag>
-      </div>
-      <span className="absolute right-4 top-4 z-10 text-xs font-semibold text-white/70">Carta {serial ?? '—'}</span>
-    </>
-  );
-}
-
-/** Verso do cartão: estampa de interrogações e o agente ao centro. */
+/** Verso do cartão: envelope de segurança fechado com o selo do K. */
 export function RoleCardBack({ className, hint = 'Toque para revelar' }: { className?: string; hint?: string }) {
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[22px] border-2 border-signal/50 bg-signal-deep',
+        'relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[var(--radius-doc)] bg-paper-dim text-ink-text shadow-[0_18px_30px_-18px_rgb(0_0_0/0.75)]',
         className,
       )}
     >
-      <div aria-hidden className="absolute inset-0 grid grid-cols-6 place-items-center gap-y-3 p-3 font-display text-2xl font-extrabold text-white/[0.08]">
-        {Array.from({ length: 48 }).map((_, i) => (
-          <span key={i} style={{ transform: `rotate(${(i * 37) % 40 - 20}deg)` }}>?</span>
-        ))}
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-[0.07]"
+        style={{ backgroundImage: 'repeating-linear-gradient(45deg, #13262b 0 2px, transparent 2px 9px)' }}
+      />
+      <div aria-hidden className="absolute inset-x-0 top-[38%] h-10 bg-ink-text/90" />
+      <div className="relative grid size-[88px] place-items-center rounded-full bg-paper-dim ring-[6px] ring-ink-text">
+        <LogoMark size={56} />
       </div>
-      <div className="relative grid size-36 place-items-center overflow-hidden rounded-full bg-ink-950/40 ring-4 ring-white/15">
-        <Avatar id="agente" bare size={150} className="mt-6" />
-      </div>
-      <div className="relative mt-5 font-display text-lg font-bold text-white">Carta secreta</div>
-      <div className="relative mt-1 text-sm text-white/70">{hint}</div>
+      <div className="relative mt-6 font-display text-[24px] font-extrabold">Carta secreta</div>
+      <div className="relative mt-1 text-[14px] text-[#4c5b5c]">{hint}</div>
     </div>
   );
 }
@@ -112,8 +111,9 @@ export function RolePeek({ role, shown, onToggle }: { role: PrivateRole | null; 
   const spy = role.role === 'spy';
   return (
     <button
+      type="button"
       onClick={onToggle}
-      className="group flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-ink-950/50 px-3.5 py-3 text-left transition-colors hover:border-white/15"
+      className="group flex w-full items-center gap-3 rounded-[var(--radius-control)] border border-[var(--line)] bg-ink-950/50 px-3.5 py-3 text-left transition-colors hover:border-paper/25"
       aria-pressed={shown}
     >
       <div className="min-w-0 flex-1">
@@ -121,19 +121,19 @@ export function RolePeek({ role, shown, onToggle }: { role: PrivateRole | null; 
         <div className="mt-1 truncate text-sm">
           {shown ? (
             spy ? (
-              <span className="text-violet">Espião — local desconhecido</span>
+              <span className="text-violet">Espião: local desconhecido</span>
             ) : (
               <span className="text-fg">
                 {role.location.name}
-                {role.character && <span className="text-fg-subtle"> · {role.character}</span>}
+                {role.character && <span className="text-fg-subtle">, {role.character}</span>}
               </span>
             )
           ) : (
-            <span className="redact inline-block h-3.5 w-36 align-middle opacity-70" />
+            <span className="redact inline-block h-3.5 w-36 align-middle" />
           )}
         </div>
       </div>
-      <span className="grid size-8 place-items-center rounded-lg text-fg-muted group-hover:text-fg">
+      <span className="grid size-8 place-items-center rounded-[6px] text-fg-muted group-hover:text-fg">
         {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </span>
     </button>

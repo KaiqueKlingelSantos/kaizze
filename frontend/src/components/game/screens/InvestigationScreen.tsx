@@ -22,6 +22,7 @@ import { useTickSound } from '@/hooks/useGameAudio';
 import { request } from '@/lib/socket';
 import { cn } from '@/lib/cn';
 import { useGame } from '@/store/game';
+import { usePlayerColors } from '@/hooks/usePlayerColor';
 
 /** Anotações privadas (suspeito/confiável), guardadas por partida nesta aba. */
 function useNotes(matchId: string) {
@@ -58,6 +59,7 @@ export function InvestigationScreen() {
   const room = useRoom();
   const { match, state, myId, isHost, participants, byId, name } = room;
   const role = useGame((s) => s.role);
+  const colors = usePlayerColors();
   const [peek, setPeek] = useState(false);
   const [mobileTab, setMobileTab] = useState<'chat' | 'locais' | 'historico'>('chat');
   const [deskTab, setDeskTab] = useState<'chat' | 'historico'>('chat');
@@ -139,10 +141,10 @@ export function InvestigationScreen() {
     <div className="grid gap-5 lg:grid-cols-12">
       <section className="min-w-0 space-y-4 pb-24 lg:col-span-8 lg:pb-0">
         {/* Celular: barra fixa com tempo, rodada e papel */}
-        <div className="sticky top-14 z-30 -mx-4 flex items-center gap-3 border-b border-[var(--line)] bg-ink-950/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
+        <div className="sticky top-14 z-30 -mx-4 flex items-center gap-3 border-b border-[var(--line)] bg-ink-950/95 px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden">
           <Timer compact endsAt={match.endsAt} remainingMs={match.remainingMs} totalMs={state.settings.roundMinutes * 60_000} />
-          <span className="text-[12px] font-semibold text-fg-subtle">
-            R{turn.round} · Vez {turn.turnCount + 1}
+          <span className="text-[13px] font-semibold text-fg-subtle">
+            R{turn.round}, vez {turn.turnCount + 1}
           </span>
           {role && (
             <button
@@ -150,7 +152,7 @@ export function InvestigationScreen() {
               onClick={() => setPeek((v) => !v)}
               aria-pressed={peek}
               aria-label={peek ? 'Esconder meu papel' : 'Ver meu papel'}
-              className="ml-auto flex min-w-0 items-center gap-2 rounded-full bg-white/[0.06] py-1.5 pl-3 pr-2.5 text-[13px] ring-1 ring-white/10"
+              className="ml-auto flex min-h-10 min-w-0 items-center gap-2 rounded-[8px] bg-paper/[0.06] py-1.5 pl-3 pr-2.5 text-[13px] ring-1 ring-paper/15"
             >
               <span className="min-w-0 truncate">
                 {peek ? (
@@ -164,10 +166,7 @@ export function InvestigationScreen() {
           )}
         </div>
 
-        <div className="flex items-center justify-between px-1">
-          <span className="hidden rounded-full lg:inline bg-ink-950/70 px-3 py-1 text-[13px] font-semibold ring-1 ring-white/10">
-            Rodada {turn.round} · Vez {turn.turnCount + 1}
-          </span>
+        <div className="flex items-center justify-end px-1">
           <HowToAsk />
         </div>
 
@@ -207,13 +206,13 @@ export function InvestigationScreen() {
           />
         )}
         {textMode && turn.lastExchange && (
-          <div className="mx-auto w-full max-w-[620px] rounded-2xl bg-ink-950/70 px-4 py-3 text-[14px] ring-1 ring-white/10">
-            <div className="text-[12px] font-semibold text-fg-subtle">Última troca</div>
+          <div className="mx-auto w-full max-w-[620px] rounded-[var(--radius-card)] bg-ink-950/80 px-4 py-3 text-[14px] ring-1 ring-paper/10">
+            <div className="text-[13px] font-semibold text-fg-subtle">Última troca</div>
             <p className="mt-1">
-              <b className="text-signal">{name(turn.lastExchange.askerId)}:</b> {turn.lastExchange.question}
+              <b style={{ color: colors[turn.lastExchange.askerId] }}>{name(turn.lastExchange.askerId)}:</b> {turn.lastExchange.question}
             </p>
             <p className="mt-0.5">
-              <b className="text-violet">{name(turn.lastExchange.targetId)}:</b>{' '}
+              <b style={{ color: colors[turn.lastExchange.targetId] }}>{name(turn.lastExchange.targetId)}:</b>{' '}
               {turn.lastExchange.answer ?? <span className="text-fg-subtle">(sem resposta)</span>}
             </p>
           </div>
@@ -292,7 +291,7 @@ export function InvestigationScreen() {
             <RolePeek role={role} shown={peek} onToggle={() => setPeek((v) => !v)} />
           </div>
           {isSpy && (
-            <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-snug text-violet">
+            <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-violet">
               <MapPinned className="mt-px size-3.5 shrink-0" />
               {secretTerms(state.settings.mode).spyHint}
             </p>
@@ -371,7 +370,7 @@ function TurnActions({ children }: { children: React.ReactNode }) {
   if (!mobile) return <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>;
   // Portal: ancestrais animados com transform quebrariam o position: fixed.
   return createPortal(
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-ink-950/90 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-ink-950/95 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
       <div className="mx-auto flex max-w-[640px] items-center justify-center gap-2 [&>button:first-child]:flex-1">{children}</div>
     </div>,
     document.body,
@@ -395,8 +394,8 @@ function PanelTabs({
       aria-selected={value === v}
       onClick={() => onChange(v)}
       className={cn(
-        'label-file flex items-center gap-2 rounded-lg px-2.5 py-1.5 transition-colors',
-        value === v ? 'bg-white/[0.07] text-fg' : 'text-fg-subtle hover:text-fg-muted',
+        'label-file flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 transition-colors',
+        value === v ? 'bg-paper/10 !text-fg' : '!text-fg-subtle hover:!text-fg-muted',
       )}
     >
       {icon}
@@ -406,7 +405,7 @@ function PanelTabs({
   return (
     <div role="tablist" className="-mt-1 mb-2.5 hidden items-center gap-1 lg:flex">
       {tab('chat', 'Canal da sala', <MessageSquare className="size-3.5" />)}
-      {tab('historico', historyCount ? `Histórico · ${historyCount}` : 'Histórico', <History className="size-3.5" />)}
+      {tab('historico', historyCount ? `Histórico (${historyCount})` : 'Histórico', <History className="size-3.5" />)}
     </div>
   );
 }

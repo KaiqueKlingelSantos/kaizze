@@ -3,6 +3,7 @@ import { ArrowRight, TimerOff } from 'lucide-react';
 import type { ExchangeEntry, PublicPlayer } from '@kaizze/shared';
 import { Avatar } from '@/components/brand/Avatar';
 import { cn } from '@/lib/cn';
+import { usePlayerColors } from '@/hooks/usePlayerColor';
 
 interface Props {
   history: ExchangeEntry[];
@@ -21,6 +22,7 @@ interface Props {
 /** Quem perguntou para quem, rodada a rodada. */
 export function HistoryPanel({ history, byId, participantIds, myId, spyIds = [], summary = true, follow = false, className }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
+  const colors = usePlayerColors();
 
   useEffect(() => {
     if (!follow) return;
@@ -46,10 +48,10 @@ export function HistoryPanel({ history, byId, participantIds, myId, spyIds = [],
     return (
       <span className="flex min-w-0 items-center gap-1.5">
         {p ? <Avatar id={p.avatar} size={22} /> : <span className="size-[22px] shrink-0 rounded-md bg-ink-700" />}
-        <span className={cn('truncate font-semibold', spy ? 'text-violet' : 'text-fg')}>
+        <span className={cn('truncate font-bold', spy && 'text-violet')} style={spy ? undefined : { color: colors[id] ?? 'var(--color-fg)' }}>
           {id === myId ? 'Você' : (p?.nickname ?? 'Jogador que saiu')}
         </span>
-        {spy && <span className="shrink-0 rounded-full bg-violet/15 px-1.5 text-[10.5px] font-bold uppercase tracking-wide text-violet">espião</span>}
+        {spy && <span className="shrink-0 rounded-full bg-violet/15 px-1.5 text-[12.5px] font-bold text-violet">espião</span>}
       </span>
     );
   };
@@ -61,13 +63,13 @@ export function HistoryPanel({ history, byId, participantIds, myId, spyIds = [],
           {counts.map((c) => {
             const p = byId.get(c.id);
             return (
-              <li key={c.id} className="flex shrink-0 items-center gap-2 rounded-full bg-ink-950/60 py-1 pl-1 pr-3 ring-1 ring-white/[0.06]">
+              <li key={c.id} className="flex shrink-0 items-center gap-2 rounded-full bg-ink-950/60 py-1 pl-1 pr-3 ring-1 ring-paper/10">
                 {p && <Avatar id={p.avatar} size={22} />}
                 <span className={cn('max-w-[88px] truncate text-[12.5px] font-semibold', spyIds.includes(c.id) && 'text-violet')}>
                   {c.id === myId ? 'Você' : (p?.nickname ?? '—')}
                 </span>
-                <span className="text-[11.5px] tabular-nums text-fg-subtle" title="Perguntas feitas · recebidas">
-                  fez {c.asked} · recebeu{' '}
+                <span className="text-[12.5px] tabular-nums text-fg-subtle" title="Perguntas feitas e recebidas">
+                  fez {c.asked}, recebeu{' '}
                   <b className={cn('font-semibold', fullLap && c.answered === 0 ? 'text-warn' : 'text-fg-muted')}>{c.answered}</b>
                 </span>
               </li>
@@ -90,19 +92,19 @@ export function HistoryPanel({ history, byId, participantIds, myId, spyIds = [],
                   <span className="h-px flex-1 bg-[var(--line)]" />
                 </li>
               )}
-              <li className="rounded-xl bg-ink-950/45 px-3 py-2 ring-1 ring-white/[0.05]">
+              <li className="rounded-[6px] bg-ink-950/50 px-3 py-2 ring-1 ring-paper/[0.07]">
                 <div className="flex items-center gap-2 text-[13px]">
                   {who(e.askerId)}
                   <ArrowRight className="size-3.5 shrink-0 text-fg-subtle" aria-label="perguntou para" />
                   {who(e.targetId)}
                   {e.outcome === 'timeout' && (
-                    <span className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-warn/12 px-2 py-0.5 text-[11px] font-semibold text-warn">
+                    <span className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-warn/12 px-2 py-0.5 text-[12.5px] font-semibold text-warn">
                       <TimerOff className="size-3" /> tempo
                     </span>
                   )}
                 </div>
                 {e.question && (
-                  <div className="mt-1.5 space-y-0.5 border-l-2 border-signal/40 pl-2.5 text-[13px] leading-snug">
+                  <div className="mt-1.5 space-y-0.5 border-l-2 border-paper/30 pl-2.5 text-[13px] leading-snug">
                     <p className="text-fg">“{e.question}”</p>
                     <p className="text-fg-muted">{e.answer ? `↳ ${e.answer}` : <span className="italic text-fg-subtle">↳ sem resposta</span>}</p>
                   </div>

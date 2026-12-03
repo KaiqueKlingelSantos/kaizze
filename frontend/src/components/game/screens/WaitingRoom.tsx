@@ -50,17 +50,16 @@ export function WaitingRoom() {
   return (
     <div className="space-y-6">
       {/* Palco: os agentes reunidos */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[#141b33]/85 shadow-[0_8px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10">
-        <div className="flex flex-col gap-5 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div>
-            <div className="label-file">Código da sala</div>
-            <div className="mt-1 select-all font-display text-[38px] font-extrabold leading-none tracking-[0.18em] sm:text-[46px]">
-              {splitCode(state.code)}
-            </div>
+      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink-900/90 ring-1 ring-paper/10">
+        <div className="flex flex-col gap-5 border-b border-[var(--line)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          {/* Etiqueta de evidência em papel: fácil de ditar numa chamada */}
+          <div className="doc w-fit -rotate-1 px-4 py-3 sm:px-5">
+            <div className="text-[13px] text-[#4c5b5c]">Código da sala</div>
+            <div className="mt-1 select-all font-code text-[36px] leading-none sm:text-[44px]">{splitCode(state.code)}</div>
           </div>
           <div className="flex gap-2">
             <Button
-              variant="primary"
+              variant="secondary"
               icon={copied === 'link' ? <Check className="size-4" /> : <Link2 className="size-4" />}
               onClick={() => doCopy('link')}
             >
@@ -76,10 +75,20 @@ export function WaitingRoom() {
         </div>
 
         <div className="relative px-4 pb-0 pt-12 sm:px-8">
-          <span className="absolute right-4 top-4 z-10 rounded-full bg-ink-950/80 px-3 py-1 font-display text-[13px] font-bold ring-1 ring-white/10 sm:right-6">
+          <span className="absolute right-4 top-4 z-10 rounded-full bg-ink-950/80 px-3 py-1 text-[13px] font-bold ring-1 ring-paper/15 sm:right-6">
             {count}/{state.settings.maxPlayers} agentes
           </span>
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-full w-[70%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgb(255_233_168/0.14),transparent_70%)]" />
+          {/* Régua de altura da fila de suspeitos */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-3 top-6 bg-[repeating-linear-gradient(0deg,rgb(236_228_211/0.09)_0_1px,transparent_1px_22px)]"
+          >
+            {['1,2', '1,4', '1,6', '1,8'].map((m, i) => (
+              <span key={m} className="absolute left-3 hidden font-code text-[12px] text-fg-subtle sm:block" style={{ bottom: 44 * (i + 1) - 7 }}>
+                {m}
+              </span>
+            ))}
+          </div>
           <div className="relative flex flex-wrap items-end justify-center gap-x-5 gap-y-10 pb-6 sm:gap-x-8">
             <AnimatePresence initial={false}>
               {state.players.map((p) => (
@@ -93,7 +102,7 @@ export function WaitingRoom() {
                   className="group relative"
                 >
                   {p.isHost && (
-                    <span className="absolute -top-7 left-1/2 z-10 -translate-x-1/2 text-warn" title="Anfitrião">
+                    <span className="absolute -top-7 left-1/2 z-10 -translate-x-1/2 text-paper" title="Anfitrião">
                       <Crown className="size-6 drop-shadow" fill="currentColor" />
                     </span>
                   )}
@@ -108,7 +117,7 @@ export function WaitingRoom() {
                       !p.connected ? (
                         'Reconectando…'
                       ) : titleLabel(p.cosmetics?.title) ? (
-                        <span className="rounded-full bg-warn/10 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-warn">
+                        <span className="text-[12.5px] font-semibold text-fg-subtle">
                           {titleLabel(p.cosmetics?.title)}
                         </span>
                       ) : undefined
@@ -117,7 +126,7 @@ export function WaitingRoom() {
                   {isHost && p.id !== myId && (
                     <button
                       onClick={() => kick.run(p.id)}
-                      className="absolute -right-2 -top-2 z-10 grid size-7 place-items-center rounded-full bg-danger text-white opacity-0 shadow transition-opacity group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-80"
+                      className="absolute -right-2 -top-2 z-10 grid size-8 place-items-center rounded-full bg-danger-fill text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-90"
                       aria-label={`Remover ${p.nickname}`}
                       title="Remover da sala"
                     >
@@ -129,19 +138,19 @@ export function WaitingRoom() {
             </AnimatePresence>
             {Array.from({ length: Math.min(openSlots, 4) }).map((_, i) => (
               <div key={`open-${i}`} className="flex flex-col items-center opacity-40">
-                <div className="relative grid size-[86px] place-items-center overflow-hidden rounded-[22px] border-2 border-dashed border-white/25">
+                <div className="relative grid size-[86px] place-items-center overflow-hidden rounded-[14px] border-2 border-dashed border-paper/25">
                   <Avatar id="agente" bare size={86} className="absolute -bottom-1 opacity-40 grayscale" />
-                  <span className="relative font-display text-3xl font-extrabold text-white/70">?</span>
+                  <span className="relative font-display text-3xl font-extrabold text-paper/70">?</span>
                 </div>
                 <div className="mt-2 rounded-full px-2.5 py-0.5 text-[13px] font-semibold text-fg-subtle">Vaga aberta</div>
               </div>
             ))}
           </div>
-          {/* Piso do palco */}
-          <div className="h-4 rounded-t-[50%] bg-[#0e1326]" />
+          {/* Piso */}
+          <div className="relative h-3 bg-ink-950" />
         </div>
 
-        <div className="flex flex-col items-center gap-4 border-t border-white/10 bg-ink-950/50 p-4 sm:flex-row sm:justify-between sm:p-5">
+        <div className="flex flex-col items-center gap-4 border-t border-[var(--line)] bg-ink-950/60 p-4 sm:flex-row sm:justify-between sm:p-5">
           <div className="flex items-start gap-3 text-sm">
             {missing > 0 ? (
               <>

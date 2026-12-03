@@ -5,6 +5,7 @@ import { useGame } from '@/store/game';
 import { request } from '@/lib/socket';
 import { toast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
+import { usePlayerColors } from '@/hooks/usePlayerColor';
 
 type ChatItem = ReturnType<typeof useGame.getState>['chat'][number];
 const JOINED = / entrou na sala\.$/;
@@ -39,6 +40,7 @@ function groupJoins(chat: ChatItem[]): (ChatItem & { grouped?: string })[] {
 
 export function ChatPanel({ className, myId }: { className?: string; myId: string }) {
   const chat = useGame((s) => s.chat);
+  const colors = usePlayerColors();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -69,13 +71,16 @@ export function ChatPanel({ className, myId }: { className?: string; myId: strin
         {chat.length === 0 && <p className="py-6 text-center text-[13px] text-fg-subtle">Nenhuma mensagem ainda.</p>}
         {groupJoins(chat).map((m) =>
           m.system ? (
-            <div key={m.id} className="flex items-center gap-2 py-0.5 text-[12.5px] leading-snug text-fg-subtle">
-              <span className="size-1.5 shrink-0 rounded-full bg-signal/60" />
+            <div key={m.id} className="flex items-center gap-2 py-0.5 text-[13px] leading-snug text-fg-subtle">
+              <span className="size-1.5 shrink-0 rounded-full bg-paper/40" />
               <span>{m.grouped ?? m.text}</span>
             </div>
           ) : (
-            <div key={m.id} className="text-[13.5px] leading-snug">
-              <span className={cn('mr-1.5 font-medium', m.playerId === myId ? 'text-signal' : 'text-fg')}>{m.nickname}</span>
+            <div key={m.id} className="text-[14px] leading-snug">
+              <span className="mr-1.5 font-bold" style={{ color: colors[m.playerId] ?? 'var(--color-fg)' }}>
+                {m.nickname}
+                {m.playerId === myId && <span className="sr-only"> (você)</span>}
+              </span>
               <span className="break-words text-fg-muted">{m.text}</span>
             </div>
           ),
@@ -88,12 +93,12 @@ export function ChatPanel({ className, myId }: { className?: string; myId: strin
           maxLength={LIMITS.chatMessage.max}
           placeholder="Mensagem para a sala"
           aria-label="Mensagem"
-          className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 text-[13.5px] outline-none placeholder:text-fg-subtle focus:border-signal/60"
+          className="h-11 min-w-0 flex-1 rounded-[8px] border border-[var(--line)] bg-ink-950/60 px-3 text-[14px] outline-none placeholder:text-fg-subtle focus:border-paper/60"
         />
         <button
           type="submit"
           disabled={!text.trim() || sending}
-          className="grid size-9 place-items-center rounded-lg bg-white/[0.05] text-fg-muted transition-colors hover:bg-white/10 hover:text-fg disabled:opacity-40"
+          className="grid size-11 place-items-center rounded-[8px] bg-paper/[0.06] text-fg-muted transition-colors hover:bg-paper/10 hover:text-fg disabled:opacity-40"
           aria-label="Enviar"
         >
           <SendHorizontal className="size-4" />
