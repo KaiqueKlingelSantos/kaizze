@@ -15,14 +15,13 @@ export const PLAYER_COLORS = [
   '#E070F0', // magenta
 ] as const;
 
-type Seat = { id: string; joinedAt: number; [key: string]: unknown };
 
 /**
  * Atribui cores por ordem de entrada. Quem já tinha cor (em `previous`) fica
  * com ela; quem chega pega a menor cor livre. Assim, alguém sair da sala não
  * muda a cor de quem ficou.
  */
-export function assignPlayerColors(players: Seat[], previous: Record<string, string> = {}): Record<string, string> {
+export function assignPlayerColors<T extends { id: string; joinedAt: number }>(players: readonly T[], previous: Record<string, string> = {}): Record<string, string> {
   const ordered = [...players].sort((a, b) => a.joinedAt - b.joinedAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const result: Record<string, string> = {};
   const taken = new Set<string>();
