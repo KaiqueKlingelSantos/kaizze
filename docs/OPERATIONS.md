@@ -58,7 +58,27 @@ Quem entra numa destas contas controla o jogo inteiro:
 - Senha do banco forte e única. Se trocar, atualize `DATABASE_URL` no Render e
   `BACKUP_DATABASE_URL` no GitHub.
 
-## 5. Antes de enviar código
+## 5. Aparecer no Google
+
+O site já tem `robots.txt`, `sitemap.xml`, título e link canônico por página, e
+imagem de prévia para links. Falta só avisar o Google (uma vez):
+
+1. Entre em **search.google.com/search-console** com sua conta Google.
+2. **Adicionar propriedade** → **Prefixo do URL** → `https://kaizze.vercel.app`.
+3. Verifique pelo método **Tag HTML**: copie só o valor de `content` e peça para
+   colocá-lo no `frontend/index.html` (é público, não é senha).
+4. Em **Sitemaps**, envie `sitemap.xml`.
+
+O Google costuma levar de alguns dias a semanas para mostrar o site.
+
+A imagem de prévia (`frontend/public/og.jpg`) sai da própria página inicial.
+Se o visual da página mudar, gere de novo com o site rodando localmente:
+
+```bash
+APP_URL=http://localhost:5173 node scripts/og-image.mjs
+```
+
+## 6. Antes de enviar código
 
 ```bash
 npm run check
@@ -72,7 +92,7 @@ APP_URL=http://localhost:5173 node scripts/e2e.mjs
 APP_URL=http://localhost:5173 node scripts/e2e-modes.mjs
 ```
 
-## 6. Quando algo der errado
+## 7. Quando algo der errado
 
 | Sintoma | Onde olhar |
 |---|---|

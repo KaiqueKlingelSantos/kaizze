@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# Salas e perfis são pessoais e passageiros.
+Disallow: /sala/
+Disallow: /perfil
+
+Sitemap: https://kaizze.vercel.app/sitemap.xml

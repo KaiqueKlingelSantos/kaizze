@@ -15,7 +15,13 @@ describe('HTTP', () => {
   it('health check responde com status e presença', async () => {
     const res = await request(server.httpServer).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: 'ok', database: 'disabled', rooms: 0 });
+    expect(res.body).toMatchObject({ status: 'ok', database: 'disabled', rooms: 0, forwardedHops: 0 });
+  });
+
+  it('health conta as entradas do X-Forwarded-For sem expor os IPs', async () => {
+    const res = await request(server.httpServer).get('/health').set('X-Forwarded-For', '203.0.113.7, 10.0.0.2');
+    expect(res.body.forwardedHops).toBe(2);
+    expect(JSON.stringify(res.body)).not.toContain('203.0.113.7');
   });
 
   it('lista categorias com contagem de locais', async () => {

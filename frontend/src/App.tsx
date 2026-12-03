@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from '@/components/ui/Toast';
 import { WakeNotice } from '@/components/layout/WakeNotice';
+import { applySeo, seoFor } from '@/lib/seo';
 import { connectRealtime } from '@/store/game';
 import Landing from '@/pages/Landing';
 
@@ -25,11 +26,19 @@ function ScrollManager() {
   return null;
 }
 
+/** Título, link canônico e indexação conforme a rota. */
+function SeoManager() {
+  const { pathname } = useLocation();
+  useEffect(() => applySeo(seoFor(pathname)), [pathname]);
+  return null;
+}
+
 export function App() {
   useEffect(() => connectRealtime(), []);
   return (
     <BrowserRouter>
       <ScrollManager />
+      <SeoManager />
       <WakeNotice />
       <Suspense fallback={<div className="min-h-dvh" />}>
         <Routes>

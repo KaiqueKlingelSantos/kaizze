@@ -51,14 +51,19 @@ export function createApp(deps: AppDeps) {
     }),
   );
 
-  app.get('/health', async (_req, res) => {
+  app.get('/health', async (req, res) => {
     const db = await deps.health.status();
+    const forwarded = req.headers['x-forwarded-for'];
     res.status(db === 'down' ? 503 : 200).json({
       status: db === 'down' ? 'degraded' : 'ok',
       // Versão no ar (commit do deploy no Render), para conferir se a atualização subiu.
       version: (process.env.RENDER_GIT_COMMIT ?? process.env.GIT_COMMIT ?? 'dev').slice(0, 7),
       uptime: Math.round(process.uptime()),
       database: db,
+      // Quantas entradas chegaram no X-Forwarded-For (só a contagem, nunca os IPs).
+      // Chamado sem esse cabeçalho, mostra quantos proxies há na frente do
+      // servidor: é o valor certo de TRUST_PROXY.
+      forwardedHops: typeof forwarded === 'string' ? forwarded.split(',').filter((e) => e.trim()).length : 0,
       ...deps.presence(),
     });
   });

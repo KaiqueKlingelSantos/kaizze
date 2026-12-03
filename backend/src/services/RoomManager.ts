@@ -236,13 +236,14 @@ export class RoomManager {
   async joinRoom(input: JoinRoomInput, socketId: string): Promise<JoinResult> {
     const room = await this.ensureRoom(input.code);
     if (!room) throw new GameError('room_not_found');
-    if (room.phase !== 'lobby' && room.phase !== 'result') throw new GameError('match_in_progress');
-    if (room.players.size >= room.settings.maxPlayers) throw new GameError('room_full');
-    const nick = input.nickname.toLocaleLowerCase('pt-BR');
-    if ([...room.players.values()].some((p) => p.nickname.toLocaleLowerCase('pt-BR') === nick)) {
-      throw new GameError('nickname_taken');
-    }
-    const result = await this.addPlayer(room, input, socketId);
+    this.assertCanJoin(room, input.nickname);
+    const profile = await this.resolveProfile(input.profileToken);
+    // Durante a consulta ao perfil outra pessoa pode ter entrado (última vaga,
+    // mesmo apelido), a partida pode ter começado ou a sala pode ter fechado.
+    // Daqui até a inserção não há mais espera: a checagem vale.
+    if (this.rooms.get(room.code) !== room) throw new GameError('room_not_found');
+    this.assertCanJoin(room, input.nickname);
+    const result = this.insertPlayer(room, input, socketId, profile);
     this.systemMessage(room, `${result.player.nickname} entrou na sala.`);
     this.commit(room);
     return result;
@@ -341,9 +342,27 @@ export class RoomManager {
 
   // ───────────────────────── Internos ─────────────────────────
 
+  private assertCanJoin(room: Room, nickname: string): void {
+    if (room.phase !== 'lobby' && room.phase !== 'result') throw new GameError('match_in_progress');
+    if (room.players.size >= room.settings.maxPlayers) throw new GameError('room_full');
+    const nick = nickname.toLocaleLowerCase('pt-BR');
+    if ([...room.players.values()].some((p) => p.nickname.toLocaleLowerCase('pt-BR') === nick)) {
+      throw new GameError('nickname_taken');
+    }
+  }
+
   private async addPlayer(room: Room, input: CreateRoomInput, socketId: string): Promise<JoinResult> {
+    return this.insertPlayer(room, input, socketId, await this.resolveProfile(input.profileToken));
+  }
+
+  /** Síncrono de propósito: nada pode entrar entre a checagem e a inserção. */
+  private insertPlayer(
+    room: Room,
+    input: CreateRoomInput,
+    socketId: string,
+    profile: { id: string | null; progress: Progress | null },
+  ): JoinResult {
     const token = generateToken();
-    const profile = await this.resolveProfile(input.profileToken);
     const player: Player = {
       id: this.deps.random.uuid(),
       nickname: input.nickname,
