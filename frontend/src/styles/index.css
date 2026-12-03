@@ -65,14 +65,9 @@
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
-  --animate-ticker: ticker 80s linear infinite;
   --animate-blink: blink 1.4s steps(2, start) infinite;
   --animate-scan: scan 3.2s var(--ease-out-quart) infinite;
 
-  @keyframes ticker {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
   @keyframes blink {
     to { visibility: hidden; }
   }

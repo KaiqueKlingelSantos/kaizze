@@ -80,6 +80,21 @@ async function spyGuess(spy, name) {
 }
 
 try {
+  // ── 0. Página inicial: espião da carta e pergunta da vez ──
+  const home = await player();
+  await home.goto(APP);
+  await axe(home, 'página inicial (investigador)');
+  await home.getByRole('button', { name: 'Espião', exact: true }).click();
+  if ((await home.locator('[data-out="true"]').count()) !== 1) problems.push('espião não saiu de trás da carta');
+  await axe(home, 'página inicial (espião)');
+  const strip = home.getByRole('region', { name: 'Pergunta da vez' });
+  const before = await strip.innerText();
+  await strip.getByRole('button', { name: 'Próxima pergunta' }).click();
+  await home.waitForTimeout(500);
+  if ((await strip.innerText()) === before) problems.push('pergunta da vez não avançou');
+  else step('pergunta da vez avança no botão');
+  await home.context().close();
+
   // ── 1. Modo texto + locais da sala ──
   const custom = ['Casa da vó', 'Bar do Seu Jorge', 'Quadra do condomínio', 'Firma do Kaique', 'Sítio do tio'];
   const ps1 = await room(['Ana', 'Bruno', 'Carla'], async (host) => {

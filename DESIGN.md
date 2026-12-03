@@ -100,6 +100,8 @@ Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Tex
 | `LocationsPanel` | `components/game/` | Lista em texto, duas colunas; riscar usa `line-through decoration-danger`; o palpite do espião usa a mira magenta |
 | `Confetti` | `components/game/` | Tiras em luz fria, violeta e magenta; some com movimento reduzido |
 | Cartão de compartilhar | `lib/shareCard.ts` | Canvas com a mesma paleta, Archivo condensada e carimbo |
+| `SpyPeek` | `components/brand/SpyPeek.tsx` | O espião 3D atrás da carta do caso no início. São 7 imagens prontas (`public/espiao/espiao-v1-0..6.webp`, 420×600, cerca de 16 KB cada; 0 olha para a esquerda, 3 de frente, 6 para a direita), sem 3D rodando no navegador. A cabeça segue o ponteiro (`lookFrame`, limitado por `requestAnimationFrame`). Investigador: só o chapéu aparece (`translate-y-[30%]`); Espião: ele sobe até os ombros (550 ms, mola leve). Decorativo: `aria-hidden`, `pointer-events-none`. Fotos de pessoas nunca entram no repositório, só as imagens renderizadas. Para trocar o boneco, gere de novo as 7 imagens com a mesma ordem e tamanho e mude o `v1` do nome para não pegar cache |
+| Pergunta da vez | `pages/Landing.tsx` (`TurnQuestionStrip`), `lib/turnQuestions.ts` | Substitui a faixa de locais que rolava sem parar. Mostra uma pergunta de exemplo por vez (quem pergunta, para quem, a pergunta e a resposta). Troca a cada 5 s, pausa com o mouse ou o foco em cima e não troca sozinha com movimento reduzido. Botões de 44 px "Pergunta anterior" / "Próxima pergunta"; só anuncia a troca (`aria-live="polite"`) quando foi a pessoa que mudou |
 
 ## Animação
 
@@ -107,6 +109,7 @@ O movimento existe para **mostrar o que mudou** ou **dar vida ao cenário**, nun
 
 - **Momentos assinados:** a tarja se levantando (revelação e resultado), o carimbo caindo (`kz-stamp`), o lacre de cera (escala 1,35 → 1 em 350 ms) e a luz da luminária indo até quem pergunta (600 ms).
 - **Cenário vivo** (`kz-*` em `index.css`): janelas piscando, estrelas, chuva, poeira, disco voador. Todos são lentos (4–42 s) e ficam atrás do conteúdo.
+- **O espião do início** só se mexe em resposta à pessoa: vira a cabeça para o ponteiro e sobe quando ela escolhe "Espião". Com movimento reduzido ele troca de posição sem transição.
 - **Respostas a toque:** botões afundam 2 px (`active:translate-y-[2px]`) ou encolhem para 0,97 em 150 ms, com `cubic-bezier(0.23,1,0.32,1)`. Transições declaram as propriedades (`transition-[width,background-color]`), nunca `transition-all`.
 - **Movimento reduzido:**
   - `MotionConfig reducedMotion="user"` cobre o motion/react;
@@ -120,7 +123,7 @@ O movimento existe para **mostrar o que mudou** ou **dar vida ao cenário**, nun
 ## Regras responsivas
 
 - **Celular primeiro, testado em 320 px.** Nenhuma tela pode criar rolagem lateral; `html { overflow-x: clip }` é a rede de segurança, não a solução.
-- **Início no celular:** título, carta do caso, botões, texto e chips, nessa ordem. No desktop, título e carta lado a lado.
+- **Início no celular:** título, carta do caso, botões, texto e chips, nessa ordem. No desktop, título e carta lado a lado. O espião fica no canto direito da carta (132 px no celular, 196 px a partir de `sm`) e a escolha Investigador/Espião fica à esquerda, para não se cruzarem.
 - **Partida no celular:** a mesa ocupa a largura toda, a pasta central tem `w-[78%]` e o painel de locais/chat/histórico vira abas abaixo. No desktop, a mesa fica à esquerda e o painel lateral (relógio, papel, locais) à direita.
 - **Sala de espera:** os rótulos da régua de altura só aparecem a partir de `sm`; no celular os personagens quebram em linhas, mantendo a fila.
 - **Carimbos e selos** usam posição diferente no celular (`left-[30%]`/`left-[34%]`) para não sair da tela.

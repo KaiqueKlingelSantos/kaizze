@@ -1,5 +1,5 @@
 import { Backdrop } from '@/components/brand/Backdrops';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -10,12 +10,15 @@ import {
   SlidersHorizontal,
   UserRound,
 } from 'lucide-react';
-import { CATALOG_STATS, LOCATION_NAMES, type AvatarId } from '@kaizze/shared';
+import { CATALOG_STATS, type AvatarId } from '@kaizze/shared';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CaseCard, type CaseRole } from '@/components/game/CaseCard';
 import { cn } from '@/lib/cn';
 import { Avatar } from '@/components/brand/Avatar';
+import { SpyPeek } from '@/components/brand/SpyPeek';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { TURN_QUESTIONS, nextQuestion } from '@/lib/turnQuestions';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/primitives';
 import { useGame } from '@/store/game';
@@ -37,7 +40,7 @@ export default function Landing() {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-80 bg-gradient-to-b from-transparent via-ink-950/70 to-ink-950" />
           <Hero />
         </div>
-        <LocationTicker />
+        <TurnQuestionStrip />
         <HowToPlay />
         <Rules />
         <Features />
@@ -66,7 +69,7 @@ function Hero() {
         </h1>
 
         <div className="order-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-          <div className="mb-4 flex flex-col items-center gap-2 sm:mb-6">
+          <div className="mb-4 flex flex-col items-start gap-2 sm:mb-6">
             <div role="group" aria-label="Ver a carta como" className="inline-flex gap-1 rounded-[10px] border border-paper/20 bg-ink-950/60 p-1">
               {ROLE_OPTIONS.map((o) => (
                 <button
@@ -83,9 +86,13 @@ function Hero() {
                 </button>
               ))}
             </div>
-            <p className="hidden text-[13.5px] text-fg-subtle sm:block">Troque o papel: é o que cada jogador vê na partida.</p>
+            <p className="hidden max-w-[220px] text-[13.5px] text-fg-subtle sm:block">Troque o papel: é o que cada jogador vê na partida.</p>
           </div>
-          <CaseCard role={role} location="Hotel fazenda" />
+          {/* O espião espia por trás da carta e sai quando o papel é de espião */}
+          <div className="relative">
+            <SpyPeek role={role} className="absolute bottom-[calc(100%-92px)] right-[2%] z-0 w-[132px] sm:w-[196px]" />
+            <CaseCard role={role} location="Hotel fazenda" className="relative z-10" />
+          </div>
         </div>
 
         <p className="order-4 max-w-[520px] text-[17px] leading-[1.6] text-fg-muted lg:col-start-1 lg:row-start-2">
@@ -122,24 +129,63 @@ function Hero() {
   );
 }
 
-/* ───────────────────────────── Ticker ───────────────────────────── */
+/* ───────────────────────────── Pergunta da vez ───────────────────────────── */
 
-function LocationTicker() {
-  const names = LOCATION_NAMES;
-  const row = [...names, ...names];
+/** Um exemplo de jogada por vez: ensina o jogo numa frase. Troca a cada 5 s (parado com movimento reduzido). */
+function TurnQuestionStrip() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [manual, setManual] = useState(false);
+
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setIndex((i) => nextQuestion(i, 1)), 5000);
+    return () => window.clearInterval(id);
+  }, [paused]);
+
+  const go = (step: 1 | -1) => {
+    setManual(true);
+    setIndex((i) => nextQuestion(i, step));
+  };
+  const q = TURN_QUESTIONS[index]!;
+
   return (
-    <div className="relative border-y border-[var(--line)] bg-ink-900/40 py-3.5" aria-hidden>
-      <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-        <div className="flex w-max animate-ticker gap-6 whitespace-nowrap font-display text-[14px] font-semibold text-fg-subtle hover:[animation-play-state:paused]">
-          {row.map((n, i) => (
-            <span key={i} className="flex items-center gap-6">
-              {n}
-              <span className="text-paper/30">/</span>
-            </span>
-          ))}
+    <section
+      aria-label="Pergunta da vez"
+      className="border-y border-[var(--line)] bg-ink-900/60"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 px-4 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-6">
+        <span className="col-span-2 text-[14px] text-fg-subtle sm:col-span-1">Pergunta da vez</span>
+        <div aria-live={manual ? 'polite' : 'off'} className="min-h-[76px]">
+          <motion.div key={index} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+            <p className="text-[14px] text-fg-muted">
+              <b className="font-semibold text-fg">{q.from}</b> pergunta para <b className="font-semibold text-fg">{q.to}</b>
+            </p>
+            <p className="font-display text-[clamp(18px,2vw,22px)] font-bold leading-snug [font-stretch:85%]">“{q.question}”</p>
+            <p className="text-[15px] text-fg-muted">
+              {q.to}: “{q.answer}”
+            </p>
+          </motion.div>
+          <div aria-hidden className="mt-2 flex gap-1.5">
+            {TURN_QUESTIONS.map((_, i) => (
+              <span key={i} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300', i === index ? 'w-5 bg-brand-light' : 'w-1.5 bg-paper/20')} />
+            ))}
+          </div>
+        </div>
+        <div className="flex gap-1.5">
+          <button type="button" onClick={() => go(-1)} aria-label="Pergunta anterior" className="grid size-11 place-items-center rounded-[8px] bg-paper/[0.06] text-fg transition-colors hover:bg-paper/[0.12]">
+            <ChevronLeft className="size-5" />
+          </button>
+          <button type="button" onClick={() => go(1)} aria-label="Próxima pergunta" className="grid size-11 place-items-center rounded-[8px] bg-paper/[0.06] text-fg transition-colors hover:bg-paper/[0.12]">
+            <ChevronRight className="size-5" />
+          </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
