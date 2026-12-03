@@ -85,11 +85,11 @@
 - Create: `scripts/icons.mjs` (gera os PNGs a partir do SVG com Playwright)
 
 **Interfaces:**
-- Produces: `LogoMark` = tile azul-noite raio 12/64 com o Z (barras papel, diagonal `#FFC547`, geometria do Z do wordmark em escala 1,55); `Wordmark` com diagonais `#FFC547` (como hoje) e letras `currentColor`; API e nomes inalterados.
+- Produces: `LogoMark` = tile azul-noite raio 12/64 com o K do wordmark (haste e perna em papel, braço superior `#FFC547`, escala 1,5; braço = `M4.6 10.2 12.8 0h5.4L9.4 10.4 6.6 13.9 4.6 16.3z`, perna = `M9.4 10.4 18.4 24H13L6.6 13.9z`); `Wordmark` com diagonais `#FFC547` (como hoje) e letras `currentColor`; API e nomes inalterados.
 
 - [ ] **Step 1:** Redesenhar `LogoMark`; atualizar `favicon.svg`; rodar `node scripts/icons.mjs` e conferir dimensões 192/512.
 - [ ] **Step 2: Verificar** `npm run check`.
-- [ ] **Step 3: Commit** `"Marca: símbolo Z e ícones"`
+- [ ] **Step 3: Commit** `"Marca: símbolo K e ícones"`
 
 ### Task 5: Personagens em retrato de suspeito
 

@@ -86,8 +86,9 @@ Família única: **Archivo** (eixos `wdth` 62–125 e `wght`).
 ### Marca
 
 - Logotipo: mesmas letras; diagonais dos Z em amarelo (lidas como tarjas).
-- Símbolo e ícone do app: o Z em papel com a diagonal amarela sobre azul-noite.
-  Substitui o mascote no quadrado azul. Favicon e ícones PWA regenerados.
+- Símbolo e ícone do app: o **K** do logotipo em papel, com o braço superior em amarelo
+  (a tarja), sobre azul-noite. Alternativa aprovável: **Kz** (z pequeno com diagonal
+  amarela). Substitui o mascote no quadrado azul. Favicon e ícones PWA regenerados.
 
 ### Personagens
 
