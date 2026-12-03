@@ -37,7 +37,7 @@ export function RecoveryCode({ token, onRotated }: { token: string; onRotated: (
     }
   };
   return (
-    <div className="mt-6 rounded-2xl bg-ink-950/60 p-4 ring-1 ring-white/[0.06]">
+    <div className="mt-6 rounded-[var(--radius-card)] bg-ink-950/60 p-4 ring-1 ring-paper/[0.06]">
       <div className="flex items-center gap-2 text-[14px] font-semibold">
         <KeyRound className="size-4 text-warn" /> Código de recuperação
       </div>
@@ -46,7 +46,7 @@ export function RecoveryCode({ token, onRotated }: { token: string; onRotated: (
       </p>
       {shown ? (
         <>
-          <code className="mt-3 block select-all break-all rounded-xl bg-ink-900 px-3 py-2.5 font-mono text-[13px] tracking-wide text-fg ring-1 ring-white/10">
+          <code className="mt-3 block select-all break-all rounded-[8px] bg-ink-900 px-3 py-2.5 font-code text-[13px] tracking-wide text-fg ring-1 ring-paper/10">
             {token}
           </code>
           <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-snug text-warn">
@@ -132,7 +132,7 @@ export function RestoreProfile({ onRestored }: { onRestored: (token: string) => 
           aria-label="Código de recuperação"
           autoComplete="off"
           spellCheck={false}
-          className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 font-mono text-[13px] outline-none placeholder:font-sans placeholder:text-fg-subtle focus:border-signal/60"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 font-code text-[13px] outline-none placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:[font-stretch:100%] placeholder:text-fg-subtle focus:border-paper/60"
         />
         <Button type="submit" variant="secondary" loading={pending} disabled={!code.trim()}>
           Restaurar

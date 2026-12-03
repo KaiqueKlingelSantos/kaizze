@@ -1,7 +1,7 @@
 import { Backdrop } from '@/components/brand/Backdrops';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, DatabaseZap, Loader2, Save, UserPlus } from 'lucide-react';
+import { DatabaseZap, Loader2, Save, UserPlus } from 'lucide-react';
 import type { BalanceStats, MatchHistoryEntry, ProfileStats } from '@kaizze/shared';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Avatar } from '@/components/brand/Avatar';
@@ -15,7 +15,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { useIdentity } from '@/hooks/useIdentity';
 import { api, ApiError } from '@/lib/api';
 import { storage } from '@/lib/storage';
-import { formatDuration } from '@/lib/cn';
+import { cn, formatDuration } from '@/lib/cn';
 
 type Status = 'loading' | 'none' | 'ready' | 'disabled' | 'error';
 
@@ -102,7 +102,7 @@ export default function Profile() {
       <Backdrop scene="city" veil={0.62} />
       <AppHeader>
         <Link to="/jogar">
-          <Button size="sm" variant="primary" trailing={<ArrowRight className="size-3.5" />}>
+          <Button size="sm" variant="secondary">
             Jogar
           </Button>
         </Link>
@@ -135,7 +135,7 @@ export default function Profile() {
             <h2 className="mt-4 text-lg font-bold">Perfis indisponíveis neste servidor</h2>
             <p className="mt-2 text-sm leading-relaxed text-fg-muted">
               O jogo funciona normalmente, mas este servidor não tem banco de dados configurado, então estatísticas e histórico
-              não são registrados. Quem hospeda deve definir <code className="font-mono text-fg">DATABASE_URL</code> no backend.
+              não são registrados. Quem hospeda deve definir <code className="font-code text-fg">DATABASE_URL</code> no backend.
             </p>
           </Panel>
         )}
@@ -220,7 +220,7 @@ export default function Profile() {
                       <tbody>
                         {history.map((m) => (
                           <tr key={m.id} className="border-b border-[var(--line)] last:border-0">
-                            <td className="py-3 pr-4 font-mono text-[12px] text-fg-muted">
+                            <td className="py-3 pr-4 font-code text-[12px] text-fg-muted">
                               {new Date(m.endedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
                             </td>
                             <td className="py-3 pr-4">{m.locationName}</td>
@@ -230,7 +230,7 @@ export default function Profile() {
                             <td className="py-3 pr-4">
                               <span className={m.won ? 'text-ok' : 'text-fg-subtle'}>{m.won ? 'Vitória' : 'Derrota'}</span>
                             </td>
-                            <td className="py-3 pr-4 font-mono text-[12px] text-fg-muted">{formatDuration(m.durationSec)}</td>
+                            <td className="py-3 pr-4 font-code text-[12px] text-fg-muted">{formatDuration(m.durationSec)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -350,11 +350,11 @@ function BalancePanel() {
       <h3 className="text-[17px]">Equilíbrio do jogo · últimos {b.days} dias</h3>
       <p className="mt-1 text-[13px] text-fg-subtle">{b.matches} partidas no servidor · duração média {formatDuration(b.avgDurationSec)}</p>
       <div className="mt-4 flex h-4 overflow-hidden rounded-full">
-        <div className="bg-signal" style={{ width: `${inv}%` }} />
+        <div className="bg-paper" style={{ width: `${inv}%` }} />
         <div className="flex-1 bg-violet" />
       </div>
       <div className="mt-2 flex justify-between text-[13px] font-semibold">
-        <span className="text-signal">Investigadores {inv}%</span>
+        <span className="text-fg">Investigadores {inv}%</span>
         <span className="text-violet">Espiões {100 - inv}%</span>
       </div>
     </Panel>
@@ -365,7 +365,7 @@ function BigStat({ label, value, accent }: { label: string; value: number | stri
   return (
     <div className="bg-ink-950/90 p-5">
       <div className="label-file">{label}</div>
-      <div className={`mt-3 font-mono text-[30px] leading-none tabular-nums tracking-tight ${accent ? 'text-signal' : ''}`}>{value}</div>
+      <div className={cn('mt-3 font-code text-[30px] leading-none', accent ? 'text-fg' : 'text-fg-muted')}>{value}</div>
     </div>
   );
 }

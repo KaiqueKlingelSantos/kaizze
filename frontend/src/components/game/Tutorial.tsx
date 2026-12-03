@@ -62,7 +62,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
   const last = i === STEPS.length - 1;
   return (
     <Dialog open={open} onClose={onClose} title="Primeira vez no KAIZZE?" className="max-w-md">
-      <div className="relative mb-5 flex h-36 items-center justify-center overflow-hidden rounded-2xl bg-[#141b33]">
+      <div className="relative mb-5 flex h-36 items-center justify-center overflow-hidden rounded-[var(--radius-card)] bg-ink-800">
         <AnimatePresence mode="wait">
           <motion.div
             key={i}
@@ -76,7 +76,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
               <div key={k} className="kz-idle relative" style={{ animationDelay: `${k * 0.3}s` }}>
                 <Avatar id={a} size={a === 'agente' && step.art.length > 1 ? 84 : 72} />
                 {k === step.art.length - 1 && step.badge && (
-                  <span className="absolute -right-3 -top-3 grid min-w-8 place-items-center rounded-2xl rounded-bl-sm bg-warn px-2 py-1 font-display font-extrabold text-ink-950">
+                  <span className="absolute -right-3 -top-3 grid min-w-8 place-items-center rounded-[8px] rounded-bl-[2px] bg-paper px-2 py-1 font-display font-extrabold text-ink-text">
                     {step.badge}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
       <div className="mt-6 flex items-center justify-between">
         <div className="flex gap-1.5">
           {STEPS.map((_, k) => (
-            <span key={k} className={cn('h-2 rounded-full transition-all', k === i ? 'w-6 bg-signal' : 'w-2 bg-white/20')} />
+            <span key={k} className={cn('h-2 rounded-full transition-all', k === i ? 'w-6 bg-paper' : 'w-2 bg-paper/20')} />
           ))}
         </div>
         <div className="flex gap-2">

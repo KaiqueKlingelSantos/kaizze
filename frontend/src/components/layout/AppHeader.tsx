@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 /** Cabeçalho das telas de jogo: compacto, com status de conexão real. */
 export function AppHeader({ children, className }: { children?: ReactNode; className?: string }) {
   return (
-    <header className={cn('border-b border-[var(--line)] bg-ink-950/70 backdrop-blur-xl', className)}>
+    <header className={cn('border-b border-[var(--line)] bg-ink-950/95', className)}>
       <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
         <Link to="/" aria-label="KAIZZE — início" className="shrink-0 rounded-md">
           <Logo />
@@ -53,7 +53,7 @@ export function SoundToggle() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="grid size-8 shrink-0 place-items-center rounded-full border border-white/10 text-fg-muted transition-colors hover:text-fg"
+        className="grid size-8 shrink-0 place-items-center rounded-full border border-paper/10 text-fg-muted transition-colors hover:text-fg"
         aria-label="Som e música"
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -65,7 +65,7 @@ export function SoundToggle() {
         <div
           role="dialog"
           aria-label="Som e música"
-          className="absolute right-0 top-full z-50 mt-2 w-[268px] rounded-2xl bg-ink-850 p-4 shadow-[0_18px_40px_rgb(0_0_0/0.5)] ring-1 ring-white/10"
+          className="absolute right-0 top-full z-50 mt-2 w-[268px] rounded-[var(--radius-card)] bg-ink-850 p-4 shadow-[0_18px_40px_rgb(0_0_0/0.5)] ring-1 ring-paper/10"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -122,7 +122,7 @@ export function ConnectionBadge() {
     <span
       className={cn(
         'inline-flex h-7 shrink-0 items-center gap-2 rounded-full border px-2.5 text-[12px] font-semibold',
-        online ? 'border-white/10 text-fg-muted' : 'border-warn/30 bg-warn/10 text-warn',
+        online ? 'border-paper/10 text-fg-muted' : 'border-warn/30 bg-warn/10 text-warn',
       )}
       role="status"
     >

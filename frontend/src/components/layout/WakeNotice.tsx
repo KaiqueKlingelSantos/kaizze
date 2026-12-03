@@ -29,7 +29,7 @@ export function WakeNotice() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="fixed inset-x-0 top-16 z-[90] mx-auto flex w-fit max-w-[calc(100%-32px)] items-start gap-3 rounded-2xl bg-ink-850 px-4 py-3 text-[13.5px] leading-snug shadow-[0_18px_40px_rgb(0_0_0/0.45)] ring-1 ring-warn/30"
+          className="fixed inset-x-0 top-16 z-[90] mx-auto flex w-fit max-w-[calc(100%-32px)] items-start gap-3 rounded-[var(--radius-card)] bg-ink-850 px-4 py-3 text-[13.5px] leading-snug shadow-[0_18px_40px_rgb(0_0_0/0.45)] ring-1 ring-warn/30"
         >
           <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-warn" />
           {connection === 'reconnecting' ? (

@@ -15,18 +15,9 @@ export function Panel({
   );
 }
 
-export function FileLabel({ index, children, className }: { index?: string; children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={cn(
-        'inline-flex items-center gap-2 rounded-full bg-signal-soft py-1 pl-1 pr-3 text-[13px] font-semibold text-signal',
-        className,
-      )}
-    >
-      {index && <span className="rounded-full bg-brand px-2 py-0.5 text-[12px] font-bold text-on-brand">{index}</span>}
-      <span>{children}</span>
-    </div>
-  );
+/** Rótulo curto acima de um título (o índice antigo virou parte do texto, se houver). */
+export function FileLabel({ children, className }: { index?: string; children: ReactNode; className?: string }) {
+  return <div className={cn('text-[14px] font-semibold text-fg-muted', className)}>{children}</div>;
 }
 
 export function Tag({
@@ -40,7 +31,7 @@ export function Tag({
 }) {
   const tones = {
     neutral: 'text-fg-muted border-paper/20',
-    signal: 'text-signal border-signal/40',
+    signal: 'text-fg border-paper/40',
     violet: 'text-violet border-violet/40',
     ok: 'text-ok border-ok/35',
     warn: 'text-warn border-warn/40',
@@ -167,7 +158,7 @@ export function Stepper({
       <button type="button" className={btn} disabled={disabled || value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label={`Diminuir ${label}`}>
         <Minus className="size-3.5" />
       </button>
-      <span className="min-w-[52px] text-center font-mono text-[14px] tabular-nums text-fg">
+      <span className="min-w-[52px] text-center font-code text-[14px] tabular-nums text-fg">
         {value}
         {suffix && <span className="text-fg-subtle">{suffix}</span>}
       </span>
@@ -215,7 +206,7 @@ export function Segmented<T extends string>({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[3px] border border-paper/20 px-1 font-mono text-[11px] text-fg-muted">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[3px] border border-paper/20 px-1 font-code text-[12.5px] text-fg-muted">
       {children}
     </kbd>
   );

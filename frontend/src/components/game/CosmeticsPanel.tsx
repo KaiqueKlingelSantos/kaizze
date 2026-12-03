@@ -52,7 +52,7 @@ export function CosmeticsPanel({ progress, avatar, nickname }: Props) {
           <h2 className="text-lg font-bold">Personalização</h2>
           <p className="mt-1 text-[13.5px] text-fg-muted">Desbloqueie jogando. Os outros só veem o que você já conquistou.</p>
         </div>
-        <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[12.5px] font-semibold tabular-nums text-fg-muted">
+        <span className="rounded-full bg-paper/[0.06] px-3 py-1 text-[12.5px] font-semibold tabular-nums text-fg-muted">
           {unlocked}/{total} desbloqueados
         </span>
       </div>
@@ -62,7 +62,7 @@ export function CosmeticsPanel({ progress, avatar, nickname }: Props) {
         <div className="flex flex-col items-center justify-center rounded-[18px] bg-[radial-gradient(circle_at_50%_35%,rgb(255_233_168/0.14),transparent_65%)] py-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:py-10">
           <Character avatar={avatar} size={116} cosmetics={effective} label={nickname} />
           {titleLabel(effective.title) && (
-            <span className="mt-2 rounded-full bg-warn/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-warn">
+            <span className="mt-2 rounded-full bg-warn/10 px-2.5 py-1 text-[12.5px] font-bold text-warn">
               {titleLabel(effective.title)}
             </span>
           )}
@@ -154,12 +154,12 @@ function Option({
       onClick={onSelect}
       title={open ? rule.label : requirementText(rule)}
       className={cn(
-        'relative flex min-h-[64px] flex-col items-start gap-2 rounded-2xl p-2.5 pr-3 text-left transition-[background-color,box-shadow,transform] duration-150 sm:flex-row sm:items-center sm:gap-3',
+        'relative flex min-h-[64px] flex-col items-start gap-2 rounded-[var(--radius-card)] p-2.5 pr-3 text-left transition-[background-color,box-shadow,transform] duration-150 sm:flex-row sm:items-center sm:gap-3',
         selected
-          ? 'bg-signal/12 ring-2 ring-signal'
+          ? 'bg-paper/10 ring-2 ring-paper'
           : open
-            ? 'bg-ink-800/80 ring-1 ring-white/[0.07] hover:-translate-y-px hover:ring-white/20'
-            : 'cursor-not-allowed bg-ink-900/60 ring-1 ring-white/[0.04]',
+            ? 'bg-ink-800/80 ring-1 ring-paper/[0.07] hover:-translate-y-px hover:ring-paper/20'
+            : 'cursor-not-allowed bg-ink-900/60 ring-1 ring-paper/[0.04]',
       )}
     >
       {art && <span className={cn('shrink-0', !open && 'opacity-45 grayscale')}>{art}</span>}
@@ -170,10 +170,10 @@ function Option({
             <span className="mt-0.5 block text-[11.5px] leading-tight text-fg-subtle">{requirementText(rule)}</span>
             {rule.goal && rule.goal > 1 && (
               <span className="mt-1.5 flex items-center gap-2">
-                <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+                <span className="h-1 flex-1 overflow-hidden rounded-full bg-paper/10">
                   <span className="block h-full rounded-full bg-warn/80" style={{ width: `${(value / rule.goal) * 100}%` }} />
                 </span>
-                <span className="text-[10.5px] tabular-nums text-fg-subtle">
+                <span className="text-[12.5px] tabular-nums text-fg-subtle">
                   {value}/{rule.goal}
                 </span>
               </span>

@@ -181,7 +181,7 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
       <div className="pt-5">
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-sm">Categorias</span>
-          <span className="font-mono text-[11px] tabular-nums text-fg-subtle">{selectedLocations} locais</span>
+          <span className="font-code text-[12.5px] tabular-nums text-fg-subtle">{selectedLocations} locais</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {categories.map((c) => {
@@ -195,13 +195,13 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
                 aria-pressed={on}
                 className={cn(
                   'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] transition-colors',
-                  on ? 'border-signal/35 bg-signal/[0.08] text-fg' : 'border-[var(--line)] text-fg-subtle hover:text-fg-muted',
+                  on ? 'border-paper/35 bg-paper/[0.08] text-fg' : 'border-[var(--line)] text-fg-subtle hover:text-fg-muted',
                   editable ? 'cursor-pointer' : 'cursor-default',
                 )}
               >
-                {on && <Check className="size-3 text-signal" />}
+                {on && <Check className="size-3 text-fg" />}
                 {c.name}
-                <span className="font-mono text-[10.5px] text-fg-muted">{c.count}</span>
+                <span className="font-code text-[12.5px] text-fg-muted">{c.count}</span>
               </button>
             );
           })}
@@ -241,7 +241,7 @@ function CustomLocations({
     <div className="mt-5 border-t border-[var(--line)] pt-5">
       <div className="mb-1 flex items-baseline justify-between">
         <span className="text-sm">Locais da sala</span>
-        <span className="font-mono text-[11px] tabular-nums text-fg-subtle">
+        <span className="font-code text-[12.5px] tabular-nums text-fg-subtle">
           {list.length}/{LIMITS.customLocations.max}
         </span>
       </div>
@@ -257,7 +257,7 @@ function CustomLocations({
                 <button
                   type="button"
                   onClick={() => onChange(list.filter((l) => l !== name))}
-                  className="grid size-6 place-items-center rounded-md text-fg-subtle hover:bg-white/10 hover:text-fg"
+                  className="grid size-6 place-items-center rounded-md text-fg-subtle hover:bg-paper/10 hover:text-fg"
                   aria-label={`Remover ${name}`}
                 >
                   <X className="size-3.5" />
@@ -282,7 +282,7 @@ function CustomLocations({
             disabled={full}
             placeholder={full ? 'Limite de locais atingido' : 'Ex.: Casa da vó'}
             aria-label="Novo local da sala"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 text-[13.5px] outline-none placeholder:text-fg-subtle focus:border-signal/60 disabled:opacity-50"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-ink-950/60 px-3 text-[13.5px] outline-none placeholder:text-fg-subtle focus:border-paper/60 disabled:opacity-50"
           />
           <Button type="submit" size="sm" variant="secondary" icon={<Plus className="size-4" />} disabled={full || draft.trim().length < LIMITS.customLocations.nameMin}>
             Adicionar

@@ -23,18 +23,19 @@ await p.evaluate(() => {
   const hide = (el) => el && (el.style.visibility = 'hidden');
   const header = document.querySelector('header');
   header?.querySelectorAll('nav, a[href="/jogar"], button').forEach(hide);
-  // Botões do herói e a faixa de números (o "online agora" muda a cada instante)
+  // Botões do herói, alternância de papel e selos (o "online agora" muda a cada instante)
   const main = document.querySelector('main') ?? document.body;
-  for (const el of main.querySelectorAll('a, button')) if (/Jogar agora|Como jogar/.test(el.textContent)) hide(el);
-  const rows = [...document.querySelectorAll('div, dl, ul, section')].filter((e) => e.textContent.includes('Online agora') && e.textContent.includes('Cadastro'));
-  rows.sort((a, b) => a.textContent.length - b.textContent.length);
-  hide(rows[0]);
+  for (const el of main.querySelectorAll('a, [role="group"]')) if (/Criar sala|Entrar com código|Investigador/.test(el.textContent)) hide(el);
+  for (const el of main.querySelectorAll('p')) if (el.textContent.startsWith('Troque o papel')) hide(el);
+  document.querySelectorAll('.kz-ufo').forEach(hide); // a nave cruza o título em alguns quadros
+  const chips = [...main.querySelectorAll('ul')].find((e) => e.textContent.includes('Sem cadastro'));
+  hide(chips);
   // No lugar dos botões: onde jogar.
-  const lead = [...main.querySelectorAll('p')].find((e) => e.textContent.startsWith('KAIZZE é um jogo'));
+  const lead = [...main.querySelectorAll('p')].find((e) => e.textContent.startsWith('Todos recebem'));
   if (lead) {
     const url = document.createElement('p');
-    url.textContent = 'Grátis, direto no navegador · kaizze.vercel.app';
-    url.style.cssText = 'margin-top:44px;font-size:22px;font-weight:600;color:#e8ebf7;letter-spacing:-0.01em';
+    url.textContent = 'Grátis, direto no navegador: kaizze.vercel.app';
+    url.style.cssText = 'margin-top:28px;font-size:22px;font-weight:700;color:#ece4d3';
     lead.after(url);
   }
 });

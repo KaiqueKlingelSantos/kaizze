@@ -7,7 +7,7 @@ const CONTACT = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim
 
 function Contact() {
   return CONTACT ? (
-    <a className="text-signal underline" href={`mailto:${CONTACT}`}>
+    <a className="text-fg underline decoration-paper/40 underline-offset-2" href={`mailto:${CONTACT}`}>
       {CONTACT}
     </a>
   ) : (
@@ -32,8 +32,8 @@ function Page({ title, updated, children }: { title: string; updated: string; ch
           {children}
         </div>
         <p className="mt-6 text-sm text-fg-subtle">
-          Veja também: <Link className="text-signal underline" to="/privacidade">Privacidade</Link> ·{' '}
-          <Link className="text-signal underline" to="/termos">Termos de uso</Link>
+          Veja também: <Link className="text-fg underline decoration-paper/40 underline-offset-2" to="/privacidade">Privacidade</Link> ·{' '}
+          <Link className="text-fg underline decoration-paper/40 underline-offset-2" to="/termos">Termos de uso</Link>
         </p>
       </main>
     </div>
@@ -74,7 +74,7 @@ export function Privacy() {
       </section>
       <section>
         <h2>Seus direitos (LGPD)</h2>
-        <p>Você pode ver, corrigir e apagar seu perfil a qualquer momento, e gerar um novo código de recuperação (o antigo deixa de valer), na página <Link className="text-signal underline" to="/perfil">Perfil</Link>. Ao apagar, suas partidas antigas ficam anônimas. Para outros pedidos, fale com <Contact />.</p>
+        <p>Você pode ver, corrigir e apagar seu perfil a qualquer momento, e gerar um novo código de recuperação (o antigo deixa de valer), na página <Link className="text-fg underline decoration-paper/40 underline-offset-2" to="/perfil">Perfil</Link>. Ao apagar, suas partidas antigas ficam anônimas. Para outros pedidos, fale com <Contact />.</p>
       </section>
     </Page>
   );

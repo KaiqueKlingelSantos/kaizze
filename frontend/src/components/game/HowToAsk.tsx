@@ -16,7 +16,7 @@ export function HowToAsk() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-full bg-ink-950/70 px-3 py-1 text-[13px] font-semibold text-fg-muted ring-1 ring-white/10 transition-colors hover:text-fg"
+        className="inline-flex items-center gap-1.5 rounded-full bg-ink-950/70 px-3 py-1 text-[13px] font-semibold text-fg-muted ring-1 ring-paper/10 transition-colors hover:text-fg"
       >
         <HelpCircle className="size-3.5" /> Como perguntar?
       </button>
@@ -30,7 +30,7 @@ export function HowToAsk() {
         <div className="text-[13px] font-semibold text-fg-muted">Exemplo: o local é Hospital veterinário</div>
         <ul className="mt-3 space-y-2.5">
           {EXAMPLES.map((e) => (
-            <li key={e.q} className="rounded-xl bg-ink-950/60 p-3">
+            <li key={e.q} className="rounded-[8px] bg-ink-950/60 p-3">
               <div className="flex items-start justify-between gap-3">
                 <span className="text-[14.5px] font-medium">“{e.q}”</span>
                 <span className={`shrink-0 font-display text-[13px] font-bold ${e.tone}`}>{e.verdict}</span>
