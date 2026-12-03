@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
           <p className="mt-3 text-fg-muted">O erro já foi registrado. Recarregue a página: você volta para a mesma sala.</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl bg-signal-fill px-6 font-display font-semibold text-white shadow-[0_4px_0_var(--color-signal-deep)]"
+            className="mt-6 inline-flex h-12 items-center gap-2 rounded-[8px] bg-brand px-6 font-semibold text-on-brand shadow-[0_3px_0_var(--color-brand-deep)]"
           >
             <RotateCcw className="size-4" /> Recarregar
           </button>

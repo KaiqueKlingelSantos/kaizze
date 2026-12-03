@@ -172,7 +172,7 @@ export function StickerBadge({ sticker, size }: { sticker: (typeof STICKER_STYLE
 export function Bubble({ children, tone = 'warn' }: { children: ReactNode; tone?: 'warn' | 'signal' | 'violet' | 'danger' | 'ok' }) {
   const tones = {
     warn: 'bg-warn text-ink-950',
-    signal: 'bg-signal-fill text-white',
+    signal: 'bg-brand text-on-brand',
     violet: 'bg-violet-fill text-white',
     danger: 'bg-danger-fill text-white',
     ok: 'bg-ok text-ink-950',

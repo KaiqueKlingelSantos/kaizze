@@ -10,7 +10,7 @@ export interface IntroCopy {
 }
 
 const TONES = {
-  signal: { bar: 'bg-signal', text: 'text-[#9db7ff]' },
+  signal: { bar: 'bg-signal', text: 'text-signal' },
   violet: { bar: 'bg-violet', text: 'text-[#c7b6ff]' },
   warn: { bar: 'bg-warn', text: 'text-warn' },
 } as const;

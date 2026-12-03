@@ -56,7 +56,7 @@ export function OverflowMenu({
           sfx.click();
           setOpen((v) => !v);
         }}
-        className="grid size-11 place-items-center rounded-xl border border-white/10 bg-ink-700 text-fg-muted shadow-[0_4px_0_rgb(4_6_14/0.7)] transition-colors hover:bg-ink-600 hover:text-fg active:translate-y-[3px] active:shadow-[0_1px_0_rgb(4_6_14/0.7)]"
+        className="grid size-11 place-items-center rounded-[8px] bg-ink-950/40 text-fg-muted shadow-[inset_0_0_0_1px_rgb(236_228_211/0.24)] transition-[color,background-color,transform] hover:bg-paper/[0.07] hover:text-fg active:scale-[0.97]"
       >
         <MoreHorizontal className="size-5" />
       </button>
@@ -70,7 +70,7 @@ export function OverflowMenu({
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ duration: 0.15 }}
             className={cn(
-              'absolute right-0 z-50 min-w-[200px] overflow-hidden rounded-2xl bg-ink-850 p-1.5 shadow-[0_18px_40px_rgb(0_0_0/0.5)] ring-1 ring-white/10',
+              'absolute right-0 z-50 min-w-[200px] overflow-hidden rounded-[6px] bg-ink-850 p-1.5 shadow-[0_18px_40px_rgb(0_0_0/0.5)] ring-1 ring-paper/15',
               placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
             )}
           >
@@ -85,8 +85,8 @@ export function OverflowMenu({
                   it.onSelect();
                 }}
                 className={cn(
-                  'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-colors disabled:opacity-40',
-                  it.tone === 'danger' ? 'text-danger hover:bg-danger/10' : 'text-fg hover:bg-white/[0.06]',
+                  'flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2.5 text-left text-[14px] font-medium transition-colors disabled:opacity-40',
+                  it.tone === 'danger' ? 'text-danger hover:bg-danger/10' : 'text-fg hover:bg-paper/[0.07]',
                 )}
               >
                 {it.icon}

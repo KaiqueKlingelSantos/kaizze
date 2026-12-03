@@ -32,7 +32,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
       {open && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-ink-950/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink-950/80"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -46,16 +46,16 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.99, transition: { duration: 0.15 } }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-            className={cn('surface relative w-full max-w-md overflow-hidden !bg-ink-900/95 p-6', className)}
+            className={cn('surface relative w-full max-w-md overflow-hidden !bg-ink-900 p-6', className)}
           >
             <button
               onClick={onClose}
-              className="absolute right-4 top-4 grid size-8 place-items-center rounded-lg text-fg-subtle hover:bg-white/5 hover:text-fg"
+              className="absolute right-3 top-3 grid size-10 place-items-center rounded-[8px] text-fg-subtle hover:bg-paper/[0.06] hover:text-fg"
               aria-label="Fechar"
             >
               <X className="size-4" />
             </button>
-            <h2 className="pr-8 text-lg font-bold tracking-[-0.01em]">{title}</h2>
+            <h2 className="pr-10 text-[24px] leading-tight">{title}</h2>
             {description && <div className="mt-2 text-sm leading-relaxed text-fg-muted">{description}</div>}
             {children && <div className="mt-5">{children}</div>}
             {footer && <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>}

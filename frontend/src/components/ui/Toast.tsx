@@ -25,9 +25,9 @@ export const toast = {
 };
 
 const icons = {
-  info: <Info className="size-4 text-signal" />,
-  success: <CheckCircle2 className="size-4 text-ok" />,
-  error: <AlertCircle className="size-4 text-danger" />,
+  info: <Info className="size-4 text-ink-text/70" />,
+  success: <CheckCircle2 className="size-4 text-[#1f7a52]" />,
+  error: <AlertCircle className="size-4 text-danger-fill" />,
 };
 
 export function Toaster() {
@@ -46,7 +46,7 @@ export function Toaster() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, transition: { duration: 0.15 } }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="surface pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm text-fg"
+            className="doc pointer-events-auto flex max-w-sm items-center gap-2.5 px-3.5 py-2.5 text-[15px] font-semibold"
           >
             {icons[t.tone]}
             <span>{t.text}</span>

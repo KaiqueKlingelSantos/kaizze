@@ -182,7 +182,7 @@ function Option({
         )}
       </span>
       {selected && (
-        <span className="absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-signal text-white">
+        <span className="absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-brand text-on-brand">
           <Check className="size-3" strokeWidth={3} />
         </span>
       )}

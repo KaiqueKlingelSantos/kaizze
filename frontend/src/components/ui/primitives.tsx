@@ -19,11 +19,11 @@ export function FileLabel({ index, children, className }: { index?: string; chil
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-2 rounded-full bg-signal-soft py-1 pl-1 pr-3 text-[13px] font-semibold text-[#9db7ff]',
+        'inline-flex items-center gap-2 rounded-full bg-signal-soft py-1 pl-1 pr-3 text-[13px] font-semibold text-signal',
         className,
       )}
     >
-      {index && <span className="rounded-full bg-signal-fill px-2 py-0.5 text-[12px] font-bold text-white">{index}</span>}
+      {index && <span className="rounded-full bg-brand px-2 py-0.5 text-[12px] font-bold text-on-brand">{index}</span>}
       <span>{children}</span>
     </div>
   );
@@ -39,17 +39,17 @@ export function Tag({
   className?: string;
 }) {
   const tones = {
-    neutral: 'text-fg-muted border-white/10 bg-white/[0.03]',
-    signal: 'text-signal border-signal/25 bg-signal-soft',
-    violet: 'text-violet border-violet/25 bg-violet-soft',
-    ok: 'text-ok border-ok/25 bg-ok/10',
-    warn: 'text-warn border-warn/25 bg-warn/10',
-    danger: 'text-danger border-danger/25 bg-danger/10',
+    neutral: 'text-fg-muted border-paper/20',
+    signal: 'text-signal border-signal/40',
+    violet: 'text-violet border-violet/40',
+    ok: 'text-ok border-ok/35',
+    warn: 'text-warn border-warn/40',
+    danger: 'text-danger border-danger/45',
   } as const;
   return (
     <span
       className={cn(
-        'inline-flex h-[22px] items-center gap-1 rounded-full border px-2 text-[11.5px] font-semibold',
+        'inline-flex h-[22px] items-center gap-1 rounded-full border px-2 text-[12px] font-semibold',
         tones[tone],
         className,
       )}
@@ -83,7 +83,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   const inputId = id ?? autoId;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-[13px] font-medium text-fg-muted">
+      <label htmlFor={inputId} className="text-[14px] font-medium text-fg-muted">
         {label}
       </label>
       <input
@@ -91,16 +91,16 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         id={inputId}
         aria-invalid={!!error}
         className={cn(
-          'h-11 w-full rounded-[10px] border border-[var(--line-strong)] bg-ink-950/60 px-3.5 text-[15px] text-fg',
+          'h-11 w-full rounded-[8px] border border-paper/25 bg-ink-950/70 px-3.5 text-[16px] text-fg',
           'placeholder:text-fg-subtle transition-colors outline-none',
-          'hover:border-white/20 focus:border-signal/70 focus:bg-ink-950 focus:ring-4 focus:ring-signal/10',
-          error && 'border-danger/60 focus:border-danger focus:ring-danger/10',
-          mono && 'font-mono tracking-[0.2em] uppercase',
+          'hover:border-paper/40 focus:border-paper focus:bg-ink-950 focus:ring-3 focus:ring-paper/12',
+          error && 'border-danger/70 focus:border-danger focus:ring-danger/15',
+          mono && 'font-code uppercase',
           className,
         )}
         {...props}
       />
-      {(error || hint) && <p className={cn('text-xs', error ? 'text-danger' : 'text-fg-subtle')}>{error ?? hint}</p>}
+      {(error || hint) && <p className={cn('text-[13px]', error ? 'text-danger' : 'text-fg-subtle')}>{error ?? hint}</p>}
     </div>
   );
 });
@@ -126,13 +126,14 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cn(
         'relative h-[22px] w-[38px] shrink-0 rounded-full border transition-colors duration-200',
-        checked ? 'border-signal/60 bg-signal/80' : 'border-white/12 bg-white/[0.06]',
+        checked ? 'border-brand bg-brand' : 'border-paper/25 bg-paper/[0.06]',
         disabled && 'cursor-not-allowed opacity-50',
       )}
     >
       <span
         className={cn(
-          'absolute top-[2px] size-4 rounded-full bg-white shadow transition-[left] duration-200 ease-[var(--ease-out-quart)]',
+          'absolute top-[2px] size-4 rounded-full shadow transition-[left] duration-200 ease-[var(--ease-out-quart)]',
+          checked ? 'bg-on-brand' : 'bg-paper',
           checked ? 'left-[18px]' : 'left-[2px]',
         )}
       />
@@ -160,13 +161,13 @@ export function Stepper({
   label: string;
 }) {
   const btn =
-    'grid size-7 place-items-center rounded-md text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent';
+    'grid size-8 place-items-center rounded-[6px] text-fg-muted transition-colors hover:bg-paper/[0.08] hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent';
   return (
-    <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-ink-950/50 p-0.5" aria-label={label}>
+    <div className="inline-flex items-center gap-1 rounded-[8px] border border-paper/20 bg-ink-950/50 p-0.5" aria-label={label}>
       <button type="button" className={btn} disabled={disabled || value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label={`Diminuir ${label}`}>
         <Minus className="size-3.5" />
       </button>
-      <span className="min-w-[52px] text-center font-mono text-[13px] tabular-nums text-fg">
+      <span className="min-w-[52px] text-center font-mono text-[14px] tabular-nums text-fg">
         {value}
         {suffix && <span className="text-fg-subtle">{suffix}</span>}
       </span>
@@ -191,7 +192,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn('inline-flex rounded-[10px] border border-[var(--line)] bg-ink-950/60 p-1', className)} role="tablist">
+    <div className={cn('inline-flex rounded-[8px] border border-paper/20 bg-ink-950/60 p-1', className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -201,8 +202,8 @@ export function Segmented<T extends string>({
           disabled={disabled}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-8 flex-1 rounded-[7px] px-3 text-[13px] font-medium transition-colors',
-            value === o.value ? 'bg-white/[0.08] text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]' : 'text-fg-muted hover:text-fg',
+            'h-9 flex-1 rounded-[6px] px-3 text-[14px] font-medium transition-colors',
+            value === o.value ? 'bg-paper text-ink-text' : 'text-fg-muted hover:text-fg',
           )}
         >
           {o.label}
@@ -214,7 +215,7 @@ export function Segmented<T extends string>({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/10 bg-white/[0.04] px-1 font-mono text-[10px] text-fg-muted">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[3px] border border-paper/20 px-1 font-mono text-[11px] text-fg-muted">
       {children}
     </kbd>
   );
