@@ -15,7 +15,7 @@ export const PLAYER_COLORS = [
   '#E070F0', // magenta
 ] as const;
 
-type Seat = { id: string; joinedAt: number };
+type Seat = { id: string; joinedAt: number; [key: string]: unknown };
 
 /**
  * Atribui cores por ordem de entrada. Quem já tinha cor (em `previous`) fica
@@ -35,7 +35,7 @@ export function assignPlayerColors(players: Seat[], previous: Record<string, str
   }
   for (const { id } of ordered) {
     if (result[id]) continue;
-    const free = PLAYER_COLORS.find((c) => !taken.has(c)) ?? PLAYER_COLORS[taken.size % PLAYER_COLORS.length];
+    const free: string = PLAYER_COLORS.find((c) => !taken.has(c)) ?? PLAYER_COLORS[taken.size % PLAYER_COLORS.length] ?? PLAYER_COLORS[0];
     result[id] = free;
     taken.add(free);
   }
