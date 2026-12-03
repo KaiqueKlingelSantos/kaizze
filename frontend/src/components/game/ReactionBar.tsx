@@ -2,6 +2,7 @@ import { REACTIONS, type Reaction } from '@kaizze/shared';
 import { request } from '@/lib/socket';
 import { sfx } from '@/lib/sfx';
 import { cn } from '@/lib/cn';
+import { REACTION_META } from './ReactionGlyph';
 
 /** Reações rápidas: aparecem sobre o seu personagem para todos da sala. */
 export function ReactionBar({ className }: { className?: string }) {
@@ -10,18 +11,26 @@ export function ReactionBar({ className }: { className?: string }) {
     request('game:react', { emoji }).catch(() => undefined);
   };
   return (
-    <div className={cn('flex items-center gap-1 rounded-2xl bg-ink-950/70 p-1 ring-1 ring-white/10', className)} aria-label="Reações">
-      {REACTIONS.map((e) => (
-        <button
-          key={e}
-          type="button"
-          onClick={() => send(e)}
-          className="grid size-9 place-items-center rounded-xl text-xl transition-transform hover:-translate-y-0.5 hover:scale-110 hover:bg-white/10 active:scale-95"
-          aria-label={`Reagir com ${e}`}
-        >
-          {e}
-        </button>
-      ))}
+    <div
+      role="group"
+      className={cn('flex items-center gap-0.5 rounded-[8px] bg-ink-950/80 p-1 ring-1 ring-paper/15', className)}
+      aria-label="Reações"
+    >
+      {REACTIONS.map((e) => {
+        const { label, icon: Icon } = REACTION_META[e];
+        return (
+          <button
+            key={e}
+            type="button"
+            onClick={() => send(e)}
+            title={label}
+            aria-label={`Reagir: ${label}`}
+            className="grid size-11 place-items-center rounded-[6px] text-fg-muted transition-[color,background-color,transform] duration-150 ease-out hover:bg-paper/10 hover:text-fg active:scale-[0.94]"
+          >
+            <Icon aria-hidden size={20} strokeWidth={2.2} />
+          </button>
+        );
+      })}
     </div>
   );
 }

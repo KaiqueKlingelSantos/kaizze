@@ -5,6 +5,8 @@ import { FRAME_STYLE, STICKER_STYLE } from '@/lib/cosmetics';
 import { Avatar } from '@/components/brand/Avatar';
 import { cn } from '@/lib/cn';
 import { useGame } from '@/store/game';
+import { usePlayerColor } from '@/hooks/usePlayerColor';
+import { ReactionGlyph } from './ReactionGlyph';
 
 /** Atraso estável por jogador, para que ninguém "respire" em sincronia. */
 const delayFor = (seed: string) => {
@@ -56,6 +58,7 @@ export function Character({
   const radius = Math.round(size * 0.28);
   const pad = Math.max(2, Math.round(size / 26));
   const reaction = useGame((s) => (playerId ? s.reactions[playerId] : undefined));
+  const playerColor = usePlayerColor(playerId);
   const ring = {
     idle: 'ring-transparent',
     asking: 'ring-signal shadow-[0_0_0_6px_rgb(79_125_255/0.25)]',
@@ -95,7 +98,7 @@ export function Character({
           )}
         </AnimatePresence>
 
-        {/* Reação (emoji) */}
+        {/* Reação: selo na cor do jogador */}
         <AnimatePresence>
           {reaction && (
             <motion.div
@@ -104,9 +107,9 @@ export function Character({
               animate={{ opacity: [0, 1, 1, 1], y: [14, -10, -18, -26], scale: [0.4, 1.15, 1, 1], rotate: [-8, 6, -3, 0] }}
               exit={{ opacity: 0, y: -46, scale: 0.85 }}
               transition={{ duration: 1.1, times: [0, 0.25, 0.6, 1], ease: 'easeOut' }}
-              className="absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-2xl bg-white px-2 py-1 text-2xl leading-none shadow-[0_4px_0_rgb(4_6_14/0.5)]"
+              className="absolute -top-10 left-1/2 z-20 -translate-x-1/2"
             >
-              {reaction.emoji}
+              <ReactionGlyph reaction={reaction.emoji} size={38} color={playerColor} />
             </motion.div>
           )}
         </AnimatePresence>
