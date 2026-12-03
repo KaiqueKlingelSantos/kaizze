@@ -25,8 +25,11 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
+      # Proxies do Render na frente do servidor. Medido em 03/12/2026: sem
+      # X-Forwarded-For do cliente, chegam 3 entradas (veja forwardedHops no
+      # /health). Valor menor faz todos os jogadores parecerem um IP só.
       - key: TRUST_PROXY
-        value: "1"
+        value: "3"
       - key: CORS_ORIGINS
         sync: false
       - key: DATABASE_URL

@@ -20,6 +20,12 @@ O `/health` responde `{"status":"ok","version":"abc1234",...}`. O campo
 `version` é o commit que está no ar: compare com o último commit no GitHub
 para saber se uma atualização já subiu.
 
+`forwardedHops` (quantos proxies a visita atravessou) deve ser igual a
+`trustProxy` (a variável `TRUST_PROXY` do Render). Hoje os dois devem ser **3**.
+Se forem diferentes, o servidor não enxerga o IP real dos jogadores: os limites
+por IP passam a valer para todos juntos. Corrija `TRUST_PROXY` em Render →
+`kaizze-backend` → **Environment**.
+
 ## 2. Publicar só depois que os testes passarem
 
 - **Render (servidor):** serviço `kaizze-backend` → **Settings** → **Build & Deploy**

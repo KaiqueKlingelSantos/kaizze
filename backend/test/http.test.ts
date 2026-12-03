@@ -15,7 +15,7 @@ describe('HTTP', () => {
   it('health check responde com status e presença', async () => {
     const res = await request(server.httpServer).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: 'ok', database: 'disabled', rooms: 0, forwardedHops: 0 });
+    expect(res.body).toMatchObject({ status: 'ok', database: 'disabled', rooms: 0, forwardedHops: 0, trustProxy: 0 });
   });
 
   it('health conta as entradas do X-Forwarded-For sem expor os IPs', async () => {

@@ -64,6 +64,7 @@ export function createApp(deps: AppDeps) {
       // Chamado sem esse cabeçalho, mostra quantos proxies há na frente do
       // servidor: é o valor certo de TRUST_PROXY.
       forwardedHops: typeof forwarded === 'string' ? forwarded.split(',').filter((e) => e.trim()).length : 0,
+      trustProxy: deps.trustProxy,
       ...deps.presence(),
     });
   });
