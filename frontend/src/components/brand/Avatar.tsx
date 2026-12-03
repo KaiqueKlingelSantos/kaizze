@@ -10,7 +10,7 @@ interface AvatarProps {
   size?: number;
   className?: string;
   dimmed?: boolean;
-  /** Sem o fundo colorido (para cenas ilustradas). */
+  /** Sem o fundo de ficha (para cenas ilustradas). */
   bare?: boolean;
 }
 
@@ -32,12 +32,11 @@ export function Avatar({ id, size = 40, className, dimmed, bare }: AvatarProps) 
         <>
           <defs>
             <clipPath id={clip}>
-              <rect width="64" height="64" rx="18" />
+              <rect width="64" height="64" rx="10" />
             </clipPath>
           </defs>
           <g clipPath={`url(#${clip})`}>
             <rect width="64" height="64" fill={character.bg} />
-            <circle cx="32" cy="30" r="24" fill="#fff" opacity=".06" />
             {character.art}
           </g>
         </>
