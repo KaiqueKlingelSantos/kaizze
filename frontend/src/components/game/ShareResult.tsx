@@ -98,7 +98,7 @@ export function ShareResult({ result, players, reason }: { result: MatchResult; 
           <img
             src={card.url}
             alt="Card com o resultado da partida: veredito, espião, local secreto e agentes"
-            className="mx-auto max-h-[58vh] w-auto rounded-2xl shadow-[0_18px_40px_rgb(0_0_0/0.45)] ring-1 ring-white/10"
+            className="mx-auto max-h-[58vh] w-auto rounded-[6px] shadow-[0_18px_40px_rgb(0_0_0/0.45)] ring-1 ring-paper/10"
           />
         )}
       </Dialog>

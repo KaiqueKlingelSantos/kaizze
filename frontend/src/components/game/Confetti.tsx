@@ -1,19 +1,19 @@
 import { useMemo } from 'react';
 
-const COLORS = ['#4f7dff', '#9b7bff', '#ffc547', '#3ccf8e', '#ff5d6c', '#e9e5da'];
+/** Papéis do caso voando: papel, papel envelhecido e, de vez em quando, o amarelo da marca. */
+const COLORS = ['#ECE4D3', '#D6CCB8', '#ECE4D3', '#D6CCB8', '#FFC547'];
 
-/** Chuva de confete em CSS puro (some sozinha; desativada no modo leve). */
-export function Confetti({ count = 70 }: { count?: number }) {
+/** Chuva de papéis em CSS puro (some sozinha; desativada no modo leve e com movimento reduzido). */
+export function Confetti({ count = 44 }: { count?: number }) {
   const pieces = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
         left: Math.random() * 100,
         delay: Math.random() * 0.8,
         dur: 2.4 + Math.random() * 1.8,
-        size: 6 + Math.random() * 7,
+        size: 9 + Math.random() * 8,
         color: COLORS[i % COLORS.length],
         drift: (Math.random() - 0.5) * 160,
-        round: Math.random() < 0.35,
       })),
     [count],
   );
@@ -26,9 +26,9 @@ export function Confetti({ count = 70 }: { count?: number }) {
           style={{
             left: `${p.left}%`,
             width: p.size,
-            height: p.round ? p.size : p.size * 0.45,
+            height: p.size * 1.3,
             background: p.color,
-            borderRadius: p.round ? '50%' : 2,
+            borderRadius: 1,
             animationDelay: `${p.delay}s`,
             animationDuration: `${p.dur}s`,
             ['--drift' as string]: `${p.drift}px`,

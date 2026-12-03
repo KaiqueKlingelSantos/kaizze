@@ -65,7 +65,6 @@ export default function Room() {
 function sceneFor(state: PublicRoomState): Scene {
   switch (state.phase) {
     case 'reveal':
-      return 'stage';
     case 'investigation':
     case 'voting':
     case 'last_chance':

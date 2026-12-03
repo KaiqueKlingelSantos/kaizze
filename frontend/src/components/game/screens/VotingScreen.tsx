@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Lock, Scale } from 'lucide-react';
+import { Check, Gavel, Lock, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Panel, Tag } from '@/components/ui/primitives';
 import { CountdownBar } from '@/components/game/Timer';
@@ -15,13 +15,18 @@ import { sfx } from '@/lib/sfx';
 import { cn } from '@/lib/cn';
 import { useGame } from '@/store/game';
 
-/** Mira desenhada sobre o suspeito escolhido. */
-function Crosshair() {
+/** Lacre de cera que trava sobre o suspeito escolhido (350 ms, sem loop). */
+function WaxSeal() {
   return (
-    <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-[-14%] z-10 h-[128%] w-[128%]" aria-hidden>
-      <circle cx="50" cy="50" r="40" fill="none" stroke="#ff5d6c" strokeWidth="4" strokeDasharray="10 7" className="origin-center animate-[spin_6s_linear_infinite]" />
-      <path d="M50 2V20M50 80V98M2 50H20M80 50H98" stroke="#ff5d6c" strokeWidth="5" strokeLinecap="round" />
-    </svg>
+    <motion.span
+      aria-hidden
+      initial={{ scale: 1.35, opacity: 0, rotate: -12 }}
+      animate={{ scale: 1, opacity: 1, rotate: -8 }}
+      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+      className="pointer-events-none absolute -bottom-3 -right-4 z-20 grid size-12 place-items-center rounded-full bg-danger-fill text-white shadow-[0_3px_0_#7d1f24,inset_0_0_0_3px_rgb(255_255_255/0.18)]"
+    >
+      <Gavel className="size-5" strokeWidth={2.4} />
+    </motion.span>
   );
 }
 
@@ -47,14 +52,14 @@ export function VotingScreen() {
     <div className="mx-auto max-w-[980px]">
       <div className="flex flex-col items-center text-center">
         <div className="flex items-center gap-2">
-          <Tag tone={voting.kind === 'early' ? 'signal' : 'warn'}>{voting.kind === 'early' ? 'Votação antecipada' : 'Votação final'}</Tag>
+          <Tag tone={voting.kind === 'early' ? 'neutral' : 'warn'}>{voting.kind === 'early' ? 'Votação antecipada' : 'Votação final'}</Tag>
           {voting.round > 1 && (
-            <Tag tone="violet">
+            <Tag tone="warn">
               <Scale className="size-3" /> Desempate
             </Tag>
           )}
         </div>
-        <h1 className="mt-4 text-[clamp(32px,5vw,52px)] font-extrabold leading-none">Quem é o espião?</h1>
+        <h1 className="mt-4 font-display text-[clamp(40px,6vw,64px)] font-extrabold leading-[0.95]">Quem é o espião?</h1>
         <p className="mt-3 max-w-md text-[14.5px] text-fg-muted">
           {voting.round > 1
             ? 'Empate na rodada anterior. Votem apenas entre os empatados.'
@@ -69,11 +74,11 @@ export function VotingScreen() {
       </div>
 
       {/* Parede de reconhecimento */}
-      <div className="relative mt-8 overflow-hidden rounded-[28px] bg-[#141b33]/90 px-4 pb-6 pt-10 shadow-[0_8px_0_rgb(4_6_14/0.6)] ring-1 ring-white/10 sm:px-8">
+      <div className="relative mt-8 overflow-hidden rounded-[var(--radius-card)] bg-ink-900/90 px-4 pb-6 pt-10 ring-1 ring-paper/10 sm:px-8">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="absolute inset-x-0 border-t-2 border-white/[0.06]" style={{ top: `${18 + i * 18}%` }}>
-              <span className="ml-3 text-[11px] font-bold text-fg-subtle">{(1.8 - i * 0.2).toFixed(1).replace('.', ',')} m</span>
+            <div key={i} className="absolute inset-x-0 border-t-2 border-paper/[0.08]" style={{ top: `${18 + i * 18}%` }}>
+              <span className="ml-3 hidden font-code text-[12px] text-fg-subtle sm:inline">{(1.8 - i * 0.2).toFixed(1).replace('.', ',')}</span>
             </div>
           ))}
         </div>
@@ -91,7 +96,7 @@ export function VotingScreen() {
                 className="flex flex-col items-center"
               >
                 <div className="relative">
-                  {isChosen && <Crosshair />}
+                  {isChosen && <WaxSeal key={p.id} />}
                   <Character
                     playerId={p.id}
                     avatar={p.avatar}
@@ -107,11 +112,11 @@ export function VotingScreen() {
                 {/* Placa numerada */}
                 <div
                   className={cn(
-                    'mt-3 min-w-[96px] rounded-xl px-3 py-1.5 text-center shadow-[0_4px_0_rgb(4_6_14/0.6)]',
-                    isChosen ? 'bg-danger-fill text-white' : 'bg-paper text-ink-950',
+                    'mt-3 min-w-[96px] rounded-[3px] px-3 py-1.5 text-center shadow-[0_3px_0_rgb(6_10_28/0.5)] transition-colors duration-200',
+                    isChosen ? 'bg-danger-fill text-white' : 'bg-paper text-ink-text',
                   )}
                 >
-                  <div className="font-display text-[11px] font-bold opacity-60">Suspeito {i + 1}</div>
+                  <div className={cn('font-code text-[12px]', isChosen ? 'text-white/85' : 'text-[#4c5b5c]')}>Suspeito {i + 1}</div>
                   <div className="max-w-[120px] truncate font-display text-[14px] font-extrabold">{self ? 'Você' : p.nickname}</div>
                 </div>
               </motion.div>
@@ -134,7 +139,7 @@ export function VotingScreen() {
               Acusar <span className="font-semibold text-fg">{name(selected)}</span>? O voto não pode ser alterado.
             </>
           ) : (
-            'Toque em um suspeito para mirar. Não é possível votar em si mesmo.'
+            'Toque em um suspeito para marcar. Não é possível votar em si mesmo.'
           )}
         </div>
         {canVote && !hasVoted && (

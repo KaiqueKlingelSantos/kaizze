@@ -8,7 +8,7 @@ import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { useCountdown } from '@/hooks/useCountdown';
 import { request } from '@/lib/socket';
-import { cn, formatClock } from '@/lib/cn';
+import { formatClock } from '@/lib/cn';
 import { useGame } from '@/store/game';
 import { sfx } from '@/lib/sfx';
 import { Tutorial, useTutorialSeen } from '@/components/game/Tutorial';
@@ -40,8 +40,7 @@ export function RevealScreen() {
   return (
     <div className="mx-auto flex max-w-[460px] flex-col items-center pt-2 sm:pt-6">
       <Tutorial open={!tutorial.seen} onClose={tutorial.markSeen} />
-      <div className="label-file">Revelação · Ficha {serial}</div>
-      <h1 className="mt-3 text-center text-[clamp(26px,4vw,36px)] font-bold leading-tight tracking-[-0.03em]">
+      <h1 className="text-center font-display text-[clamp(34px,5vw,48px)] font-extrabold leading-[0.98]">
         Seu cartão chegou.
       </h1>
       <p className="mt-3 flex items-center gap-2 text-center text-[13.5px] text-fg-muted">
@@ -54,7 +53,7 @@ export function RevealScreen() {
         <motion.button
           type="button"
           onClick={() => role && setRevealed((r) => !r)}
-          className="relative block h-[400px] w-full rounded-[18px] text-left [transform-style:preserve-3d] focus-visible:outline-offset-4"
+          className="relative block h-[400px] w-full rounded-[3px] text-left [transform-style:preserve-3d] focus-visible:outline-offset-4"
           animate={{ rotateY: revealed ? 180 : 0 }}
           transition={{ type: 'spring', stiffness: 120, damping: 18, mass: 0.9 }}
           aria-label={revealed ? 'Ocultar papel' : 'Revelar meu papel'}
@@ -117,7 +116,7 @@ export function RevealScreen() {
             );
           })}
         </div>
-        <p className={cn('mt-4 text-xs text-fg-subtle')}>A investigação começa quando todos confirmarem.</p>
+        <p className="mt-4 text-[13px] text-fg-subtle">A investigação começa quando todos confirmarem.</p>
       </div>
     </div>
   );

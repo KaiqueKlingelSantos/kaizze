@@ -16,12 +16,13 @@ import { cn } from '@/lib/cn';
 export function RoleCardFace({ role, serial, className }: { role: PrivateRole; serial?: string; className?: string }) {
   const spy = role.role === 'spy';
   const champion = !spy && isChampionId(role.location.id);
-  // A tarja começa esticada e recolhe no quadro seguinte: é a "revelação".
+  // A tarja começa esticada e recolhe logo depois: é a "revelação".
   const [lifted, setLifted] = useState(false);
   useEffect(() => {
     if (spy) return;
-    const id = requestAnimationFrame(() => setLifted(true));
-    return () => cancelAnimationFrame(id);
+    // Espera a carta terminar de virar para a tarja recolher à vista.
+    const id = window.setTimeout(() => setLifted(true), 380);
+    return () => window.clearTimeout(id);
   }, [spy]);
 
   return (

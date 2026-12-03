@@ -182,6 +182,7 @@
 /* Modo leve: aparelhos modestos ou economia de dados — sem animações contínuas. */
 .kz-lite [class*='kz-'] { animation: none !important; }
 .kz-lite .kz-confetti { display: none; }
+@media (prefers-reduced-motion: reduce) { .kz-confetti { display: none; } }
 
 .kz-curtain-l, .kz-curtain-r { animation: kz-sway 8s ease-in-out infinite; transform-origin: top; transform-box: fill-box; }
 

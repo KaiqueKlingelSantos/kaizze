@@ -37,14 +37,13 @@ export function LastChanceScreen() {
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
         className="relative mx-auto w-fit"
       >
-        <div aria-hidden className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgb(255_233_168/0.25),transparent_65%)]" />
         {spy && <Character playerId={spy.id} avatar={spy.avatar} size={132} mood="answering" label={iAmSpy ? 'Você' : spy.nickname} cosmetics={spy.cosmetics} />}
-        <div className="kz-stamp absolute -bottom-2 left-[62%] whitespace-nowrap rounded-xl border-4 border-danger bg-ink-950/85 px-3 py-1 font-display text-lg font-extrabold tracking-wide text-danger sm:text-xl">
-          DESCOBERTO!
+        <div className="kz-stamp absolute -bottom-2 left-[34%] -rotate-6 whitespace-nowrap rounded-[3px] border-[3px] border-danger-fill bg-paper px-2 py-0.5 font-code text-[15px] text-danger-fill sm:left-[62%] sm:px-2.5 sm:text-[19px]">
+          DESCOBERTO
         </div>
       </motion.div>
 
-      <h1 className="mt-8 text-[clamp(28px,4.6vw,46px)] font-extrabold leading-tight">
+      <h1 className="mt-8 font-display text-[clamp(34px,5.4vw,56px)] font-extrabold leading-[0.98]">
         {iAmSpy ? terms.lastChance : `${spy?.nickname ?? 'O acusado'} era o espião!`}
       </h1>
       <p className="mx-auto mt-3 max-w-lg text-[15px] text-fg-muted">
@@ -71,10 +70,10 @@ export function LastChanceScreen() {
                     setChoice(l.id);
                   }}
                   className={cn(
-                    'flex items-center gap-2.5 rounded-2xl p-2 pr-3 text-left text-[13.5px] font-semibold leading-tight transition-all',
+                    'flex min-h-12 items-center gap-2.5 rounded-[8px] p-2 pr-3 text-left text-[14px] font-semibold leading-tight transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.97]',
                     chosen
-                      ? 'bg-violet-fill text-white shadow-[0_4px_0_var(--color-violet-deep)] ring-2 ring-white/70'
-                      : 'bg-ink-850 text-fg ring-1 ring-white/10 hover:-translate-y-0.5 hover:ring-violet/50',
+                      ? 'bg-violet-fill text-white ring-2 ring-paper/80'
+                      : 'bg-ink-850 text-fg ring-1 ring-paper/10 hover:ring-violet/60',
                   )}
                 >
                   <LocationBadge id={l.id} size={38} />
@@ -98,7 +97,7 @@ export function LastChanceScreen() {
       ) : (
         <div className="mt-8 flex flex-wrap justify-center gap-2">
           {match.locationPool.map((l) => (
-            <span key={l.id} className="inline-flex items-center gap-2 rounded-full bg-ink-850/80 py-1 pl-1 pr-3 text-[12.5px] text-fg-muted ring-1 ring-white/10">
+            <span key={l.id} className="inline-flex items-center gap-2 rounded-full bg-ink-850/80 py-1 pl-1 pr-3 text-[13px] text-fg-muted ring-1 ring-paper/10">
               <LocationBadge id={l.id} size={22} />
               {l.name}
             </span>

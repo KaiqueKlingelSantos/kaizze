@@ -18,6 +18,8 @@ import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn, formatDuration } from '@/lib/cn';
+import { TarjaText } from '@/components/game/CaseCard';
+import { useEffect, useState } from 'react';
 import { useGame } from '@/store/game';
 
 const REASONS: Record<ResultReason, string> = {
@@ -40,6 +42,12 @@ export function ResultScreen() {
   const again = useAction(() => request('game:start', {}));
   const toLobby = useAction(() => request('room:toLobby', {}));
   const result = match?.result;
+  // A tarja do local recolhe depois que o carimbo bate (~1,6 s).
+  const [lifted, setLifted] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setLifted(true), 1600);
+    return () => window.clearTimeout(id);
+  }, []);
   if (!result) return null;
 
   const investigatorsWon = result.winner === 'investigators';
@@ -68,7 +76,6 @@ export function ResultScreen() {
                 transition={{ delay: 0.2 + i * 0.15, type: 'spring', stiffness: 220, damping: 18 }}
                 className="relative"
               >
-                <div aria-hidden className="absolute -inset-12 rounded-full bg-[radial-gradient(circle,rgb(255_233_168/0.22),transparent_65%)]" />
                 <Character
                   playerId={id}
                   avatar={p?.avatar ?? 'agente'}
@@ -80,12 +87,12 @@ export function ResultScreen() {
                 />
                 <div
                   className={cn(
-                    'kz-stamp absolute bottom-10 left-[58%] whitespace-nowrap rounded-xl border-4 bg-ink-950/85 px-3 py-1 font-display text-xl font-extrabold tracking-wide sm:text-2xl',
-                    investigatorsWon ? 'border-danger text-danger' : 'border-violet text-violet',
+                    'kz-stamp absolute bottom-[78px] left-[30%] whitespace-nowrap rounded-[3px] border-[3px] bg-paper px-2 py-0.5 font-code text-[15px] sm:left-[58%] sm:px-2.5 sm:text-[22px]',
+                    investigatorsWon ? 'border-danger-fill text-danger-fill' : 'border-violet-fill text-violet-fill',
                   )}
                   style={{ animationDelay: `${0.7 + i * 0.15}s` }}
                 >
-                  {investigatorsWon ? 'CAPTURADO!' : 'ESCAPOU!'}
+                  {investigatorsWon ? 'CAPTURADO' : 'ESCAPOU'}
                 </div>
               </motion.div>
             );
@@ -96,18 +103,9 @@ export function ResultScreen() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease, delay: 1.1 }}
-          className="mt-8 text-[clamp(34px,5.6vw,60px)] font-extrabold leading-none"
+          className="mt-8 font-display text-[clamp(40px,6.4vw,72px)] font-extrabold leading-[0.95]"
         >
-          {investigatorsWon ? (
-            <>
-              Investigadores <span className="text-signal">venceram!</span>
-            </>
-          ) : (
-            <>
-              {result.spyIds.length > 1 ? 'Os espiões' : 'O espião'}{' '}
-              <span className="text-violet">{result.spyIds.length > 1 ? 'venceram!' : 'venceu!'}</span>
-            </>
-          )}
+          {investigatorsWon ? 'Investigadores venceram.' : result.spyIds.length > 1 ? 'Os espiões venceram.' : 'O espião venceu.'}
         </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }} className="mt-3 text-[15px] text-fg-muted">
           {REASONS[result.reason]}
@@ -132,21 +130,22 @@ export function ResultScreen() {
             align="end"
             className="h-full min-h-[250px] rounded-[var(--radius-card)] p-6 shadow-[0_4px_0_rgb(4_6_14/0.55)]"
           >
-            {/* Véu atrás do texto: contraste garantido em qualquer paleta */}
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(105deg,rgb(10_14_29/0.5),rgb(10_14_29/0.15)_55%,transparent_75%)]" />
-            <div className="relative text-[13px] font-semibold text-white/80">{isChampionId(result.location.id) ? 'O campeão secreto era' : 'O local secreto era'}</div>
-            <div className="relative mt-2 max-w-[calc(100%-6.5rem)] font-display text-[34px] font-extrabold leading-tight text-white sm:max-w-none">
-              {result.location.name}
+            {/* Etiqueta em papel: a tarja se retira e revela o local */}
+            <div className="doc relative max-w-[calc(100%-6.5rem)] -rotate-1 px-4 py-3 sm:max-w-[80%]">
+              <div className="text-[13px] text-[#4c5b5c]">{isChampionId(result.location.id) ? 'O campeão secreto era' : 'O local secreto era'}</div>
+              <TarjaText covered={!lifted} className="mt-1.5 text-[30px] sm:text-[34px]">
+                {result.location.name}
+              </TarjaText>
+              <div className="mt-1.5 text-[13px] text-[#4c5b5c]">{result.location.category}</div>
+              {guessed && (
+                <div className="mt-2 border-t border-dashed border-ink-text/25 pt-2 text-[13px] text-ink-text">
+                  Palpite do espião:{' '}
+                  <b className={result.reason === 'spy_guessed' || result.reason === 'spy_last_guess' ? 'text-[#1f6b4f]' : 'text-danger-fill'}>
+                    {guessed.name}
+                  </b>
+                </div>
+              )}
             </div>
-            <div className="relative mt-1 text-[13px] text-white/75">{result.location.category}</div>
-            {guessed && (
-              <div className="relative mt-4 inline-flex max-w-[calc(100%-7.5rem)] flex-wrap rounded-2xl bg-ink-950/45 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
-                Palpite do espião:&nbsp;
-                <span className={result.reason === 'spy_guessed' || result.reason === 'spy_last_guess' ? 'text-ok' : 'text-[#ffb3ba]'}>
-                  {guessed.name}
-                </span>
-              </div>
-            )}
           </LocationScene>
         </motion.div>
         <motion.div
@@ -164,19 +163,18 @@ export function ResultScreen() {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.85, duration: 0.5, ease }} className="mt-4">
           <Panel className="flex items-center gap-5 overflow-hidden p-5 sm:p-6">
             <div className="relative shrink-0">
-              <div aria-hidden className="absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgb(255_197_71/0.28),transparent_65%)]" />
               <Character playerId={mvp.id} avatar={byId.get(mvp.id)!.avatar} size={76} cosmetics={byId.get(mvp.id)!.cosmetics} />
-              <span className="absolute -left-2 -top-2 grid size-8 place-items-center rounded-full bg-warn text-ink-950 shadow-[0_3px_0_#b8860b] ring-2 ring-ink-950">
+              <span className="absolute -left-2 -top-2 grid size-8 place-items-center rounded-full bg-paper text-ink-text ring-2 ring-ink-950">
                 <Medal className="size-4" strokeWidth={2.5} />
               </span>
             </div>
             <div className="min-w-0">
-              <div className="label-file text-warn">MVP da rodada</div>
+              <div className="label-file">MVP da rodada</div>
               <div className="mt-1 font-display text-[22px] font-extrabold leading-tight">
                 {name(mvp.id)}
                 {mvp.id === myId && <span className="ml-2 text-[14px] font-semibold text-fg-subtle">(você)</span>}
               </div>
-              <div className="text-[13px] font-bold uppercase tracking-[0.08em] text-warn/90">{mvp.title}</div>
+              <div className="text-[14px] font-bold text-fg">{mvp.title}</div>
               <p className="mt-1 text-[14px] text-fg-muted">{mvp.reason}</p>
             </div>
           </Panel>
@@ -201,9 +199,9 @@ export function ResultScreen() {
                         <li key={t.playerId} className="grid grid-cols-[110px_1fr_28px] items-center gap-3 sm:grid-cols-[140px_1fr_28px]">
                           <span className="truncate text-[13.5px] font-semibold">
                             {name(t.playerId)}
-                            {spy && <span className="ml-1.5 text-[11px] text-violet">espião</span>}
+                            {spy && <span className="ml-1.5 text-[12.5px] text-violet">espião</span>}
                           </span>
-                          <div className="h-3 overflow-hidden rounded-full bg-white/[0.06]">
+                          <div className="h-3 overflow-hidden rounded-full bg-paper/10">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${(t.votes / maxVotes) * 100}%` }}
@@ -242,8 +240,8 @@ export function ResultScreen() {
                 ['Rodadas', String(result.stats.rounds)],
                 ['Votações', String(result.stats.votingRounds)],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl bg-ink-950/60 p-3.5">
-                  <dt className="text-[12px] font-semibold text-fg-subtle">{label}</dt>
+                <div key={label} className="rounded-[6px] bg-ink-950/60 p-3.5">
+                  <dt className="text-[13px] font-semibold text-fg-subtle">{label}</dt>
                   <dd className="mt-1 font-display text-[22px] font-extrabold tabular-nums">{value}</dd>
                 </div>
               ))}
@@ -258,8 +256,8 @@ export function ResultScreen() {
           <Panel className="p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-[17px]">Linha do tempo do caso</h3>
-              <span className="text-[12.5px] text-fg-subtle">
-                {match.history.length} {match.history.length === 1 ? 'troca' : 'trocas'} · espiões marcados
+              <span className="text-[13px] text-fg-subtle">
+                {match.history.length} {match.history.length === 1 ? 'troca' : 'trocas'}, espiões marcados
               </span>
             </div>
             <HistoryPanel
@@ -317,7 +315,7 @@ export function ResultScreen() {
                 Voltar ao lobby
               </Button>
               <Button variant="primary" size="lg" icon={<RotateCcw className="size-4" />} disabled>
-                Jogar novamente — aguardando anfitrião
+                Aguardando o anfitrião
               </Button>
             </>
           )}

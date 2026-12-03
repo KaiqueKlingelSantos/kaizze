@@ -22,13 +22,18 @@ export interface ShareCardInput {
 
 const W = 1080;
 const H = 1350;
-const INK = '#0a0e1d';
-const FG = '#e8eaf0';
-const MUTED = '#a3abc4';
-const SUBTLE = '#6c7699';
-const SIGNAL = '#4f7dff';
-const VIOLET = '#9b7bff';
-const DANGER = '#ff5d6c';
+// Mesma paleta do @theme: noite, papel, amarelo da marca, ultravioleta e lacre.
+const INK = '#0c1433';
+const FG = '#ece4d3';
+const PAPER = '#ece4d3';
+const INK_TEXT = '#13262b';
+const MUTED = '#b3bad9';
+const SUBTLE = '#959ec6';
+const BRAND = '#ffc547';
+const VIOLET = '#a396ff';
+const VIOLET_FILL = '#6a58ee';
+const DANGER = '#ff7a7d';
+const DANGER_FILL = '#c2343a';
 const DISPLAY = '"Archivo Variable", system-ui, sans-serif';
 const SANS = '"Archivo Variable", system-ui, sans-serif';
 
@@ -99,13 +104,13 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   await Promise.all([
     document.fonts.load(`900 100px "Archivo Variable"`, 'Investigadores venceram espião ÁÉÍÓÚÃÕÇ'),
     document.fonts.load(`800 52px "Archivo Variable"`, 'áéíóúãõç'),
-    document.fonts.load(`600 26px "Geist Variable"`, 'áéíóúãõç'),
-    document.fonts.load(`500 30px "Geist Variable"`, 'áéíóúãõç'),
+    document.fonts.load(`600 26px "Archivo Variable"`, 'áéíóúãõç'),
+    document.fonts.load(`500 30px "Archivo Variable"`, 'áéíóúãõç'),
   ]).catch(() => undefined);
 
   const { result, players, reason, host } = input;
   const investigatorsWon = result.winner === 'investigators';
-  const accent = investigatorsWon ? SIGNAL : VIOLET;
+  const accent = investigatorsWon ? BRAND : VIOLET;
   const art = locationArt(result.location.id, result.location.category);
   const byId = new Map(players.map((p) => [p.id, p]));
   const spies = result.spyIds.map((id) => byId.get(id) ?? { id, nickname: 'Jogador que saiu', avatar: 'agente' as const });
@@ -130,7 +135,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   const ctx = canvas.getContext('2d')!;
   ctx.textBaseline = 'alphabetic';
 
-  // ── Fundo: noite, brilho na cor do vencedor, grade de pontos e holofote ──
+  // ── Fundo: noite, brilho na cor do vencedor e a luz da luminária ──
   ctx.fillStyle = INK;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, 330, 30, W / 2, 330, 780);
@@ -138,14 +143,6 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   glow.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.045)';
-  for (let y = 30; y < H; y += 36) {
-    for (let x = 30; x < W; x += 36) {
-      ctx.beginPath();
-      ctx.arc(x, y, 1.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
   const beam = ctx.createLinearGradient(0, 0, 0, 560);
   beam.addColorStop(0, 'rgba(255,233,168,0.20)');
   beam.addColorStop(1, 'rgba(255,233,168,0)');
@@ -184,7 +181,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
     ctx.shadowColor = 'rgba(0,0,0,0.5)';
     ctx.shadowBlur = 44;
     ctx.shadowOffsetY = 20;
-    roundRect(ctx, x - 10, top - 10, size + 20, size + 20, size * 0.3);
+    roundRect(ctx, x - 10, top - 10, size + 20, size + 20, size * 0.16);
     ctx.fillStyle = investigatorsWon ? DANGER : VIOLET;
     ctx.fill();
     ctx.restore();
@@ -194,13 +191,10 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
     const label = spy.nickname;
     const lw = Math.min(ctx.measureText(label).width, size + 60) + 40;
     const cx = x + size / 2;
-    roundRect(ctx, cx - lw / 2, top + size + 24, lw, 46, 23);
-    ctx.fillStyle = 'rgba(10,14,29,0.9)';
+    roundRect(ctx, cx - lw / 2, top + size + 24, lw, 46, 5);
+    ctx.fillStyle = PAPER;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = FG;
+    ctx.fillStyle = INK_TEXT;
     ctx.textAlign = 'center';
     ctx.fillText(label, cx, top + size + 57, size + 60);
   });
@@ -209,16 +203,16 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.textAlign = 'center';
   ctx.fillText(n > 1 ? 'eram os espiões' : 'era o espião', W / 2, top + size + 102);
 
-  const stamp = investigatorsWon ? (n > 1 ? 'CAPTURADOS!' : 'CAPTURADO!') : n > 1 ? 'ESCAPARAM!' : 'ESCAPOU!';
-  const stampColor = investigatorsWon ? DANGER : VIOLET;
+  const stamp = investigatorsWon ? (n > 1 ? 'CAPTURADOS' : 'CAPTURADO') : n > 1 ? 'ESCAPARAM' : 'ESCAPOU';
+  const stampColor = investigatorsWon ? DANGER_FILL : VIOLET_FILL;
   ctx.save();
   ctx.translate(W / 2 + total / 2 - 30, top + size * 0.8);
   ctx.rotate((-8 * Math.PI) / 180);
   ctx.font = `900 54px ${DISPLAY}`;
   spaced(ctx, 2);
   const sw = ctx.measureText(stamp).width + 48;
-  roundRect(ctx, -sw / 2, -46, sw, 78, 16);
-  ctx.fillStyle = 'rgba(10,14,29,0.88)';
+  roundRect(ctx, -sw / 2, -46, sw, 78, 6);
+  ctx.fillStyle = PAPER;
   ctx.fill();
   ctx.lineWidth = 7;
   ctx.strokeStyle = stampColor;
@@ -230,15 +224,16 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.restore();
 
   // ── Veredito ──
-  const verdict = investigatorsWon ? ['Investigadores', 'venceram!'] : n > 1 ? ['Os espiões', 'venceram!'] : ['O espião', 'venceu!'];
+  const verdict = investigatorsWon ? ['Investigadores', 'venceram.'] : n > 1 ? ['Os espiões', 'venceram.'] : ['O espião', 'venceu.'];
   let y = top + size + 206;
   ctx.textAlign = 'center';
-  ctx.font = `900 104px ${DISPLAY}`;
+  ctx.font = `900 112px ${DISPLAY}`;
+  ctx.fontStretch = 'condensed';
   ctx.fillStyle = FG;
   ctx.fillText(verdict[0]!, W / 2, y, W - 120);
-  y += 100;
-  ctx.fillStyle = accent;
+  y += 104;
   ctx.fillText(verdict[1]!, W / 2, y, W - 120);
+  ctx.fontStretch = 'normal';
   y += 58;
   ctx.font = `500 32px ${SANS}`;
   ctx.fillStyle = MUTED;
@@ -257,7 +252,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.shadowColor = 'rgba(0,0,0,0.4)';
   ctx.shadowBlur = 30;
   ctx.shadowOffsetY = 14;
-  roundRect(ctx, cardX, cardY, cardW, cardH, 40);
+  roundRect(ctx, cardX, cardY, cardW, cardH, 14);
   const cardFill = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
   cardFill.addColorStop(0, pal.deep);
   cardFill.addColorStop(0.55, pal.base);
@@ -266,7 +261,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.fill();
   ctx.restore();
   ctx.save();
-  roundRect(ctx, cardX, cardY, cardW, cardH, 40);
+  roundRect(ctx, cardX, cardY, cardW, cardH, 14);
   ctx.clip();
   const pattern = ctx.createPattern(patternImg, 'repeat');
   if (pattern) {
@@ -326,7 +321,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   const ay = cardY + cardH + 44;
   for (let i = 0; i < crowd; i++) {
     ctx.save();
-    roundRect(ctx, ax - 5, ay - 5, av + 10, av + 10, (av + 10) * 0.3);
+    roundRect(ctx, ax - 5, ay - 5, av + 10, av + 10, (av + 10) * 0.16);
     ctx.fillStyle = INK;
     ctx.fill();
     ctx.drawImage(crowdImgs[i]!, ax, ay, av, av);
@@ -344,7 +339,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.fillText(facts, W / 2, ay + av + 46);
 
   // ── Rodapé ──
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.strokeStyle = 'rgba(236,228,211,0.12)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(72, H - 112);

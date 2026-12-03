@@ -27,7 +27,7 @@ export function Scoreboard({ players, scores, deltas, myId, className, action }:
     <div className={cn('surface p-4 sm:p-5', className)}>
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-xl bg-warn/15 text-warn">
+          <span className="grid size-8 place-items-center rounded-[6px] border border-paper/20 text-fg">
             <Trophy className="size-4" />
           </span>
           <h3 className="text-[17px]">Placar da sala</h3>
@@ -46,19 +46,19 @@ export function Scoreboard({ players, scores, deltas, myId, className, action }:
                 layout
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl px-2.5 py-1.5',
-                  leader ? 'bg-warn/10 ring-1 ring-warn/30' : 'bg-ink-950/40',
+                  'flex items-center gap-3 rounded-[6px] px-2.5 py-1.5',
+                  leader ? 'bg-paper/[0.07] ring-1 ring-paper/25' : 'bg-ink-950/40',
                 )}
               >
-                <span className={cn('w-5 text-center font-display text-sm font-bold', leader ? 'text-warn' : 'text-fg-subtle')}>
+                <span className={cn('w-5 text-center font-display text-sm font-bold', leader ? 'text-fg' : 'text-fg-subtle')}>
                   {i + 1}
                 </span>
                 <Avatar id={p.avatar} size={32} />
                 <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
                   {p.nickname}
-                  {p.id === myId && <span className="ml-1.5 text-[11.5px] font-normal text-fg-muted">(você)</span>}
+                  {p.id === myId && <span className="ml-1.5 text-[12.5px] font-normal text-fg-muted">(você)</span>}
                   {titleLabel(p.cosmetics?.title) && (
-                    <span className="ml-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-warn/90">{titleLabel(p.cosmetics?.title)}</span>
+                    <span className="ml-2 text-[12.5px] font-semibold text-fg-subtle">{titleLabel(p.cosmetics?.title)}</span>
                   )}
                 </span>
                 {delta > 0 && (

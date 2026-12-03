@@ -10,8 +10,8 @@ export interface IntroCopy {
 }
 
 const TONES = {
-  signal: { bar: 'bg-signal', text: 'text-signal' },
-  violet: { bar: 'bg-violet', text: 'text-[#c7b6ff]' },
+  signal: { bar: 'bg-paper', text: 'text-fg-muted' },
+  violet: { bar: 'bg-violet', text: 'text-violet' },
   warn: { bar: 'bg-warn', text: 'text-warn' },
 } as const;
 
@@ -47,7 +47,7 @@ export function PhaseIntro({ phase, copy, onShow }: { phase: Phase; copy: IntroC
           exit={{ opacity: 0, transition: { duration: 0.25 } }}
         >
           <motion.div
-            className="absolute inset-x-0 h-[200px] bg-ink-950/90 backdrop-blur-sm sm:h-[230px]"
+            className="absolute inset-x-0 h-[200px] bg-ink-950/95 sm:h-[230px]"
             initial={{ scaleY: 0 }}
             animate={{ scaleY: 1 }}
             exit={{ scaleY: 0 }}
@@ -67,12 +67,12 @@ export function PhaseIntro({ phase, copy, onShow }: { phase: Phase; copy: IntroC
           />
           <motion.div
             className="relative px-6 text-center"
-            initial={{ x: -60, opacity: 0, filter: 'blur(8px)' }}
-            animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
+            initial={{ x: -40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
             exit={{ x: 60, opacity: 0 }}
             transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1], delay: 0.15 }}
           >
-            <div className="font-display text-[clamp(36px,7vw,84px)] font-extrabold leading-none tracking-[-0.03em] text-white">
+            <div className="font-display text-[clamp(44px,8vw,96px)] font-extrabold leading-none tracking-[-0.01em] text-fg">
               {shown.title}
             </div>
             <div className={cn('mt-3 text-[15px] font-semibold sm:text-lg', tone.text)}>{shown.subtitle}</div>
