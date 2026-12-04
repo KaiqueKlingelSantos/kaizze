@@ -569,6 +569,10 @@ export class RoomManager {
       const anyoneOnline = [...room.players.values()].some((p) => p.connected);
       const idle = now - room.lastActivityAt;
       if ((!anyoneOnline && idle > IDLE_ROOM_TTL_MS) || now - room.createdAt > MAX_ROOM_AGE_MS) {
+        // Quem ainda está conectado fica sabendo, em vez de receber "sala não encontrada" (KZ-005).
+        for (const p of room.players.values()) {
+          if (p.socketId) this.deps.broadcaster.detach(p.socketId, room.code, 'A sala foi encerrada depois de 12 horas. Crie uma nova para continuar jogando.');
+        }
         this.destroyRoom(room.code);
       }
     }

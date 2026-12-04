@@ -48,6 +48,11 @@ export interface SocketServerOptions {
   clock: Clock;
 }
 
+export function originAllowed(origin: string, allowed: Origin[]): boolean {
+  const o = origin.replace(/\/$/, '');
+  return allowed.some((a) => (typeof a === 'string' ? a === o : a.test(o)));
+}
+
 /** Ponte entre RoomManager e Socket.IO: a única parte que conhece sockets. */
 export function createBroadcaster(getIo: () => IO, catalog: LocationCatalog, clock: Clock): Broadcaster {
   return {
@@ -90,6 +95,14 @@ export function attachSocketServer(
     pingInterval: 20_000,
     pingTimeout: 20_000,
     connectionStateRecovery: { maxDisconnectionDuration: 0 },
+    // O CORS acima só vale para o polling: o WebSocket aceitaria qualquer site.
+    // Navegadores sempre mandam Origin; outro site não pode usar os visitantes
+    // dele para jogar ou abusar do servidor (KZ-004). Sem Origin = não é um
+    // navegador (apps, testes) e não serve para esse abuso.
+    allowRequest: (req, callback) => {
+      const origin = req.headers.origin;
+      callback(null, !origin || originAllowed(origin, opts.origins));
+    },
   });
 
   const limiter = new RateLimiter({

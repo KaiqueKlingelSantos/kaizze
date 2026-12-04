@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Dependências sem vulnerabilidade alta ou crítica
+        run: npm audit --omit=dev --audit-level=high
       - run: npx prisma migrate deploy && npm run db:seed
       - run: npm run typecheck
       - run: npm run lint
@@ -60,6 +62,9 @@ jobs:
         env: { APP_URL: "http://localhost:4173" }
       - name: Modos (texto, locais da sala, Campeão secreto) e acessibilidade
         run: node scripts/e2e-modes.mjs
+        env: { APP_URL: "http://localhost:4173" }
+      - name: League of Legends (locais e Campeão secreto)
+        run: node scripts/e2e-lol.mjs
         env: { APP_URL: "http://localhost:4173" }
       - name: Capturas e logs em caso de falha
         if: failure()

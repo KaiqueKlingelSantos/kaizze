@@ -46,12 +46,12 @@ Variáveis de ambiente:
 | `NODE_ENV` | `production` |
 | `NODE_VERSION` | `22` |
 | `DATABASE_URL` | URL do Supabase |
-| `CORS_ORIGINS` | `https://seu-app.vercel.app` (adicione domínios próprios separados por vírgula) |
-| `TRUST_PROXY` | `1` |
+| `CORS_ORIGINS` | `https://seu-app.vercel.app` (adicione domínios próprios separados por vírgula). Vale também para a conexão em tempo real: um site fora da lista não conecta. |
+| `TRUST_PROXY` | `3` (quantidade de proxies do Render; confira em `forwardedHops` no `/health`, veja `docs/OPERATIONS.md`) |
 
 O `--include=dev` é necessário: com `NODE_ENV=production` o npm pularia as ferramentas de build (Prisma CLI, tsup, tsx). O comando de início aplica migrações e carrega os locais antes de subir o servidor. O Render injeta `PORT` automaticamente. Teste em `https://<serviço>.onrender.com/health` — deve responder `"database":"up"`.
 
-**Limites do Free do Render:** o serviço hiberna após ~15 min sem tráfego e leva ~30–60 s para acordar (o primeiro acesso fica lento); 750 h/mês. Um redeploy ou hibernação encerra as salas em andamento (elas vivem em memória). Para reduzir a hibernação, use um monitor de uptime (ver abaixo) ou um plano pago.
+**Limites do Free do Render:** o serviço hiberna após ~15 min sem tráfego e leva ~30–60 s para acordar (o primeiro acesso fica lento); 750 h/mês. Um redeploy ou hibernação reinicia o servidor; as salas são gravadas no banco e voltam de onde pararam (até 30 min fora do ar). Para reduzir a hibernação, use um monitor de uptime (ver abaixo) ou um plano pago.
 
 > O `backend/Dockerfile` continua disponível para Railway, Fly.io ou VPS.
 
@@ -118,7 +118,7 @@ O arquivo `frontend/public/_redirects` trata as rotas da SPA.
 - [ ] `GET /health` responde `status: ok` e `database: up`
 - [ ] `CORS_ORIGINS` contém só seus domínios
 - [ ] `VITE_SERVER_URL` aponta para `https://` (o Socket.IO usa `wss://` automaticamente)
-- [ ] `TRUST_PROXY=1` atrás do proxy da plataforma
+- [ ] `TRUST_PROXY` igual ao `forwardedHops` do `/health` (hoje `3` no Render)
 - [ ] Partida de teste com 3+ aparelhos concluída
 - [ ] Logs do backend (JSON) visíveis no painel da plataforma
 

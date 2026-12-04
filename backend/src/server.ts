@@ -55,7 +55,7 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     profiles = new PrismaProfileRepository(prisma);
     recorder = new PrismaMatchRecorder(prisma);
     roomStore = overrides.roomStore ?? new PrismaRoomStore(prisma);
-    health = prismaHealth(prisma);
+    health = prismaHealth(prisma, logger);
     balance = prismaBalance(prisma);
     try {
       const fromDb = await loadLocationsFromDb(prisma);
@@ -107,7 +107,12 @@ export async function createKaizzeServer(env: Env, overrides: ServerOverrides = 
     publicRooms: () => manager.listPublic(),
     balance,
   });
-  httpServer.on('request', app);
+  // O Socket.IO atende o próprio caminho; o Express não pode responder 404 nele,
+  // senão a conexão de reserva (polling, para redes sem WebSocket) quebra (KZ-009).
+  httpServer.on('request', (req, res) => {
+    if (req.url?.startsWith('/socket.io/')) return;
+    app(req, res);
+  });
   manager.start();
 
   return {

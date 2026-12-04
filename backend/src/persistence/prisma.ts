@@ -1,6 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { AVATAR_IDS, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
 import { generateToken, hashToken } from '../lib/runtime';
+import type { Logger } from '../lib/logger';
 import type { BalanceRepository, HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository, RoomStore } from './repositories';
 
 const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'et-verde');
@@ -157,13 +158,19 @@ export function prismaBalance(db: PrismaClient): BalanceRepository {
   };
 }
 
-export function prismaHealth(db: PrismaClient): HealthProbe {
+/** Registra o motivo da queda do banco no máximo uma vez por minuto (KZ-006). */
+export function prismaHealth(db: PrismaClient, logger?: Logger, now: () => number = Date.now): HealthProbe {
+  let lastWarn = -Infinity;
   return {
     async status() {
       try {
         await db.$queryRaw`SELECT 1`;
         return 'up';
-      } catch {
+      } catch (err) {
+        if (logger && now() - lastWarn >= 60_000) {
+          lastWarn = now();
+          logger.warn({ err }, 'banco de dados indisponível no teste de saúde');
+        }
         return 'down';
       }
     },
