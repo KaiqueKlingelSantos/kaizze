@@ -38,8 +38,8 @@ describe('mesa 3D: posição dos lugares', () => {
   }
 
   it('o primeiro lugar (eu) fica do lado da câmera', () => {
-    expect(seatPositions(6, false)[0].z).toBeGreaterThan(0);
-    expect(seatPositions(6, true)[0].z).toBeGreaterThan(0);
+    expect(seatPositions(6, false)[0]!.z).toBeGreaterThan(0);
+    expect(seatPositions(6, true)[0]!.z).toBeGreaterThan(0);
   });
 });
 
