@@ -177,6 +177,13 @@ export function attachSocketServer(
     };
 
     const enter = (result: JoinResult) => {
+      // A conexão caiu enquanto o pedido esperava o banco (KZ-002): em vez de
+      // deixar um jogador "online" sem ninguém por trás, conta como queda
+      // normal, com o prazo de reconexão de sempre.
+      if (!socket.connected) {
+        manager.disconnect(result.room.code, result.player.id, socket.id);
+        throw new GameError('not_in_room');
+      }
       void socket.join(channel(result.room.code));
       socket.data.roomCode = result.room.code;
       socket.data.playerId = result.player.id;
@@ -197,18 +204,37 @@ export function attachSocketServer(
       socket.data.playerId = null;
     };
 
-    on('room:create', createRoomSchema, 'join', async (p) => {
-      leaveCurrent();
-      return enter(await manager.createRoom(p, socket.id));
-    });
-    on('room:join', joinRoomSchema, 'join', async (p) => {
-      leaveCurrent();
-      return enter(await manager.joinRoom(p, socket.id));
-    });
-    on('room:resume', resumeSchema, 'join', async (p) => {
-      if (socket.data.playerId && socket.data.playerId !== p.playerId) leaveCurrent();
-      return enter(await manager.resume(p, socket.id));
-    });
+    // Um pedido de entrada por vez em cada conexão (KZ-001): dois "criar sala"
+    // ao mesmo tempo deixariam uma sala órfã com um anfitrião "online".
+    let entering = false;
+    const oneAtATime = async <R>(work: () => Promise<R>): Promise<R> => {
+      if (entering) throw new GameError('rate_limited', 'Seu pedido anterior ainda está em andamento.');
+      entering = true;
+      try {
+        return await work();
+      } finally {
+        entering = false;
+      }
+    };
+
+    on('room:create', createRoomSchema, 'join', (p) =>
+      oneAtATime(async () => {
+        leaveCurrent();
+        return enter(await manager.createRoom(p, socket.id));
+      }),
+    );
+    on('room:join', joinRoomSchema, 'join', (p) =>
+      oneAtATime(async () => {
+        leaveCurrent();
+        return enter(await manager.joinRoom(p, socket.id));
+      }),
+    );
+    on('room:resume', resumeSchema, 'join', (p) =>
+      oneAtATime(async () => {
+        if (socket.data.playerId && socket.data.playerId !== p.playerId) leaveCurrent();
+        return enter(await manager.resume(p, socket.id));
+      }),
+    );
     on('room:leave', empty, 'action', () => leaveCurrent());
     on('room:kick', targetSchema, 'action', (p) => {
       const m = member();
