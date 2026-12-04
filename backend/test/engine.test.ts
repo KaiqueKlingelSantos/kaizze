@@ -673,6 +673,28 @@ describe('modo Campeão secreto', () => {
     expect(role).toMatchObject({ role: 'investigator', location: { name: m.location.name, category: `Campeão · ${m.location.description}` } });
   });
 
+  it('são sempre 24 campeões na lista, mesmo com outro tamanho de lista nas regras', () => {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { mode: 'champions', poolSize: 10 });
+    const m = startInvestigation(ctx);
+    expect(m.pool).toHaveLength(24);
+    expect(m.pool.map((p) => p.id)).toContain(m.location.id);
+  });
+
+  it('a lista de 24 muda de uma partida para outra (sorteada entre todos os campeões)', () => {
+    const pools = new Set<string>();
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      const ctx = setupRoom(4, 100 + i);
+      ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { mode: 'champions' });
+      const m = startInvestigation(ctx);
+      pools.add(m.pool.map((p) => p.id).join(','));
+      for (const p of m.pool) seen.add(p.id);
+    }
+    expect(pools.size).toBeGreaterThan(1);
+    expect(seen.size).toBeGreaterThan(80);
+  });
+
   it('o espião vence se adivinhar o campeão', () => {
     const ctx = setupRoom(4);
     ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { mode: 'champions' });

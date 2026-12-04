@@ -72,7 +72,7 @@ A interface `Broadcaster` e o isolamento do `RoomManager` foram desenhados para 
 ## Sorteio
 
 - Com `fairDraw`, o peso de cada jogador no sorteio do espião vem da memória da sala (`Room.draw`): espião na última partida 0,3×, na penúltima 0,65×, nunca espião após 2+ partidas 1,4×. Locais recentes (até 10, no máximo metade da lista) ficam de fora enquanto houver outros.
-- Modo "Campeão secreto": a lista da partida vem de `CHAMPIONS` (derivado das regiões de LoL) em vez do catálogo de locais; o resto do motor é o mesmo.
+- Modo "Campeão secreto": a lista da partida vem de `CHAMPIONS` (elenco completo em `CHAMPION_ROSTER`, por região) em vez do catálogo de locais. Cada partida sorteia `CHAMPION_POOL_SIZE` (24) campeões, ignorando o "Locais na lista"; o resto do motor é o mesmo.
 
 ## Frontend
 

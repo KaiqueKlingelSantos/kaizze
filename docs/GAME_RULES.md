@@ -102,9 +102,11 @@ ficam com o visual padrão). Regras em `shared/src/cosmetics.ts`.
 
 ## Modo "Campeão secreto" (League of Legends, fã)
 
-Em vez de um local, o segredo da partida é um **campeão de LoL** (80 campeões
-de 10 regiões). Todos os investigadores recebem o mesmo campeão e respondem
-como ele, sem dizer o nome; o espião vê a lista de campeões possíveis e pode
+Em vez de um local, o segredo da partida é um **campeão de LoL**. O jogo tem
+o elenco completo (171 campeões de 14 regiões), e cada partida sorteia **24**
+deles para a lista, sempre com o campeão secreto no meio; na partida seguinte
+a lista é outra. Todos os investigadores recebem o mesmo campeão e respondem
+como ele, sem dizer o nome; o espião vê os 24 campeões possíveis e pode
 arriscar o palpite a qualquer momento, como no modo normal. Escolha em
 **Regras da partida → Modo de jogo → Campeão secreto**. Só nomes: nenhuma arte
 ou logo da Riot.

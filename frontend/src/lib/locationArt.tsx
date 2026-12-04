@@ -14,6 +14,7 @@ import {
   Dumbbell, Feather, FishSymbol, Flag, Flame, Flashlight, Flower, Footprints, Gauge, Leaf, Moon, Mountain, PartyPopper,
   Shield, Shirt, Sparkles, Sprout, SunMedium, Sunrise, Sword, Target, TentTree, ThermometerSnowflake, Timer, Trophy,
   Waves, Wind, Worm,
+  Eye, Globe,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -233,6 +234,14 @@ for (const [categoryId, items] of Object.entries(ICONS)) {
   for (const [id, icon] of Object.entries(items)) INDEX.set(id, { icon, categoryId });
 }
 
+/** Regiões que só aparecem no modo "Campeão secreto" (não são locais do jogo). */
+const CHAMPION_ONLY_REGIONS: Record<string, LucideIcon> = {
+  targon: MountainSnow,
+  vazio: Eye,
+  ixtal: TreePalm,
+  runeterra: Globe,
+};
+
 export interface LocationArtInfo {
   icon: LucideIcon;
   palette: Palette;
@@ -246,8 +255,9 @@ export interface LocationArtInfo {
 export function locationArt(id: string, categoryName?: string): LocationArtInfo {
   // Campeões (modo "Campeão secreto"): arte da região de origem, no id.
   if (id.startsWith('champ-')) {
-    const region = Object.keys(ICONS.lol!).find((r) => id.startsWith(`champ-${r}-`));
-    if (region) return { icon: ICONS.lol![region]!, palette: PALETTES.lol!, categoryId: 'lol' };
+    const regions = { ...ICONS.lol!, ...CHAMPION_ONLY_REGIONS };
+    const region = Object.keys(regions).find((r) => id.startsWith(`champ-${r}-`));
+    if (region) return { icon: regions[region]!, palette: PALETTES.lol!, categoryId: 'lol' };
   }
   const known = INDEX.get(id);
   if (known) return { icon: known.icon, palette: PALETTES[known.categoryId] ?? NEUTRAL, categoryId: known.categoryId };

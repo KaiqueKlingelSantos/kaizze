@@ -234,9 +234,6 @@ export const LOCATIONS: Location[] = Object.entries(DATA).flatMap(([categoryId, 
   })),
 );
 
-/** Regiões de LoL cujas funções são campeões (os mapas têm posições, não campeões). */
-const CHAMPION_REGIONS = ['piltover', 'zaun', 'demacia', 'noxus', 'ionia', 'aguas-de-sentina', 'freljord', 'ilha-das-sombras', 'shurima', 'bandopolis'];
-
 const slug = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
@@ -244,12 +241,48 @@ const slug = (s: string) =>
 export const CHAMPION_CATEGORY = { id: 'campeao', name: 'Campeão de League of Legends' } as const;
 
 /**
+ * Elenco completo de LoL por região (só nomes, nenhuma arte da Riot). As dez
+ * primeiras regiões também são locais do jogo; os 8 primeiros nomes de cada uma
+ * são as funções desses locais e mantêm os ids que já existiam.
+ */
+const CHAMPION_ROSTER: Record<string, { name: string; champions: string }> = {
+  piltover: { name: 'Piltover', champions: 'Jayce|Vi|Caitlyn|Heimerdinger|Camille|Ezreal|Orianna|Seraphine' },
+  zaun: { name: 'Zaun', champions: 'Jinx|Ekko|Singed|Viktor|Warwick|Twitch|Zac|Dr. Mundo|Blitzcrank|Janna|Renata Glasc|Urgot|Zeri' },
+  demacia: { name: 'Demacia', champions: 'Garen|Lux|Jarvan IV|Galio|Fiora|Quinn|Shyvana|Xin Zhao|Kayle|Lucian|Morgana|Poppy|Sona|Sylas|Vayne' },
+  noxus: {
+    name: 'Noxus',
+    champions: 'Darius|Draven|Katarina|Swain|LeBlanc|Talon|Sion|Samira|Ambessa|Annie|Briar|Cassiopeia|Elise|Kled|Mel|Mordekaiser|Rell|Riven|Vladimir',
+  },
+  ionia: {
+    name: 'Ionia',
+    champions:
+      'Ahri|Yasuo|Irelia|Shen|Zed|Karma|Master Yi|Lee Sin|Akali|Hwei|Ivern|Jhin|Kayn|Lillia|Rakan|Sett|Soraka|Syndra|Varus|Wukong|Xayah|Yone|Yunara',
+  },
+  'aguas-de-sentina': { name: 'Águas de Sentina', champions: 'Miss Fortune|Gangplank|Twisted Fate|Graves|Pyke|Nautilus|Illaoi|Nilah|Fizz|Tahm Kench' },
+  freljord: {
+    name: 'Freljord',
+    champions: 'Ashe|Sejuani|Lissandra|Braum|Tryndamere|Olaf|Anivia|Volibear|Aurora|Gnar|Gragas|Nunu & Willump|Ornn|Trundle|Udyr',
+  },
+  'ilha-das-sombras': { name: 'Ilha das Sombras', champions: 'Thresh|Hecarim|Kalista|Viego|Yorick|Karthus|Gwen|Maokai|Vex' },
+  shurima: { name: 'Shurima', champions: "Azir|Nasus|Renekton|Sivir|Xerath|Amumu|Rammus|K'Sante|Akshan|Naafiri|Taliyah" },
+  bandopolis: { name: 'Bandópolis', champions: 'Teemo|Tristana|Lulu|Veigar|Corki|Rumble|Ziggs|Kennen|Yuumi' },
+  targon: { name: 'Targon', champions: 'Aphelios|Aurelion Sol|Diana|Leona|Pantheon|Taric|Zoe' },
+  vazio: { name: 'O Vazio', champions: "Bel'Veth|Cho'Gath|Kai'Sa|Kassadin|Kha'Zix|Kog'Maw|Malzahar|Rek'Sai|Vel'Koz" },
+  ixtal: { name: 'Ixtal', champions: 'Malphite|Milio|Neeko|Nidalee|Qiyana|Rengar|Skarner|Zyra' },
+  runeterra: {
+    name: 'Runeterra',
+    champions: 'Aatrox|Alistar|Bard|Brand|Evelynn|Fiddlesticks|Jax|Kindred|Nami|Nocturne|Ryze|Senna|Shaco|Smolder|Zilean',
+  },
+};
+
+/**
  * Campeões para o modo "Campeão secreto": cada um vira um "local" da
  * partida, com a região na descrição. O id guarda a região para a arte.
+ * Cada partida sorteia CHAMPION_POOL_SIZE deles.
  */
-export const CHAMPIONS: Location[] = LOCATIONS.filter((l) => CHAMPION_REGIONS.includes(l.id)).flatMap((region) =>
-  region.roles.map((name) => ({
-    id: `champ-${region.id}-${slug(name)}`,
+export const CHAMPIONS: Location[] = Object.entries(CHAMPION_ROSTER).flatMap(([regionId, region]) =>
+  region.champions.split('|').map((name) => ({
+    id: `champ-${regionId}-${slug(name)}`,
     name,
     categoryId: CHAMPION_CATEGORY.id,
     description: region.name,

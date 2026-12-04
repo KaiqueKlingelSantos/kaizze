@@ -30,6 +30,9 @@ export const ROOM_CODE_LENGTH = 6;
 export const TURN_SECONDS = [0, 30, 45, 60, 90] as const;
 
 export const GAME_MODES = ['classic', 'no_roles', 'champions'] as const;
+
+/** No modo "Campeão secreto", quantos campeões cada partida sorteia para a lista. */
+export const CHAMPION_POOL_SIZE = 24;
 export type GameMode = (typeof GAME_MODES)[number];
 
 export const GAME_MODE_LABELS: Record<GameMode, { name: string; description: string }> = {

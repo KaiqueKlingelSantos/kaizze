@@ -2,6 +2,7 @@ import {
   LAST_CHANCE_MS,
   REVEAL_TIMEOUT_MS,
   CHAMPIONS,
+  CHAMPION_POOL_SIZE,
   SCORING,
   maxSpiesFor,
   type ExchangeEntry,
@@ -81,10 +82,12 @@ export class GameEngine {
     const fresh = fair ? pool.filter((l) => !recent.has(l.id)) : pool;
     const location = pick(fresh.length ? fresh : pool, this.random);
     // A lista da partida tem o local secreto + outros sorteados, até poolSize.
+    // Campeões: sempre 24, sorteados de novo a cada partida entre o elenco todo.
+    const listSize = room.settings.mode === 'champions' ? CHAMPION_POOL_SIZE : room.settings.poolSize;
     const decoys = shuffle(
       pool.filter((l) => l.id !== location.id),
       this.random,
-    ).slice(0, Math.max(0, room.settings.poolSize - 1));
+    ).slice(0, Math.max(0, listSize - 1));
     const matchPool = [location, ...decoys];
     const ids = players.map((p) => p.id);
     const spyCount = Math.min(room.settings.spyCount, maxSpiesFor(ids.length));

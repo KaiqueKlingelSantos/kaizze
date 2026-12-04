@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Lock, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import {
+  CATALOG_STATS,
+  CHAMPION_POOL_SIZE,
   GAME_MODE_LABELS,
   LIMITS,
   TURN_SECONDS,
@@ -102,17 +104,25 @@ export function SettingsPanel({ settings, editable, playerCount }: { settings: G
             onChange={(v) => update({ voteSeconds: v })}
           />
         </Row>
-        <Row label="Locais na lista" hint="Menos locais = espião mais forte">
-          <Stepper
-            label="locais na lista"
-            value={settings.poolSize}
-            min={LIMITS.poolSize.min}
-            max={LIMITS.poolSize.max}
-            step={2}
-            disabled={!editable}
-            onChange={(v) => update({ poolSize: v })}
-          />
-        </Row>
+        {settings.mode === 'champions' ? (
+          <Row label="Campeões na lista" hint={`Sorteados de novo a cada partida entre os ${CATALOG_STATS.champions}`}>
+            <span data-testid="champion-pool-size" className="font-code text-sm text-fg">
+              {CHAMPION_POOL_SIZE}
+            </span>
+          </Row>
+        ) : (
+          <Row label="Locais na lista" hint="Menos locais = espião mais forte">
+            <Stepper
+              label="locais na lista"
+              value={settings.poolSize}
+              min={LIMITS.poolSize.min}
+              max={LIMITS.poolSize.max}
+              step={2}
+              disabled={!editable}
+              onChange={(v) => update({ poolSize: v })}
+            />
+          </Row>
+        )}
         <Row label="Última chance do espião" hint="Acusado, ele ainda pode acertar o local">
           <Switch label="Última chance do espião" checked={settings.spyLastChance} disabled={!editable} onChange={(v) => update({ spyLastChance: v })} />
         </Row>

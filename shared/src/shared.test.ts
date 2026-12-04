@@ -3,7 +3,7 @@ import { CATEGORIES, CHAMPIONS, LOCATIONS } from './locations/catalog';
 import { CATALOG_STATS, LOCATION_NAMES } from './locations/summary';
 import { chatSchema, createRoomSchema, nicknameSchema, roomCodeSchema, sanitizeText, settingsSchema } from './schemas';
 import { DEFAULT_COSMETICS, FRAME_RULES, STICKER_RULES, TITLE_RULES, isUnlocked, requirementText, sanitizeCosmetics } from './cosmetics';
-import { maxSpiesFor } from './constants';
+import { CHAMPION_POOL_SIZE, maxSpiesFor } from './constants';
 
 describe('catálogo de locais', () => {
   it('possui pelo menos 100 locais com ids únicos', () => {
@@ -125,5 +125,34 @@ describe('resumo leve do catálogo', () => {
   it('continua em sincronia com o catálogo completo', () => {
     expect(CATALOG_STATS).toEqual({ locations: LOCATIONS.length, categories: CATEGORIES.length, champions: CHAMPIONS.length });
     expect(LOCATION_NAMES).toEqual(LOCATIONS.map((l) => l.name));
+  });
+});
+
+describe('campeões do modo Campeão secreto', () => {
+  it('tem o elenco completo de LoL, sem nomes ou ids repetidos', () => {
+    expect(CHAMPIONS.length).toBeGreaterThanOrEqual(170);
+    expect(new Set(CHAMPIONS.map((c) => c.name)).size).toBe(CHAMPIONS.length);
+    expect(new Set(CHAMPIONS.map((c) => c.id)).size).toBe(CHAMPIONS.length);
+    const names = CHAMPIONS.map((c) => c.name);
+    for (const n of ['Yunara', 'Mel', 'Ambessa', 'Aurora', 'Smolder', "Bel'Veth", 'Aurelion Sol', 'Nunu & Willump', 'Milio', 'Renata Glasc']) {
+      expect(names).toContain(n);
+    }
+  });
+
+  it('mantém os ids dos campeões que já existiam (salas salvas e sorteios recentes)', () => {
+    const ids = CHAMPIONS.map((c) => c.id);
+    for (const id of ['champ-zaun-jinx', 'champ-noxus-draven', 'champ-shurima-k-sante', 'champ-bandopolis-ziggs', 'champ-ionia-lee-sin']) {
+      expect(ids).toContain(id);
+    }
+  });
+
+  it('cada campeão diz de que região vem', () => {
+    const regions = new Set(CHAMPIONS.map((c) => c.description));
+    for (const r of ['Zaun', 'Ionia', 'Targon', 'O Vazio', 'Ixtal', 'Runeterra']) expect(regions).toContain(r);
+    for (const c of CHAMPIONS) expect(c.description?.length).toBeGreaterThan(2);
+  });
+
+  it('a partida mostra 24 campeões', () => {
+    expect(CHAMPION_POOL_SIZE).toBe(24);
   });
 });

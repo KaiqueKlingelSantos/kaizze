@@ -12,7 +12,7 @@
  *   APP_URL=http://localhost:5173 node scripts/e2e-lol.mjs
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -39,10 +39,11 @@ const LOL = {
   Shurima: "Azir|Nasus|Renekton|Sivir|Xerath|Amumu|Rammus|K'Sante",
   Bandópolis: 'Teemo|Tristana|Lulu|Veigar|Corki|Rumble|Ziggs|Kennen',
 };
-const MAPS = ["Summoner's Rift", 'Abismo Uivante'];
-const CHAMPIONS = Object.entries(LOL)
-  .filter(([name]) => !MAPS.includes(name))
-  .flatMap(([, roles]) => roles.split('|'));
+/** Elenco completo do modo Campeão secreto, lido do catálogo (fonte única). */
+const catalogSrc = readFileSync(new URL('../shared/src/locations/catalog.ts', import.meta.url), 'utf8');
+const roster = catalogSrc.slice(catalogSrc.indexOf('const CHAMPION_ROSTER'), catalogSrc.indexOf('export const CHAMPIONS'));
+const CHAMPIONS = [...roster.matchAll(/champions:\s*(['"])(.+?)\1/gs)].flatMap((m) => m[2].split('|'));
+if (CHAMPIONS.length < 170) throw new Error(`elenco de campeões não lido do catálogo (${CHAMPIONS.length})`);
 const DISCLAIMER = 'não afiliado nem endossado pela Riot Games';
 
 async function axe(page, label) {
@@ -212,8 +213,10 @@ try {
   const ps2 = await room(['Edu', 'Fê', 'Gabi', 'Hugo'], async (host) => {
     await host.getByRole('tab', { name: 'Campeão secreto' }).click();
     await host.getByText(DISCLAIMER).waitFor();
+    const size = (await host.getByTestId('champion-pool-size').first().innerText()).trim();
+    if (size !== '24') throw new Error(`regras mostram ${size} campeões na lista, esperado 24`);
   });
-  step('sala no modo Campeão secreto com aviso de fã visível');
+  step('sala no modo Campeão secreto com aviso de fã visível e 24 campeões na lista');
   await ps2[0].page.getByRole('button', { name: 'Iniciar partida' }).click();
   const r2 = await reveal(ps2);
   if (!CHAMPIONS.includes(r2.secret)) throw new Error(`segredo "${r2.secret}" não é um campeão`);

@@ -70,6 +70,17 @@ describe('arte dos locais', () => {
   });
 });
 
+describe('regiões novas do elenco de campeões', () => {
+  it('Targon, O Vazio, Ixtal e Runeterra têm arte própria, não o alfinete', () => {
+    for (const name of ['Leona', "Kai'Sa", 'Milio', 'Ryze']) {
+      const c = CHAMPIONS.find((x) => x.name === name)!;
+      const art = locationArt(c.id);
+      expect(art.categoryId).toBe('lol');
+      expect(art.icon.displayName).not.toBe('MapPin');
+    }
+  });
+});
+
 describe('termos do modo Campeão secreto', () => {
   it('troca local por campeão só no modo de campeões', () => {
     expect(secretTerms('champions').listTitle).toBe('Campeões possíveis');

@@ -3,7 +3,7 @@
  * nem funções, que pesam). Gerado a partir de catalog.ts; um teste garante
  * que continua em sincronia.
  */
-export const CATALOG_STATS = { locations: 162, categories: 16, champions: 80 } as const;
+export const CATALOG_STATS = { locations: 162, categories: 16, champions: 171 } as const;
 
 export const LOCATION_NAMES: readonly string[] = [
   "Praça central",

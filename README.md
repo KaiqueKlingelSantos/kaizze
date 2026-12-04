@@ -6,7 +6,7 @@ KAIZZE é um jogo multiplayer de investigação e dedução social para 3 a 10 j
 
 - Multiplayer em tempo real com Socket.IO e **servidor autoritativo**: papéis são sorteados e guardados no servidor, e cada cliente recebe só o próprio papel.
 - 162 locais em 16 categorias (incluindo Brasil, Esportes, Natureza e uma categoria de fã de League of Legends), cada um com ícone, cores e funções próprios; o anfitrião também cria **locais da sala**.
-- Modos: Clássico, Sem funções, **Modo texto** (perguntas digitadas) e **Campeão secreto** (o segredo é um de 80 campeões de LoL).
+- Modos: Clássico, Sem funções, **Modo texto** (perguntas digitadas) e **Campeão secreto** (o segredo é um campeão de LoL; cada partida sorteia 24 dos 171).
 - **Sorteio equilibrado**: quem foi espião há pouco cai menos e locais recentes não repetem (repetir o espião cai de ~20% para ~7% com 5 jogadores).
 - Mesa ilustrada com holofote na pergunta, histórico da rodada, última chance do espião, MVP, placar da sala e **card do resultado** para compartilhar (PNG gerado no navegador).
 - **Salas sobrevivem a reinícios e deploys**: o estado vai para o banco e os jogadores reconectam sozinhos na mesma partida.
