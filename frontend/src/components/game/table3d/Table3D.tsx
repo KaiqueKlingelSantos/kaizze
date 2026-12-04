@@ -76,7 +76,13 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
           continue;
         }
         el.style.visibility = '';
-        el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
+        // Pixels inteiros: a etiqueta não fica tremendo com a respiração do boneco.
+        // Presa dentro da mesa: na câmera da cadeira, quem está no fundo não invade o título.
+        const w = wrap.clientWidth, h = el.offsetHeight, half = el.offsetWidth / 2;
+        const x = Math.round(Math.min(Math.max(t.x, half + 4), w - half - 4));
+        const y = Math.round(Math.max(t.y, h + 4));
+        const tf = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        if (el.style.transform !== tf) el.style.transform = tf;
       }
     });
     const ro = new ResizeObserver(() => world.resize());
@@ -142,10 +148,29 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
   const setQ = (q: Quality) => setView((v) => ({ ...v, q }));
 
   return (
-    <div
-      ref={wrapRef}
-      className="relative mx-auto aspect-[4/5] w-full max-w-[900px] overflow-hidden rounded-[var(--radius-card)] bg-ink-950 ring-1 ring-paper/10 sm:aspect-[16/10]"
-    >
+    <div className="mx-auto w-full max-w-[900px] overflow-hidden rounded-[var(--radius-card)] bg-ink-950 ring-1 ring-paper/10">
+      {/* Andamento do turno numa faixa acima da cena (não tampa nenhum boneco) */}
+      <div className="flex min-h-[56px] items-center gap-3 border-b border-paper/10 px-4 py-2">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${turn.turnCount}-${turn.targetId ?? 'choose'}`}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 4 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="min-w-0 flex-1"
+          >
+            <div className={cn('font-display font-extrabold leading-tight', turn.question ? 'text-[15px] sm:text-[17px]' : 'text-[16px] sm:text-[19px]')}>{headline}</div>
+            <div className="text-[13px] text-fg-subtle">{subline}</div>
+          </motion.div>
+        </AnimatePresence>
+        {turn.endsAt !== null && (
+          <div className={cn('shrink-0 rounded-full px-2.5 py-0.5 font-code text-[12.5px]', turnLeft <= 10_000 ? 'bg-danger-fill text-white' : 'bg-ink-900 text-fg ring-1 ring-brand-light/40')}>
+            {formatClock(turnLeft)}
+          </div>
+        )}
+      </div>
+    <div ref={wrapRef} className="relative aspect-[4/5] w-full sm:aspect-[16/10]">
       <canvas
         ref={canvasRef}
         aria-hidden
@@ -207,9 +232,10 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
                     type="button"
                     onClick={() => onChoose(p.id)}
                     aria-label={`Perguntar para ${p.nickname}`}
-                    className="kz-pulse-ring rounded-full bg-ink-950/90 px-2.5 py-1 text-[13px] font-bold ring-2 ring-brand-light/80"
+                    className="relative rounded-full bg-ink-950/90 px-2.5 py-1 text-[13px] font-bold ring-2 ring-brand-light/80"
                     style={{ color }}
                   >
+                    <span aria-hidden className="kz-pulse-ring pointer-events-none absolute inset-0 rounded-full ring-4 ring-brand-light/70" />
                     {label}
                   </button>
                 ) : (
@@ -227,30 +253,8 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
         })}
       </div>
 
-      {/* Andamento do turno, sobre a cena */}
-      <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-14">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${turn.turnCount}-${turn.targetId ?? 'choose'}`}
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            className="max-w-[420px] rounded-[12px] bg-ink-950/85 px-4 py-2 text-center ring-1 ring-paper/10 backdrop-blur-sm"
-          >
-            <div className={cn('font-display font-extrabold leading-tight', turn.question ? 'text-[15px] sm:text-[17px]' : 'text-[16px] sm:text-[19px]')}>{headline}</div>
-            <div className="hidden text-[13px] text-fg-subtle sm:block">{subline}</div>
-            {turn.endsAt !== null && (
-              <div className={cn('mx-auto mt-1 w-fit rounded-full px-2.5 py-0.5 font-code text-[12.5px]', turnLeft <= 10_000 ? 'bg-danger-fill text-white' : 'bg-ink-900 text-fg ring-1 ring-brand-light/40')}>
-                {formatClock(turnLeft)}
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Ajustes da mesa: câmera e qualidade */}
-      <div className="absolute right-3 top-3 flex flex-col items-end gap-2">
+      {/* Ajustes da mesa: câmera e qualidade (embaixo, longe das etiquetas de quem está no fundo) */}
+      <div className="absolute bottom-3 right-3 flex flex-col-reverse items-end gap-2">
         <button
           type="button"
           onClick={() => setMenu((m) => !m)}
@@ -261,7 +265,7 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
           <Settings2 className="size-4" />
         </button>
         {menu && (
-          <div className="grid gap-2 rounded-[12px] bg-ink-950/95 p-2 ring-1 ring-paper/15">
+          <div className="grid w-max gap-2 rounded-[12px] bg-ink-950/95 p-2 ring-1 ring-paper/15">
             <Segmented value={view.cam} onChange={setCam} options={[{ value: 'top', label: 'De cima' }, { value: 'pov', label: 'Na cadeira' }]} />
             <Segmented
               value={view.q ?? (matchMedia('(pointer:coarse)').matches ? 'leve' : 'alta')}
@@ -271,6 +275,7 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

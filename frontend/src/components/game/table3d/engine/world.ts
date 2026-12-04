@@ -241,7 +241,8 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       cam.lookAt(cam.position.x + Math.sin(yaw) * Math.cos(pitch), cam.position.y + Math.sin(pitch), cam.position.z + Math.cos(yaw) * Math.cos(pitch));
       return;
     }
-    const a = look.yaw * 0.6 + (reduced ? 0 : Math.sin(t * 0.1) * 0.04);
+    // Câmera parada (só gira quando o jogador arrasta): as etiquetas ficam firmes para tocar.
+    const a = look.yaw * 0.6;
     if (portrait) {
       const kk = Math.max(1, 0.62 / aspect);
       cam.position.set(Math.sin(a) * 4.2 * kk, 6.1 * kk, Math.cos(a) * 4.2 * kk);
