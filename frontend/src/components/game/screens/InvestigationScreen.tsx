@@ -15,6 +15,9 @@ import { TableScene, type Note } from '@/components/game/TableScene';
 import { ReactionBar } from '@/components/game/ReactionBar';
 import { QAComposer } from '@/components/game/QAComposer';
 import { HowToAsk } from '@/components/game/HowToAsk';
+import { Table3DSlot, TableModeToggle } from '@/components/game/table3d/Table3DSlot';
+import { hasWebGL } from '@/lib/webgl';
+import { storage } from '@/lib/storage';
 import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -75,6 +78,13 @@ export function InvestigationScreen() {
   const answered = useAction((text?: string) => request('game:answered', text ? { text } : {}));
   const pass = useAction(() => request('game:pass', {}));
   const { notes, toggle } = useNotes(match?.id ?? 'none');
+  const [can3d] = useState(hasWebGL);
+  const [use3d, setUse3d] = useState(() => can3d && storage.table3d.get());
+  const switch3d = useCallback((on: boolean) => {
+    setUse3d(on);
+    storage.table3d.set(on);
+  }, []);
+  const fail3d = useCallback(() => switch3d(false), [switch3d]);
   useTickSound(useCountdown(match?.endsAt, match?.remainingMs ?? 0), 10);
 
   const turn = match?.turn;
@@ -116,6 +126,18 @@ export function InvestigationScreen() {
         ? 'Toque em um agente e escreva a pergunta.'
         : 'Toque em um agente para escolher quem responde.'
       : 'Aguardando a escolha de quem responde.';
+
+  const tableProps = {
+    players: participants,
+    turn,
+    myId,
+    choosable,
+    onChoose: (id: string) => (textMode ? setPendingTarget(id) : !ask.pending && ask.run(id)),
+    notes,
+    onToggleNote: toggle,
+    headline,
+    subline,
+  };
 
   // Ação principal em destaque; o resto vai para o menu "⋯".
   const canMarkAnswered = !!turn.targetId && !(textMode && iAnswer) && (iAnswer || iAsk || isHost);
@@ -166,21 +188,12 @@ export function InvestigationScreen() {
           )}
         </div>
 
-        <div className="flex items-center justify-end px-1">
+        <div className="flex items-center justify-end gap-2 px-1">
+          <TableModeToggle available={can3d} on={use3d} onChange={switch3d} />
           <HowToAsk />
         </div>
 
-        <TableScene
-          players={participants}
-          turn={turn}
-          myId={myId}
-          choosable={choosable}
-          onChoose={(id) => (textMode ? setPendingTarget(id) : !ask.pending && ask.run(id))}
-          notes={notes}
-          onToggleNote={toggle}
-          headline={headline}
-          subline={subline}
-        />
+        {use3d ? <Table3DSlot {...tableProps} onFail={fail3d} fallback={<TableScene {...tableProps} />} /> : <TableScene {...tableProps} />}
 
         {/* Modo texto: escrever a pergunta / a resposta */}
         {textMode && iAsk && !turn.targetId && pendingTarget && (

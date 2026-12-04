@@ -65,6 +65,14 @@ export const storage = {
     get: () => read('kaizze.table3d', (v): v is boolean => typeof v === 'boolean') ?? false,
     set: (v: boolean) => write('kaizze.table3d', v),
   },
+  /** Câmera e qualidade da mesa 3D. */
+  table3dView: {
+    get: (): { cam: 'top' | 'pov'; q: 'alta' | 'leve' | null } => {
+      const v = read('kaizze.table3d.view', isObj);
+      return { cam: v?.cam === 'pov' ? 'pov' : 'top', q: v?.q === 'alta' || v?.q === 'leve' ? v.q : null };
+    },
+    set: (v: { cam: 'top' | 'pov'; q: 'alta' | 'leve' | null }) => write('kaizze.table3d.view', v),
+  },
   profileToken: {
     get: () => read('kaizze.profile', isString),
     set: (v: string | null) => write('kaizze.profile', v),

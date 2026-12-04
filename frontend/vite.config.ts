@@ -35,6 +35,8 @@ export default defineConfig({
   build: {
     target: 'es2020',
     sourcemap: false,
+    // A mesa 3D (three.js) passa de 500 kB, mas só baixa quando o jogador liga a opção.
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         // Bibliotecas estáveis em pedaços próprios (cache do navegador entre deploys).
