@@ -69,17 +69,17 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
     <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
       {/* Chão da sala: separa a mesa do cenário atrás */}
       <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(11_18_48/0.9)_38%,rgb(11_18_48/0.55)_68%,transparent_100%)]" />
-      {/* Mesa da noite (violeta profundo), chapada, com plano de sombra */}
+      {/* Mesa de madeira, chapada, com plano de sombra */}
       <div aria-hidden className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
-        <div className="absolute inset-0 rounded-[50%/42%] bg-[#2c2870] shadow-[inset_0_0_0_2px_rgb(163_150_255/0.18),0_12px_0_#17154a,0_28px_44px_rgb(0_0_0/0.5)]" />
-        <div className="absolute inset-0 rounded-[50%/42%] bg-[linear-gradient(115deg,transparent_55%,rgb(12_10_48/0.32)_55%)]" />
+        <div className="absolute inset-0 rounded-[50%/42%] bg-[#6B4630] shadow-[0_12px_0_#3A2418,0_28px_44px_rgb(0_0_0/0.5)]" />
+        <div className="absolute inset-0 rounded-[50%/42%] bg-[linear-gradient(115deg,transparent_55%,rgb(40_22_12/0.35)_55%)]" />
       </div>
 
       {/* Luminária: a poça de luz fica sobre quem está na vez */}
       {asker && (
         <div
           aria-hidden
-          className="pointer-events-none absolute aspect-square w-[30%] -translate-x-1/2 -translate-y-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(163_150_255/0.34),rgb(163_150_255/0.12)_60%,transparent)] transition-[left,top] duration-[600ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute aspect-square w-[30%] -translate-x-1/2 -translate-y-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(255_226_160/0.34),rgb(255_226_160/0.12)_60%,transparent)] transition-[left,top] duration-[600ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none"
           style={{ left: `${asker.x}%`, top: `${asker.y}%` }}
         />
       )}

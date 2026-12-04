@@ -14,7 +14,7 @@ Três coisas sustentam a marca:
 
 ## Direção: "Modern Social Mystery"
 
-- A **partida** é uma mesa de interrogatório: mesa violeta-noite, luz de luminária que segue quem pergunta e uma pasta no centro com a vez e o relógio.
+- A **partida** é uma mesa de interrogatório: mesa de madeira marrom, luz quente de luminária que segue quem pergunta e uma pasta no centro com a vez e o relógio.
 - A **sala de espera** é uma fila de reconhecimento, com régua de altura (1,2–1,8 m) atrás dos jogadores.
 - A **votação** é a identificação do suspeito: parede com régua, placas "Suspeito N" e um lacre de cera quando o voto é registrado.
 - O **resultado** é o caso encerrado: carimbo CAPTURADO / ESCAPOU, o local revelado sob a tarja e o placar.
@@ -93,7 +93,7 @@ Escala usada: 12,5 · 14 · 15 · 16 · 18 · 22 · 28 · 36 · 48 · 64 px. Tex
 | `LogoMark` / `Wordmark` / `Logo` | `components/brand/Logo.tsx`, `mark.ts` | Símbolo "Infiltrado" (Noite): K claro, cópia violeta deslocada e a faixa do meio cortada para o lado, como um sinal interceptado. Cores fixas em `BRAND_MARK` para servir também no canvas e nos ícones (`scripts/icons.mjs` gera `favicon-k2.svg` e `icon-k2-*.png`; o `k2` evita ícone antigo em cache). Também é o selo do envelope e o topo do cartão de compartilhar |
 | `CaseCard` / `TarjaText` | `components/game/CaseCard.tsx` | Documento girado −1,4°, com carimbo CONFIDENCIAL / SEM ACESSO. `TarjaText` é a tarja que se levanta (550 ms, `cubic-bezier(.65,0,.35,1)`) |
 | `RoleCardFace` / `RoleCardBack` / `RolePeek` | `components/game/RoleCard.tsx` | Carta da noite com foto do local. O espião vê a tarja fixa sobre "Local desconhecido"; o investigador vê a tarja subir após 380 ms. `data-testid="location-name"` |
-| `TableScene` / `Character` | `components/game/` | Mesa violeta-noite, luz fria que segue quem pergunta, pasta central com o relógio. Placa escura com faixa na cor do jogador |
+| `TableScene` / `Character` | `components/game/` | Mesa de madeira marrom (`#6B4630`, borda `#3A2418`; a escolha do jogo, mesmo com a noite violeta em volta), luz quente de luminária que segue quem pergunta, pasta central com o relógio. Placa escura com faixa na cor do jogador |
 | `Timer` / `CountdownBar` | `components/game/Timer.tsx` | Só linha e número (`font-code`). Violeta claro, depois `warn` no último minuto e `danger` nos últimos 30 s; o relógio da vez (pasta da mesa) e a `CountdownBar` ficam vermelhos nos últimos 10 s. `role="timer"` |
 | `ReactionGlyph` / `ReactionBar` | `components/game/` | Ícones da marca dentro de um selo na cor do jogador, sem emoji |
 | `WaxSeal` | `VotingScreen` | Lacre de cera com martelo; marca "Voto registrado" |

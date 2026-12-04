@@ -462,7 +462,7 @@ const InterrogationScene = memo(function InterrogationScene() {
         ))}
       </g>
 
-      {/* Chão, mesa da noite e cadeiras */}
+      {/* Chão, mesa de madeira e cadeiras */}
       <rect y="720" width={W} height="180" fill="#0B1230" />
       <rect y="720" width={W} height="4" fill="#0A1029" />
       <g fill="#111A3D">
@@ -471,11 +471,11 @@ const InterrogationScene = memo(function InterrogationScene() {
         <rect x="1000" y="690" width="40" height="120" rx="6" />
         <rect x="988" y="600" width="64" height="100" rx="10" />
       </g>
-      <rect x="590" y="716" width="420" height="24" rx="4" fill="#2C2870" />
-      <rect x="800" y="716" width="210" height="24" rx="4" fill="#24205e" />
-      <rect x="590" y="736" width="420" height="8" fill="#17154a" />
-      <rect x="620" y="744" width="14" height="110" fill="#17154a" />
-      <rect x="966" y="744" width="14" height="110" fill="#17154a" />
+      <rect x="590" y="716" width="420" height="24" rx="4" fill="#6B4630" />
+      <rect x="800" y="716" width="210" height="24" rx="4" fill="#523422" />
+      <rect x="590" y="736" width="420" height="8" fill="#3A2418" />
+      <rect x="620" y="744" width="14" height="110" fill="#3A2418" />
+      <rect x="966" y="744" width="14" height="110" fill="#3A2418" />
       <rect x="752" y="700" width="62" height="17" rx="2" fill="#EDF0FB" transform="rotate(-6 783 708)" />
 
       <HangingLamp x={800} cone={0.18} floorY={H} />
