@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import type { BodyKind } from '../avatars3d';
+import { createMoreBodies } from './bodies';
 import { PI, seeded, type Kit, type V3 } from './kit';
 
 export interface Arm {
@@ -39,10 +40,23 @@ export interface Rig {
 /** Altura do quadril até a sola: o boneco em pé fica com o quadril nessa altura. */
 export const LEG = 0.4625;
 
-interface ArmOpts { y?: number; x?: number; cuff?: THREE.Material; bell?: string; r?: number; up?: number; fore?: number; joint?: THREE.Material; hs?: number }
-interface EyeOpts { yaw?: number; pitch?: number; r?: number; iris?: string; lid?: THREE.Material; sink?: number; tilt?: number }
-interface BrowOpts { yaw?: number; pitch?: number; w?: number; t?: number; tilt?: number }
-interface SmileOpts { pitch?: number; w?: number; depth?: number; color?: string; r?: number; open?: boolean; skew?: number }
+export interface ArmOpts { y?: number; x?: number; cuff?: THREE.Material; bell?: string; r?: number; up?: number; fore?: number; joint?: THREE.Material; hs?: number }
+export interface EyeOpts { yaw?: number; pitch?: number; r?: number; iris?: string; lid?: THREE.Material; sink?: number; tilt?: number }
+export interface BrowOpts { yaw?: number; pitch?: number; w?: number; t?: number; tilt?: number }
+export interface SmileOpts { pitch?: number; w?: number; depth?: number; color?: string; r?: number; open?: boolean; skew?: number }
+
+/** Peças comuns que os corpos usam para montar esqueleto, rosto e roupa. */
+export interface Parts {
+  rig(headY?: number): Rig;
+  legs(p: Rig, pants: THREE.Material, shoe: THREE.Material, sole?: string, knee?: THREE.Material): void;
+  arms(p: Rig, sleeve: THREE.Material, hand: THREE.Material, o?: ArmOpts): void;
+  eyes(p: Rig, R: number, o?: EyeOpts): void;
+  brows(p: Rig, R: number, color: string, o?: BrowOpts): void;
+  smile(p: Rig, R: number, o?: SmileOpts): void;
+  mouthAt(p: Rig, R: number, yaw: number, pitch: number, out: number, size: number, color: string, sy: number): void;
+  blush(p: Rig, R: number, yaw?: number, pitch?: number): void;
+  finish(p: Rig): Rig;
+}
 
 export function createBuilder(k: Kit) {
   const { M, glow, add, mesh, stick, onHead, sph, cap, cyl, cone, tor, lathe, tube, rbox, starGeo, shaped, SEG, bake, tex } = k;
@@ -127,9 +141,9 @@ export function createBuilder(k: Kit) {
       const g = new THREE.Group();
       stick(p.head, R, yaw * s, pitch, -r * sink, g, tilt * s);
       add(g, sph(r), M.gloss('#fbfbff'), [0, 0, 0], [1, 1.1, 0.8]);
-      add(g, sph(r * 0.62, 20, 14), M.gloss(iris), [0, -r * 0.04, r * 0.48], [1, 1.1, 0.45]);
-      add(g, sph(r * 0.32, 16, 12), M.gloss('#05060c'), [0, -r * 0.04, r * 0.64], [1, 1.1, 0.4]);
-      add(g, sph(r * 0.14, 10, 8), glow('#ffffff', 2.2), [-r * 0.24, r * 0.3, r * 0.76]);
+      add(g, sph(r * 0.62, 20, 14), M.gloss(iris), [0, -r * 0.04, r * 0.57], [1, 1.1, 0.45]);
+      add(g, sph(r * 0.32, 16, 12), M.gloss('#05060c'), [0, -r * 0.04, r * 0.75], [1, 1.1, 0.4]);
+      add(g, sph(r * 0.14, 10, 8), glow('#ffffff', 2.2), [-r * 0.24, r * 0.3, r * 0.84]);
       if (lid) {
         const l = add(g, new THREE.SphereGeometry(r * 1.08, 24, 12, 0, PI * 2, 0, PI / 2), lid, [0, 0, 0], [1, 1.1, 0.86], null, true);
         l.userData.open = -0.85;
@@ -176,7 +190,7 @@ export function createBuilder(k: Kit) {
   }
 
   /* ================= os corpos ================= */
-  function agente(coatColor = '#4a3bc4', provisorio = false): Rig {
+  function agente(coatColor = '#4a3bc4'): Rig {
     const p = rig(1.0);
     const coat = M.cloth(coatColor);
     const shade = new THREE.Color(coatColor).multiplyScalar(0.78).getStyle();
@@ -205,11 +219,6 @@ export function createBuilder(k: Kit) {
     stick(H, R, 0, -0.08, -0.015, mesh(sph(0.055), skin, [1, 0.9, 1]));
     smile(p, R, { w: 0.13, depth: 0.03, pitch: -0.36, skew: 0.05 });
     brows(p, R, '#2a1a14', { pitch: 0.3, yaw: 0.3, tilt: -0.2 });
-    if (provisorio) {
-      // Sem óculos nem chapéu: olhos simples e um crachá na cor do jogador.
-      eyes(p, R, { r: 0.065, iris: '#2a1a14', lid: skin, yaw: 0.3, pitch: 0.06 });
-      return finish(p);
-    }
     const lens = M.gloss('#0b0f26');
     for (const s of [-1, 1]) stick(H, R, 0.3 * s, 0.06, 0.01, mesh(rbox(0.15, 0.095, 0.035, 0.03), lens));
     stick(H, R, 0, 0.08, 0.025, mesh(cyl(0.008, 0.008, 0.07, 8), M.metal('#c9c9d6'), null), PI / 2);
@@ -478,8 +487,10 @@ export function createBuilder(k: Kit) {
     return finish(p);
   }
 
-  /** Monta o boneco de um corpo. `color` pinta o provisório. */
-  function build(body: BodyKind, color: string): Rig {
+  const more = createMoreBodies(k, { rig, legs, arms, eyes, brows, smile, mouthAt, blush, finish });
+
+  /** Monta o boneco de um corpo. */
+  function build(body: BodyKind): Rig {
     switch (body) {
       case 'agente': return agente();
       case 'zorg': return zorg();
@@ -488,7 +499,7 @@ export function createBuilder(k: Kit) {
       case 'arcano': return arcano();
       case 'kitsune': return kitsune();
       case 'k7': return k7();
-      case 'provisorio': return agente(color, true);
+      default: return more[body]();
     }
   }
 

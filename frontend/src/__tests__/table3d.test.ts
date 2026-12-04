@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AVATAR_IDS } from '@kaizze/shared';
 import { seatOrder, seatPositions } from '@/components/game/table3d/layout';
-import { BODY_FOR, READY_BODIES } from '@/components/game/table3d/avatars3d';
+import { BODY_FOR } from '@/components/game/table3d/avatars3d';
 import { hasWebGL } from '@/lib/webgl';
 import { storage } from '@/lib/storage';
 
@@ -49,14 +49,18 @@ describe('mesa 3D: avatares', () => {
     expect(BODY_FOR.agente).toBe('agente');
   });
 
-  it('os corpos prontos são os do protótipo aprovado', () => {
+  it('os corpos do protótipo aprovado continuam nos mesmos avatares', () => {
     expect(BODY_FOR['et-verde']).toBe('zorg');
     expect(BODY_FOR['neve-cartola']).toBe('floco');
     expect(BODY_FOR.cavaleira).toBe('cavaleira');
     expect(BODY_FOR.mago).toBe('arcano');
     expect(BODY_FOR.raposa).toBe('kitsune');
     expect(BODY_FOR.robo).toBe('k7');
-    expect(READY_BODIES.size).toBe(7);
+  });
+
+  it('cada avatar tem um boneco próprio, sem boneco provisório', () => {
+    const bodies = [...AVATAR_IDS, 'agente' as const].map((id) => BODY_FOR[id]);
+    expect(new Set(bodies).size).toBe(AVATAR_IDS.length + 1);
   });
 });
 

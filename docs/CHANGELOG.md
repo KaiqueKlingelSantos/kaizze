@@ -1,5 +1,14 @@
 # Mudanças
 
+## 04/12/2026 — Mesa 3D: elenco completo
+
+- Os 12 avatares que ainda apareciam como boneco provisório ganharam boneco 3D
+  próprio, nas cores e traços do retrato 2D: Olhudo, Tentáculo, Cosmonauta,
+  Trino, Nevasca, Gravetinho, Sombra, Grom, Lyra, Capitã Vela, Morgana Lua e
+  Kenji. Agora todos os 18 avatares têm boneco 3D.
+- Corrigido: as pupilas ficavam escondidas dentro do branco do olho (Mago,
+  Raposa e os bonecos novos).
+
 ## 04/12/2026 — Auditoria de qualidade
 
 ### Corrigido

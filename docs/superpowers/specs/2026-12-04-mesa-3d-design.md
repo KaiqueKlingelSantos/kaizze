@@ -40,7 +40,7 @@ Trocar a mesa 2D da investigação por uma sala 3D no estilo "bar de mentirosos"
 ## Entregas (cada uma com OK antes do push)
 
 1. **Mesa 3D beta**: opção "Mesa 3D (beta)" acima da mesa, desligada por padrão, guardada no navegador; só aparece se o aparelho tem WebGL. Sala e cadeiras do protótipo, 7 bonecos prontos (Agente, ET verde, Boneco de neve de cartola, Cavaleira, Mago, Raposa, Robô) e um boneco provisório na cor do jogador para os outros 11. Etiquetas de nome, anotações e escolha de alvo como botões HTML sobre a cena (acessíveis por teclado). Reações em emoji atuais aparecem sobre a etiqueta. Câmeras e qualidade (Alta/Leve) num menu da mesa.
-2. **Os 11 avatares restantes** em 3D.
+2. **Os avatares restantes** em 3D. Eram 12, não 11: o Agente é o sétimo boneco do protótipo, mas não é um avatar escolhível. Feito em `engine/bodies.ts`, sem boneco provisório.
 3. **Gestos e olhar pelo servidor**: evento novo `game:gesture` (alvo validado na sala, limite de frequência) e `game:gaze` (só yaw/pitch, ~8/s, limitado no servidor). Os emojis continuam funcionando. Na mesa 2D o gesto aparece como figurinha.
 4. **3D por padrão** com volta automática para 2D (sem WebGL, fps baixo, `prefers-reduced-motion`), troca manual nos Ajustes, testes ponta a ponta.
 

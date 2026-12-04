@@ -182,7 +182,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
     const pos = seatPositions(input.length, portrait);
     input.forEach((inp, i) => {
       const { x, z, face } = pos[i]!;
-      const rig = builder.build(inp.body, inp.color);
+      const rig = builder.build(inp.body);
       seatGroup.add(rig.root);
       const card = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.225), k.mat('#ffffff', { map: k.tex.card(), roughness: 0.5 }));
       card.position.set(x * 0.62, TABLE_Y + 0.038, z * 0.6);

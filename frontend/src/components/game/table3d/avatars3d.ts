@@ -1,28 +1,41 @@
 import type { AvatarId } from '@kaizze/shared';
 
-/** Corpos 3D desenhados. "provisorio" é o boneco na cor do jogador até o avatar ganhar o seu. */
-export type BodyKind = 'agente' | 'zorg' | 'floco' | 'cavaleira' | 'arcano' | 'kitsune' | 'k7' | 'provisorio';
+/** Corpos desenhados depois do protótipo (um por avatar que ainda não tinha o seu). */
+export type ExtraBody =
+  | 'olhudo'
+  | 'tentaculo'
+  | 'cosmonauta'
+  | 'trino'
+  | 'nevasca'
+  | 'gravetinho'
+  | 'sombra'
+  | 'grom'
+  | 'lyra'
+  | 'vela'
+  | 'morgana'
+  | 'kenji';
+
+/** Corpos 3D: os sete do protótipo aprovado e os do resto do elenco. */
+export type BodyKind = 'agente' | 'zorg' | 'floco' | 'cavaleira' | 'arcano' | 'kitsune' | 'k7' | ExtraBody;
 
 export const BODY_FOR: Record<AvatarId | 'agente', BodyKind> = {
   agente: 'agente',
   'et-verde': 'zorg',
-  'et-ciclope': 'provisorio',
-  'et-polvo': 'provisorio',
-  'et-astronauta': 'provisorio',
-  'et-tres-olhos': 'provisorio',
+  'et-ciclope': 'olhudo',
+  'et-polvo': 'tentaculo',
+  'et-astronauta': 'cosmonauta',
+  'et-tres-olhos': 'trino',
   'neve-cartola': 'floco',
-  'neve-gorro': 'provisorio',
-  'neve-galhos': 'provisorio',
+  'neve-gorro': 'nevasca',
+  'neve-galhos': 'gravetinho',
   cavaleira: 'cavaleira',
   mago: 'arcano',
   raposa: 'kitsune',
-  ninja: 'provisorio',
-  orc: 'provisorio',
-  elfa: 'provisorio',
+  ninja: 'sombra',
+  orc: 'grom',
+  elfa: 'lyra',
   robo: 'k7',
-  pirata: 'provisorio',
-  bruxa: 'provisorio',
-  samurai: 'provisorio',
+  pirata: 'vela',
+  bruxa: 'morgana',
+  samurai: 'kenji',
 };
-
-export const READY_BODIES: ReadonlySet<BodyKind> = new Set(Object.values(BODY_FOR).filter((b) => b !== 'provisorio'));
