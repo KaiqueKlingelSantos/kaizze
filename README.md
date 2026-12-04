@@ -262,3 +262,6 @@ HTTPS é fornecido automaticamente pelas plataformas; o Socket.IO usa `wss://` s
 - [docs/SECURITY.md](docs/SECURITY.md) — modelo de ameaças e proteções
 - [docs/DEPLOY.md](docs/DEPLOY.md) — implantação passo a passo
 - [docs/OPERATIONS.md](docs/OPERATIONS.md) — monitoramento, backup, deploy após o CI e solução de problemas
+- [docs/TESTING.md](docs/TESTING.md) — como rodar e escrever os testes
+- [docs/QA_REPORT.md](docs/QA_REPORT.md) — auditoria de qualidade (falhas em [BUGS.md](docs/BUGS.md), segurança em [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md))
+- [docs/CHANGELOG.md](docs/CHANGELOG.md) — mudanças por data

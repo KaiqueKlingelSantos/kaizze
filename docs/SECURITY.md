@@ -40,7 +40,7 @@ Testes que garantem isso:
 | Alvo | Limite |
 | --- | --- |
 | Ações de jogo (por socket) | rajada 12, recarga 4/s |
-| Entrar/criar/retomar sala (por socket) | rajada 6, recarga 0,2/s |
+| Entrar/criar/retomar sala (por socket) | rajada 6, recarga 0,2/s; um pedido por vez (KZ-001) |
 | Chat (por socket) | rajada 5, recarga 0,5/s; máx. 240 caracteres |
 | Conexões por IP | 20 (configurável) |
 | API REST | 120 req/min por IP; criação de perfil 20/h |
@@ -56,7 +56,7 @@ Testes que garantem isso:
 ## HTTP
 
 - Helmet (CSP padrão, `nosniff`, HSTS etc.), `x-powered-by` desativado.
-- CORS e Socket.IO limitados a `CORS_ORIGINS`.
+- CORS e Socket.IO limitados a `CORS_ORIGINS`. O CORS sozinho não protege o WebSocket; por isso o Socket.IO também confere o cabeçalho `Origin` no `allowRequest` (pedidos de outro site recebem 403). Ver `docs/SECURITY_AUDIT.md`, KZ-004.
 - Logs com redação de `authorization`, cookies e tokens.
 - `TRUST_PROXY` configurável para obter o IP real atrás de proxies sem permitir falsificação de `X-Forwarded-For` quando não há proxy.
 

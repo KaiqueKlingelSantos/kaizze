@@ -1,0 +1,63 @@
+# Testes
+
+## Comandos
+
+```bash
+npm run check            # tipos + lint + testes automáticos (o mesmo que o CI roda primeiro)
+npm test                 # testes automáticos dos 3 pacotes
+npm run test:e2e         # ponta a ponta no navegador (precisa do servidor e do site rodando)
+```
+
+Os testes com banco real só rodam quando `TEST_DATABASE_URL` existe (o CI define):
+
+```bash
+TEST_DATABASE_URL=postgresql://kaizze:kaizze@localhost:5432/kaizze npm test -w backend
+```
+
+Para os testes ponta a ponta, suba servidor e site como o CI faz:
+
+```bash
+npm run build --workspace @kaizze/backend
+VITE_SERVER_URL=http://localhost:4000 npm run build --workspace @kaizze/frontend
+NODE_ENV=production PORT=4000 CORS_ORIGINS=http://localhost:4173 MAX_CONNECTIONS_PER_IP=200 node backend/dist/index.js &
+npx --workspace @kaizze/frontend vite preview --port 4173 --strictPort &
+APP_URL=http://localhost:4173 npm run test:e2e
+```
+
+`CORS_ORIGINS` precisa ser exatamente o endereço do site: desde o KZ-004 o
+servidor recusa conexões em tempo real de outras origens.
+
+## O que existe
+
+| Camada | Ferramenta | Onde | Quantidade (04/12/2026) |
+| --- | --- | --- | --- |
+| Regras compartilhadas, validação, moderação | Vitest | `shared/src/shared.test.ts` | 22 |
+| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 122 (116 sem banco) |
+| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 89 |
+| Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 3 roteiros |
+
+### Testes do servidor por arquivo
+
+- `engine.test.ts`: regras (início, turnos, votação, empate, última chance, placar, modo texto, sorteio equilibrado, volta depois de reinício).
+- `socket.integration.test.ts`: salas, permissões, partida completa com 5 jogadores e auditoria de sigilo, reconexão, sessão.
+- `entry-safety.integration.test.ts`: queda durante a entrada e pedidos simultâneos (KZ-001, KZ-002).
+- `transport.integration.test.ts`: polling sem WebSocket, origem da conexão, aviso de sala encerrada (KZ-004, KZ-005, KZ-009).
+- `restart.integration.test.ts`: o servidor reinicia no meio da partida e no meio da votação (KZ-003).
+- `join-race.integration.test.ts`: duas pessoas disputando a última vaga ou o mesmo apelido.
+- `persistence.integration.test.ts`: perfis, histórico, LGPD e código de recuperação com PostgreSQL.
+- `cosmetics`, `http`, `health`, `ip-limit`, `clientIp`, `rateLimiter`: partes menores.
+
+### Ponta a ponta (`scripts/`)
+
+- `e2e.mjs`: partida completa com 5 navegadores (um com tela de celular), resultado, card, nova partida e recarregar a página.
+- `e2e-modes.mjs`: modo texto, locais da sala, Campeão secreto e acessibilidade (axe, 0 problemas graves).
+- `e2e-lol.mjs`: League of Legends nos dois modos.
+
+Os três rodam no CI desde o KZ-008.
+
+## Regras para testes novos
+
+- Falha corrigida ganha primeiro um teste que reproduz o problema e falha; só depois vem a correção.
+- Um teste que depende de tempo usa `FakeClock` (`backend/test/helpers.ts`), não espera de verdade.
+- Corridas e quedas são simuladas com um repositório de perfis lento (veja `entry-safety.integration.test.ts`).
+- Nada de testes contra produção: sempre servidor local.
