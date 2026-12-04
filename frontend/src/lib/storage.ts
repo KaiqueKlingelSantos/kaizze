@@ -65,6 +65,11 @@ export const storage = {
     get: () => read('kaizze.table3d', (v): v is boolean => typeof v === 'boolean') ?? false,
     set: (v: boolean) => write('kaizze.table3d', v),
   },
+  /** Personagens em 3D na escolha e na sala de espera (ligado por padrão). */
+  stage3d: {
+    get: () => read('kaizze.stage3d', (v): v is boolean => typeof v === 'boolean') ?? true,
+    set: (v: boolean) => write('kaizze.stage3d', v),
+  },
   /** Câmera e qualidade da mesa 3D. */
   table3dView: {
     get: (): { cam: 'top' | 'pov'; q: 'alta' | 'leve' | null } => {
