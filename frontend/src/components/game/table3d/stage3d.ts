@@ -33,13 +33,26 @@ export function stage3dEnv(): StageEnv {
   };
 }
 
-/** Largura abaixo da qual a fila vira duas fileiras. */
-const NARROW = 520;
+/** Espaço mínimo de cada boneco na fila, para o nome caber embaixo dele. */
+const MIN_PX = 72;
 const GAP = 1.0;
 const BACK_Z = -0.9;
 
+/** Uma fileira quando todos cabem com folga para o nome; senão duas. */
 export function lineupCols(widthPx: number, n: number): number {
-  return widthPx >= NARROW ? n : Math.ceil(n / 2);
+  return widthPx / Math.max(1, n) >= MIN_PX ? n : Math.ceil(n / 2);
+}
+
+/**
+ * Quantas colunas e quantas vagas cabem. Com uma fileira, as vagas entram nela;
+ * se os jogadores já precisam de duas, as vagas só ocupam o que sobrar nessas duas.
+ */
+export function lineupFit(widthPx: number, players: number, open: number): { cols: number; open: number; rows: 1 | 2 } {
+  const all = lineupCols(widthPx, players + open);
+  if (all >= players + open) return { cols: all, open, rows: 1 };
+  const cols = lineupCols(widthPx, players);
+  const rows = cols < players ? 2 : 1;
+  return { cols, open: Math.max(0, Math.min(open, rows * cols - players)), rows };
 }
 
 /** Posições na fila: a da frente com `cols` bonecos, o resto atrás. Cada fileira centrada. */

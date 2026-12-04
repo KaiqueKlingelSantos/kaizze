@@ -6,8 +6,8 @@ import type { Table3DProps } from './Table3D';
 /** Carregado sob demanda: o three.js só baixa quando a mesa 3D abre. */
 const Table3D = lazy(() => import('./Table3D'));
 
-/** Se o 3D quebrar, volta para a mesa 2D e avisa quem chamou. */
-class Fallback3D extends Component<{ children: ReactNode; fallback: ReactNode; onFail: () => void }, { failed: boolean }> {
+/** Se o 3D quebrar, volta para o 2D, registra o erro e avisa quem chamou. */
+export class Fallback3D extends Component<{ children: ReactNode; fallback: ReactNode; onFail: () => void; where?: string }, { failed: boolean }> {
   override state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -15,7 +15,7 @@ class Fallback3D extends Component<{ children: ReactNode; fallback: ReactNode; o
   }
 
   override componentDidCatch(error: unknown) {
-    void import('@/lib/errorReporter').then((m) => m.reportError(error, 'mesa-3d'));
+    void import('@/lib/errorReporter').then((m) => m.reportError(error, this.props.where ?? 'mesa-3d'));
     this.props.onFail();
   }
 

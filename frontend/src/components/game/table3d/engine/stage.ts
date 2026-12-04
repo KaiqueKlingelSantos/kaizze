@@ -34,6 +34,8 @@ interface Actor {
   fig: Figure;
   rig: Rig;
   shadow: THREE.Mesh | null;
+  /** Posição na fila antes de espalhar (ver `spread`). */
+  bx: number;
   x: number;
   y: number;
   z: number;
@@ -46,8 +48,17 @@ interface Actor {
 
 const FPS = 30;
 const POP = 0.45;
-/** Quanto a fileira de trás fica acima da da frente. */
-const BACK_RISE = 0.75;
+/** Altura de um boneco com chapéu. */
+const FIG_TOP = LEG + 1.9;
+/**
+ * Fileira de trás num degrau: os pés ficam acima da cabeça (e da coroa) de quem
+ * está na frente, com espaço para o nome embaixo dos pés. Assim ninguém tampa ninguém.
+ */
+const BACK_RISE = FIG_TOP + 0.75;
+/** Espaço sob os pés para o nome e o título. */
+const BELOW = 0.8;
+/** Quanto a fila pode se espalhar para os lados quando sobra largura. */
+const MAX_SPREAD = 1.5;
 const NEWCOMER_LOOK = 1.5;
 
 export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
@@ -77,7 +88,7 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
   let actors: Actor[] = [];
   let figures: Figure[] = [];
   let slots: THREE.Mesh[] = [];
-  let slotPos: { x: number; y: number; z: number }[] = [];
+  let slotPos: { bx: number; x: number; y: number; z: number }[] = [];
   let cols = 1;
   let open = 0;
   let newcomer: { id: string; at: number } | null = null;
@@ -99,7 +110,7 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
       scene.add(shadow);
     }
     for (const a of Object.values(rig.arm)) setArm(a, REST, 1);
-    return { fig, rig, shadow, x: 0, y: 0, z: 0, phase: i * 1.7, blinkAt: 1 + Math.random() * 3, born: 0, yaw: 0 };
+    return { fig, rig, shadow, bx: 0, x: 0, y: 0, z: 0, phase: i * 1.7, blinkAt: 1 + Math.random() * 3, born: 0, yaw: 0 };
   }
 
   function dropActor(a: Actor) {
@@ -114,10 +125,9 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
     const pos = lineupPositions(Math.max(1, total), cols);
     shown.forEach((a, i) => {
       const p = pos[i] ?? { x: 0, z: 0, row: 0 };
-      a.x = p.x;
+      a.bx = a.x = p.x;
       a.z = p.z;
       a.y = p.row ? BACK_RISE : 0;
-      if (a.shadow) a.shadow.position.set(a.x, a.y + 0.005, a.z);
     });
     slots.forEach((m) => scene.remove(m));
     slots = [];
@@ -131,10 +141,21 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
         m.position.set(p.x, y + 0.006, p.z);
         scene.add(m);
         slots.push(m);
-        slotPos.push({ x: p.x, y, z: p.z });
+        slotPos.push({ bx: p.x, x: p.x, y, z: p.z });
       }
     }
     frame3d();
+  }
+
+  function applySpread(f: number) {
+    for (const a of actors) {
+      a.x = a.bx * f;
+      if (a.shadow) a.shadow.position.set(a.x, a.y + 0.005, a.z);
+    }
+    slotPos.forEach((p, i) => {
+      p.x = p.bx * f;
+      slots[i]?.position.set(p.x, p.y + 0.006, p.z);
+    });
   }
 
   /** Enquadra a cena inteira de frente, com folga para chapéus e etiquetas. */
@@ -150,18 +171,21 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
     const total = actors.length + open;
     const front = Math.max(1, Math.min(cols, total));
     const back = total > front;
-    const width = (front - 1) * 1.0 + 1.25;
-    const top = LEG + 1.9 + (back ? BACK_RISE : 0);
-    // Folga embaixo para o nome, que fica sob os pés como na fila 2D.
-    const below = 0.5;
-    const height = top + 0.15 + below;
+    const top = FIG_TOP + (back ? BACK_RISE : 0);
+    const height = top + 0.15 + BELOW;
     cam.fov = 30;
     const vf = (cam.fov * PI) / 360;
     const hf = Math.atan(Math.tan(vf) * aspect);
+    // Quando a altura é que limita o quadro, sobra largura: a fila se espalha
+    // (até MAX_SPREAD) para os nomes caberem embaixo de cada boneco.
+    const room = 2 * (height / 2 / Math.tan(vf)) * Math.tan(hf);
+    const spread = front > 1 ? THREE.MathUtils.clamp((room - 1.25) / (front - 1), 1, MAX_SPREAD) : 1;
+    applySpread(spread);
+    const width = (front - 1) * spread + 1.25;
     const dist = Math.max(width / 2 / Math.tan(hf), height / 2 / Math.tan(vf)) + 0.9;
-    const cy = height / 2 - below;
-    cam.position.set(0, cy + (back ? 0.9 : 0.35), dist + (back ? -0.45 : 0));
-    cam.lookAt(0, cy, back ? -0.45 : 0);
+    const cy = height / 2 - BELOW;
+    cam.position.set(0, cy + 0.3, dist);
+    cam.lookAt(0, cy, 0);
     cam.updateProjectionMatrix();
   }
 

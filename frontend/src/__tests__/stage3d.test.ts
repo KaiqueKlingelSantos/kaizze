@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffFigures, lineupCols, lineupPositions, stage3dEnabled, type Figure } from '@/components/game/table3d/stage3d';
+import { diffFigures, lineupCols, lineupFit, lineupPositions, stage3dEnabled, type Figure } from '@/components/game/table3d/stage3d';
 import { storage } from '@/lib/storage';
 
 describe('palco 3D: quando aparece', () => {
@@ -34,6 +34,23 @@ describe('palco 3D: fila da sala', () => {
     expect(lineupCols(800, 8)).toBe(8);
     expect(lineupCols(360, 8)).toBe(4);
     expect(lineupCols(360, 1)).toBe(1);
+  });
+
+  it('colunas: cada boneco tem espaço para o nome (uns 72 px); poucos cabem numa fileira mesmo no celular', () => {
+    expect(lineupCols(300, 4)).toBe(4);
+    expect(lineupCols(300, 2)).toBe(2);
+    expect(lineupCols(300, 5)).toBe(3);
+    expect(lineupCols(700, 10)).toBe(5);
+    expect(lineupCols(1100, 10)).toBe(10);
+  });
+});
+
+describe('palco 3D: vagas abertas na fila', () => {
+  it('numa fileira as vagas entram nela; com duas, só ocupam o que sobrar', () => {
+    expect(lineupFit(1100, 6, 4)).toEqual({ cols: 10, open: 4, rows: 1 });
+    expect(lineupFit(300, 3, 4)).toEqual({ cols: 3, open: 0, rows: 1 });
+    expect(lineupFit(300, 5, 4)).toEqual({ cols: 3, open: 1, rows: 2 });
+    expect(lineupFit(300, 10, 0)).toEqual({ cols: 5, open: 0, rows: 2 });
   });
 });
 

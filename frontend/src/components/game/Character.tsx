@@ -147,11 +147,9 @@ export function Character({
         </motion.div>
       </div>
       {label && (
-        // Placa de identificação: faixa na cor do jogador.
-        <div className="mt-2 flex max-w-[132px] items-stretch overflow-hidden rounded-[3px] bg-ink-800 text-fg ring-1 ring-[var(--line-strong)] shadow-[0_2px_0_rgb(6_10_28/0.45)]">
-          {playerColor && <span aria-hidden className="w-1.5 shrink-0" style={{ background: playerColor }} />}
-          <span className="truncate px-2 py-0.5 text-center text-[13px] font-bold">{label}</span>
-        </div>
+        <NamePlate color={playerColor} className="mt-2">
+          {label}
+        </NamePlate>
       )}
       {sublabel && <div className="mt-1 text-[13px] font-semibold text-fg-muted">{sublabel}</div>}
     </Tag>
@@ -201,5 +199,21 @@ export function Bubble({
     >
       {children}
     </span>
+  );
+}
+
+/** Placa de identificação: faixa na cor do jogador. `fluid` encolhe até a largura de quem a contém. */
+export function NamePlate({ color, fluid, className, children }: { color?: string; fluid?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        'flex items-stretch overflow-hidden rounded-[3px] bg-ink-800 text-fg ring-1 ring-[var(--line-strong)] shadow-[0_2px_0_rgb(6_10_28/0.45)]',
+        fluid ? 'max-w-full' : 'max-w-[132px]',
+        className,
+      )}
+    >
+      {color && <span aria-hidden className="w-1.5 shrink-0" style={{ background: color }} />}
+      <span className="truncate px-2 py-0.5 text-center text-[13px] font-bold">{children}</span>
+    </div>
   );
 }

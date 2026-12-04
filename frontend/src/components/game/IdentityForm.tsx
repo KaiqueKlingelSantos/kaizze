@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AVATAR_IDS, LIMITS, nicknameSchema, type AvatarId } from '@kaizze/shared';
 import { Avatar, avatarGroup, avatarName } from '@/components/brand/Avatar';
@@ -5,6 +6,8 @@ import { Field } from '@/components/ui/primitives';
 import { sfx } from '@/lib/sfx';
 import { cn } from '@/lib/cn';
 import { PLAYER_COLORS } from '@/lib/playerColor';
+import { BODY_FOR } from './table3d/avatars3d';
+import { Stage3DSlot, Stage3DToggle, useStage3d } from './table3d/Stage3DSlot';
 
 interface Props {
   nickname: string;
@@ -47,6 +50,28 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
     sfx.select();
     onAvatar(id);
   };
+  const s3d = useStage3d();
+  // Se o 3D falhar aqui, esta tela fica no 2D até recarregar (a preferência não muda).
+  const [failed, setFailed] = useState(false);
+  const show3d = s3d.on && !failed;
+
+  const portrait = (
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.div
+        key={avatar}
+        initial={{ scale: 0.4, rotate: -14, y: 30, opacity: 0 }}
+        animate={{ scale: 1, rotate: 0, y: 0, opacity: 1 }}
+        exit={{ scale: 0.6, rotate: 12, y: -10, opacity: 0, transition: { duration: 0.15 } }}
+        transition={{ type: 'spring', stiffness: 420, damping: 16 }}
+        className="relative"
+      >
+        <Burst />
+        <div className="kz-idle">
+          <Avatar id={avatar} size={104} />
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
 
   return (
     <div className="space-y-6">
@@ -68,23 +93,20 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
         {/* Palco: o personagem escolhido, grande e animado */}
         {/* Palco de ficha policial: régua de altura atrás do retrato */}
         <div className="relative mb-4 flex items-center gap-5 overflow-hidden rounded-[var(--radius-card)] bg-ink-800 px-5 py-4 ring-1 ring-paper/10">
+          <Stage3DToggle available={s3d.available && !failed} on={s3d.on} onChange={s3d.setOn} className="absolute left-2 top-2 z-10" />
           <div aria-hidden className="absolute inset-y-0 left-0 w-[150px] bg-[repeating-linear-gradient(180deg,rgb(237_240_251/0.16)_0_1px,transparent_1px_14px)]" />
           <div className="relative grid size-[104px] shrink-0 place-items-center">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={avatar}
-                initial={{ scale: 0.4, rotate: -14, y: 30, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, y: 0, opacity: 1 }}
-                exit={{ scale: 0.6, rotate: 12, y: -10, opacity: 0, transition: { duration: 0.15 } }}
-                transition={{ type: 'spring', stiffness: 420, damping: 16 }}
-                className="relative"
-              >
-                <Burst />
-                <div className="kz-idle">
-                  <Avatar id={avatar} size={104} />
-                </div>
-              </motion.div>
-            </AnimatePresence>
+            {show3d ? (
+              <Stage3DSlot
+                mode="bust"
+                figures={[{ id: 'eu', body: BODY_FOR[avatar], away: false }]}
+                fallback={portrait}
+                onFail={() => setFailed(true)}
+                className="absolute left-1/2 top-1/2 size-[124px] -translate-x-1/2 -translate-y-1/2"
+              />
+            ) : (
+              portrait
+            )}
           </div>
           <div className="relative min-w-0">
             <AnimatePresence mode="wait" initial={false}>
