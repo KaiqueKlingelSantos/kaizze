@@ -59,6 +59,8 @@ const MAX_ROOM_AGE_MS = 12 * 60 * 60_000;
 const FLUSH_DELAY_MS = 1500;
 /** Depois disso fora do ar, a sala não volta (o grupo já se dispersou). */
 const RESTORE_MAX_AGE_MS = 30 * 60_000;
+/** Depois de um reinício, quanto tempo a votação e a revelação esperam o grupo reconectar. */
+const RESTORE_HOLD_MS = 20_000;
 
 /**
  * Gerencia o ciclo de vida das salas: criação, entrada, reconexão,
@@ -69,6 +71,7 @@ export class RoomManager {
   private readonly rooms = new Map<string, Room>();
   private readonly deadlineTimers = new Map<string, NodeJS.Timeout>();
   private readonly disconnectTimers = new Map<string, NodeJS.Timeout>();
+  private readonly holdTimers = new Set<NodeJS.Timeout>();
   private sweeper: NodeJS.Timeout | null = null;
   private readonly dirty = new Set<string>();
   private flushTimer: NodeJS.Timeout | null = null;
@@ -89,6 +92,8 @@ export class RoomManager {
     this.flushTimer = null;
     for (const t of this.deadlineTimers.values()) clearTimeout(t);
     for (const t of this.disconnectTimers.values()) clearTimeout(t);
+    for (const t of this.holdTimers) clearTimeout(t);
+    this.holdTimers.clear();
     this.deadlineTimers.clear();
     this.disconnectTimers.clear();
     await this.flush(true);
@@ -165,6 +170,17 @@ export class RoomManager {
       p.disconnectedAt = now;
       this.startGrace(room, p.id, RECONNECT_GRACE_MS.match);
     }
+    // Espera o grupo voltar antes de fechar votação ou revelação por conexão;
+    // passado esse tempo, quem não voltou deixa de segurar a partida.
+    room.holdUntil = now + RESTORE_HOLD_MS;
+    const hold = setTimeout(() => {
+      this.holdTimers.delete(hold);
+      if (this.rooms.get(code) !== room) return;
+      room.holdUntil = null;
+      this.apply(room, this.deps.engine.onConnectionChange(room));
+    }, RESTORE_HOLD_MS);
+    hold.unref();
+    this.holdTimers.add(hold);
     this.rooms.set(code, room);
     this.deps.logger.info({ room: code, downtimeMs: now - data.savedAt }, 'sala restaurada após reinício');
     this.systemMessage(room, 'O servidor reiniciou e a sala foi restaurada. A partida continua de onde parou.');

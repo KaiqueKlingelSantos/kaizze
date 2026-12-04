@@ -231,6 +231,49 @@ describe('votação', () => {
   });
 });
 
+describe('volta depois de um reinício (KZ-003)', () => {
+  /** Partida em votação com 1 de 4 votos; o servidor reinicia e todos voltam desconectados. */
+  function restartedDuringVote() {
+    const ctx = setupRoom(4);
+    ctx.engine.updateSettings(ctx.room, ctx.room.hostId, { spyLastChance: false });
+    const m = startInvestigation(ctx);
+    const spy = [...m.spyIds][0]!;
+    const innocents = ctx.ids.filter((id) => id !== spy);
+    ctx.engine.callVote(ctx.room, innocents[0]!);
+    ctx.engine.vote(ctx.room, innocents[0]!, innocents[1]!);
+    for (const p of ctx.room.players.values()) p.connected = false;
+    ctx.room.holdUntil = ctx.clock.now() + 20_000;
+    return { ...ctx, m, voter: innocents[0]! };
+  }
+
+  it('o primeiro a voltar não encerra a votação sozinho enquanto o grupo ainda pode voltar', () => {
+    const ctx = restartedDuringVote();
+    ctx.room.players.get(ctx.voter)!.connected = true;
+    ctx.engine.onConnectionChange(ctx.room);
+    expect(ctx.room.phase).toBe('voting');
+    expect(ctx.m.result).toBeNull();
+  });
+
+  it('passado o tempo de espera, quem não voltou deixa de segurar a votação', () => {
+    const ctx = restartedDuringVote();
+    ctx.room.players.get(ctx.voter)!.connected = true;
+    ctx.clock.advance(20_001);
+    ctx.engine.onConnectionChange(ctx.room);
+    expect(ctx.room.phase).toBe('result');
+  });
+
+  it('na revelação, também espera o grupo antes de abrir a investigação', () => {
+    const ctx = setupRoom(3);
+    ctx.engine.startMatch(ctx.room, ctx.room.hostId);
+    ctx.engine.markReady(ctx.room, ctx.ids[0]!);
+    for (const p of ctx.room.players.values()) p.connected = false;
+    ctx.room.holdUntil = ctx.clock.now() + 20_000;
+    ctx.room.players.get(ctx.ids[0]!)!.connected = true;
+    ctx.engine.onConnectionChange(ctx.room);
+    expect(ctx.room.phase).toBe('reveal');
+  });
+});
+
 describe('palpite do espião', () => {
   it('acerto dá vitória ao espião, erro aos investigadores', () => {
     const a = setupRoom(4, 1);

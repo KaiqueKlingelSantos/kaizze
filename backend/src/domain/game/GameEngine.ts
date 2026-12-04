@@ -654,13 +654,24 @@ export class GameEngine {
     return fromId;
   }
 
+  /**
+   * Quem conta para "todos prontos" e "todos votaram": os conectados e, logo
+   * depois de um reinício, também quem ainda está voltando (KZ-003). Sem
+   * isso, o primeiro a reconectar encerrava a votação sozinho.
+   */
+  private counts(room: Room, id: string): boolean {
+    const player = room.players.get(id);
+    if (!player) return false;
+    return player.connected || (room.holdUntil ?? 0) > this.clock.now();
+  }
+
   private allConnectedReady(room: Room, match: Match): boolean {
-    const connected = match.participantIds.filter((id) => room.players.get(id)?.connected);
-    return connected.length > 0 && connected.every((id) => match.readyIds.has(id));
+    const present = match.participantIds.filter((id) => this.counts(room, id));
+    return present.length > 0 && present.every((id) => match.readyIds.has(id));
   }
 
   private allConnectedVoted(room: Room, voting: Voting): boolean {
-    const eligible = voting.voterIds.filter((id) => room.players.get(id)?.connected);
+    const eligible = voting.voterIds.filter((id) => this.counts(room, id));
     return eligible.every((id) => voting.votes.has(id));
   }
 

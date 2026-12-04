@@ -92,4 +92,9 @@ export interface Room {
   draw: DrawMemory;
   createdAt: number;
   lastActivityAt: number;
+  /**
+   * Depois de um reinício do servidor, até quando quem ainda não voltou
+   * continua contando na votação e na revelação (todos voltam desconectados).
+   */
+  holdUntil?: number | null;
 }

@@ -97,6 +97,37 @@ describe('reinício do servidor no meio da partida', () => {
     expect(resumed.state.players.filter((p) => !p.connected)).toHaveLength(2);
   });
 
+  it('reinício no meio da votação: quem volta primeiro não decide a partida sozinho (KZ-003)', async () => {
+    const store = memoryStore();
+    const a = await boot(store);
+    servers.push(a.server);
+    const socks = [await client(a.url), await client(a.url), await client(a.url), await client(a.url)];
+    const created = await send<JoinedPayload>(socks[0]!, 'room:create', { nickname: 'Ana', avatar: 'robo' });
+    const code = created.session.code;
+    const sessions = [created.session];
+    for (const [i, n] of ['Bruno', 'Carla', 'Davi'].entries()) {
+      sessions.push((await send<JoinedPayload>(socks[i + 1]!, 'room:join', { code, nickname: n, avatar: 'raposa' })).session);
+    }
+    await send(socks[0]!, 'room:settings', { spyLastChance: false, voteSeconds: 60 });
+    await send(socks[0]!, 'game:start', {});
+    for (const s of socks) await send(s, 'game:ready', {});
+    await until(() => socks.every((s) => !!s.role));
+    const voterIdx = socks.findIndex((s) => s.role?.role === 'investigator');
+    const victimIdx = socks.findIndex((s, i) => i !== voterIdx && s.role?.role === 'investigator');
+    await send(socks[voterIdx]!, 'game:callVote', {});
+    await send(socks[voterIdx]!, 'game:vote', { targetId: sessions[victimIdx]!.playerId });
+
+    await a.server.close();
+    servers = [];
+    const b = await boot(store);
+    servers.push(b.server);
+    const back = await client(b.url);
+    const resumed = await send<JoinedPayload>(back, 'room:resume', sessions[voterIdx]);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(resumed.state.phase).toBe('voting');
+    expect(b.server.manager.getRoom(code)!.phase).toBe('voting');
+  });
+
   it('sem foto no banco, a sala não existe', async () => {
     const b = await boot(memoryStore());
     servers.push(b.server);
