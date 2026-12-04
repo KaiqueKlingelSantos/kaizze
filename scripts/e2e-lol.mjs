@@ -190,6 +190,7 @@ try {
   step(`turno: ${await oneTurn(ps1)}`);
   await axe(ps1[0].page, 'investigação (LoL)');
   await noSideScroll(mobile1, 'investigação no celular (LoL)');
+  await axe(mobile1, 'investigação no celular (LoL)');
   await mobile1.screenshot({ path: `${OUT}e2e-lol-investigacao-celular.png` });
   for (const p of ps1) await onlyOwnImages(p.page, `investigação (${p.name})`);
 

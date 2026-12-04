@@ -53,7 +53,7 @@ export function RoomHeader({ code, phase }: { code: string; phase: Phase }) {
         <span className="hidden h-7 items-center rounded-[3px] bg-ink-950/70 px-2.5 font-code text-[12.5px] text-fg ring-1 ring-[var(--line-strong)] sm:inline-flex">
           {splitCode(code)}
         </span>
-        <Button size="sm" variant="ghost" icon={<LogOut className="size-3.5" />} onClick={() => setConfirm(true)}>
+        <Button size="sm" variant="ghost" icon={<LogOut className="size-3.5" />} aria-label="Sair da sala" onClick={() => setConfirm(true)}>
           <span className="hidden sm:inline">Sair</span>
         </Button>
       </AppHeader>

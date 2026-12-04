@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useGame } from '@/store/game';
+import { wakeNoticeAllowed } from '@/lib/wakeNotice';
 
 /**
  * Aviso quando a conexão demora: no plano gratuito o servidor dorme sem
@@ -9,6 +11,7 @@ import { useGame } from '@/store/game';
  */
 export function WakeNotice() {
   const connection = useGame((s) => s.connection);
+  const { pathname } = useLocation();
   const [slow, setSlow] = useState(false);
 
   useEffect(() => {
@@ -20,7 +23,7 @@ export function WakeNotice() {
     return () => window.clearTimeout(t);
   }, [connection]);
 
-  const show = slow && connection !== 'online' && connection !== 'idle';
+  const show = wakeNoticeAllowed(pathname) && slow && connection !== 'online' && connection !== 'idle';
   return (
     <AnimatePresence>
       {show && (

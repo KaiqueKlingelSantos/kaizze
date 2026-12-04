@@ -15,6 +15,13 @@ export function lookFrame(pointerX: number, centerX: number, viewportW: number):
   return Math.max(0, Math.min(6, i));
 }
 
+/**
+ * Quanto do boneco fica abaixo da borda de cima da carta (fração da altura dele).
+ * Proporcional, para espiar igual em qualquer tamanho de tela: o investigador vê
+ * chapéu e óculos; no papel de espião ele sobe até os ombros.
+ */
+export const SPY_OFFSET = { investigator: 0.58, spy: 0.4 } as const;
+
 export function SpyPeek({ role, className }: { role: 'investigator' | 'spy'; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(3);
@@ -50,9 +57,9 @@ export function SpyPeek({ role, className }: { role: 'investigator' | 'spy'; cla
       data-out={String(out)}
       className={cn(
         'pointer-events-none aspect-[420/600] select-none transition-transform duration-[550ms] ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none',
-        out ? 'translate-y-0' : 'translate-y-[30%]',
         className,
       )}
+      style={{ transform: `translateY(${SPY_OFFSET[role] * 100}%)` }}
     >
       {SPY_FRAMES.map((src, i) => (
         <img

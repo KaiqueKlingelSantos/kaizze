@@ -90,7 +90,7 @@ function Hero() {
           </div>
           {/* O espião espia por trás da carta e sai quando o papel é de espião */}
           <div className="relative">
-            <SpyPeek role={role} className="absolute bottom-[calc(100%-92px)] right-[2%] z-0 w-[132px] sm:w-[196px]" />
+            <SpyPeek role={role} className="absolute bottom-full right-[2%] z-0 w-[132px] sm:w-[196px]" />
             <CaseCard role={role} location="Hotel fazenda" className="relative z-10" />
           </div>
         </div>

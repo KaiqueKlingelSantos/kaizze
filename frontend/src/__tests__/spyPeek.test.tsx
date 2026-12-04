@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { SPY_FRAMES, SpyPeek, lookFrame } from '@/components/brand/SpyPeek';
+import { SPY_FRAMES, SPY_OFFSET, SpyPeek, lookFrame } from '@/components/brand/SpyPeek';
+import { wakeNoticeAllowed } from '@/lib/wakeNotice';
 import { nextQuestion, TURN_QUESTIONS } from '@/lib/turnQuestions';
 
 describe('espião que olha para o ponteiro', () => {
@@ -52,5 +53,27 @@ describe('pergunta da vez', () => {
     expect(nextQuestion(0, 1)).toBe(1);
     expect(nextQuestion(n - 1, 1)).toBe(0);
     expect(nextQuestion(0, -1)).toBe(n - 1);
+  });
+});
+
+describe('espião na posição de espiar', () => {
+  it('no papel de investigador mostra chapéu e óculos por cima da carta, não só a ponta do chapéu', () => {
+    // a parte visível acima da carta é (1 − deslocamento) da altura do boneco; os óculos ficam em ~31% da altura
+    expect(1 - SPY_OFFSET.investigator).toBeGreaterThanOrEqual(0.38);
+    expect(1 - SPY_OFFSET.investigator).toBeLessThanOrEqual(0.46);
+    expect(SPY_OFFSET.spy).toBeLessThan(SPY_OFFSET.investigator);
+  });
+});
+
+describe('aviso de servidor acordando', () => {
+  it('não cobre a página inicial nem as páginas de texto, que não usam o servidor', () => {
+    expect(wakeNoticeAllowed('/')).toBe(false);
+    expect(wakeNoticeAllowed('/privacidade')).toBe(false);
+    expect(wakeNoticeAllowed('/termos')).toBe(false);
+  });
+  it('aparece onde a pessoa espera o servidor', () => {
+    expect(wakeNoticeAllowed('/jogar')).toBe(true);
+    expect(wakeNoticeAllowed('/sala/ABC234')).toBe(true);
+    expect(wakeNoticeAllowed('/perfil')).toBe(true);
   });
 });
