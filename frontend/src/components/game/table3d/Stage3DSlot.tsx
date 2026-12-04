@@ -33,7 +33,7 @@ export function Stage3DSlot({ fallback, ...props }: Stage3DProps & { fallback: R
   return (
     <Fallback3D fallback={fallback} onFail={props.onFail} where="palco-3d">
       <Suspense fallback={fallback}>
-        <Stage3D {...props} />
+        <Stage3D {...props} placeholder={fallback} />
       </Suspense>
     </Fallback3D>
   );

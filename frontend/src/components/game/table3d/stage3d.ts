@@ -3,7 +3,7 @@
  * onde cada boneco fica na fila e o que muda quando a sala muda.
  * Funções puras (sem three.js), para o 2D decidir sem baixar o 3D.
  */
-import { hasWebGL } from '@/lib/webgl';
+import { hasFastWebGL } from '@/lib/webgl';
 import type { BodyKind } from './avatars3d';
 
 export interface Figure {
@@ -27,7 +27,7 @@ export function stage3dEnv(): StageEnv {
   if (typeof window === 'undefined') return { webgl: false, reducedMotion: false, saveData: false };
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return {
-    webgl: hasWebGL(),
+    webgl: hasFastWebGL(),
     reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     saveData: conn?.saveData === true,
   };

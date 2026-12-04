@@ -25,6 +25,8 @@ export interface Stage {
   setFigures(f: Figure[], cols: number, open?: number): void;
   onFrame(cb: (tags: Record<string, StageTag>) => void): void;
   onContextLost(cb: () => void): void;
+  /** Chamado uma vez, quando os shaders terminam de compilar e o 1º quadro sai. */
+  onReady(cb: () => void): void;
   setActive(on: boolean): void;
   resize(): void;
   dispose(): void;
@@ -61,14 +63,66 @@ const BELOW = 0.8;
 const MAX_SPREAD = 1.5;
 const NEWCOMER_LOOK = 1.5;
 
-export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
+/** O que é caro de montar: contexto WebGL, ambiente, materiais e os shaders já compilados. */
+interface Gfx {
+  canvas: HTMLCanvasElement;
+  renderer: THREE.WebGLRenderer;
+  envTex: THREE.Texture;
+  k: Kit;
+  builder: ReturnType<typeof createBuilder>;
+}
+
+/**
+ * Quanto tempo o palco que saiu de cena fica guardado. Da escolha de personagem
+ * para a sala de espera, o palco novo reaproveita tudo e só monta os bonecos.
+ */
+const KEEP_MS = 60_000;
+let spare: Gfx | null = null;
+let spareTimer = 0;
+
+function destroyGfx(g: Gfx) {
+  g.envTex.dispose();
+  g.k.dispose();
+  g.renderer.dispose();
+  g.renderer.forceContextLoss();
+  g.canvas.remove();
+}
+
+function acquireGfx(): Gfx {
+  if (spare) {
+    window.clearTimeout(spareTimer);
+    const g = spare;
+    spare = null;
+    if (!g.renderer.getContext().isContextLost()) return g;
+    destroyGfx(g);
+  }
   const isTouch = matchMedia('(pointer:coarse)').matches;
-  const k: Kit = createKit(isTouch);
-  const builder = createBuilder(k);
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;user-select:none';
+  const k = createKit(isTouch);
   const renderer = createRenderer(canvas, { alpha: true });
   renderer.shadowMap.enabled = false;
   renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
-  const envTex = makeEnvironment(renderer);
+  return { canvas, renderer, envTex: makeEnvironment(renderer), k, builder: createBuilder(k) };
+}
+
+function releaseGfx(g: Gfx) {
+  g.canvas.remove();
+  if (g.renderer.getContext().isContextLost()) return destroyGfx(g);
+  if (spare) destroyGfx(spare);
+  spare = g;
+  spareTimer = window.setTimeout(() => {
+    if (spare) destroyGfx(spare);
+    spare = null;
+  }, KEEP_MS);
+}
+
+/** Monta o palco dentro de `host` (o canvas é do motor e pode vir de um palco anterior). */
+export function createStage(host: HTMLElement, mode: StageMode): Stage {
+  const gfx = acquireGfx();
+  const { canvas, renderer, envTex, k, builder } = gfx;
+  host.appendChild(canvas);
 
   const scene = new THREE.Scene();
   scene.environment = envTex;
@@ -97,6 +151,20 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
   let last = -1;
   let frameCb: ((tags: Record<string, StageTag>) => void) | null = null;
   let lostCb: (() => void) | null = null;
+  let readyCb: (() => void) | null = null;
+  // Compila os shaders sem travar a página (KHR_parallel_shader_compile); até lá não desenha.
+  let compiled = false;
+  let compiling = false;
+  let announced = false;
+  function compile() {
+    if (compiled || compiling) return;
+    compiling = true;
+    const done = () => {
+      compiled = true;
+      start();
+    };
+    renderer.compileAsync(scene, cam).then(done, done);
+  }
   const clock = new THREE.Clock();
   const tmp = new THREE.Vector3();
 
@@ -200,6 +268,7 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
     raf = 0;
     if (!active) return;
     raf = requestAnimationFrame(frame);
+    if (!compiled) return;
     const t = clock.getElapsedTime();
     if (last >= 0 && t - last < 1 / FPS - 0.002) return;
     const dt = last < 0 ? 0 : Math.min(t - last, 0.1);
@@ -227,6 +296,10 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
       setArm(c.arm.L, REST, kk);
     }
     renderer.render(scene, cam);
+    if (!announced) {
+      announced = true;
+      readyCb?.();
+    }
     if (frameCb) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       const tags: Record<string, StageTag> = {};
@@ -288,12 +361,16 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
       cols = c;
       open = mode === 'lineup' ? o : 0;
       layout();
+      compile();
     },
     onFrame(cb) {
       frameCb = cb;
     },
     onContextLost(cb) {
       lostCb = cb;
+    },
+    onReady(cb) {
+      readyCb = cb;
     },
     setActive(on) {
       active = on;
@@ -314,10 +391,7 @@ export function createStage(canvas: HTMLCanvasElement, mode: StageMode): Stage {
       slots.forEach((m) => scene.remove(m));
       [shadowGeo, slotGeo].forEach((g) => g.dispose());
       [shadowMat, slotMat].forEach((m) => m.dispose());
-      envTex.dispose();
-      k.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
+      releaseGfx(gfx);
     },
   };
 }

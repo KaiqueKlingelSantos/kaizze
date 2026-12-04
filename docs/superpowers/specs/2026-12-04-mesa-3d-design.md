@@ -44,6 +44,11 @@ Trocar a mesa 2D da investigação por uma sala 3D no estilo "bar de mentirosos"
 3. **Gestos e olhar pelo servidor**: evento novo `game:gesture` (alvo validado na sala, limite de frequência) e `game:gaze` (só yaw/pitch, ~8/s, limitado no servidor). Os emojis continuam funcionando. Na mesa 2D o gesto aparece como figurinha.
 4. **3D por padrão** com volta automática para 2D (sem WebGL, fps baixo, `prefers-reduced-motion`), troca manual nos Ajustes, testes ponta a ponta.
 
+Nota (04/12/2026): fora da ordem acima, a escolha de personagem e a sala de
+espera já ganharam os bonecos 3D, ligados por padrão (pedido do dono do projeto).
+Veja `2026-12-04-palco-3d-design.md`. A mesa continua com "Mesa 3D (beta)"
+desligada até a entrega 4.
+
 ## Decisões de construção (minhas)
 
 - Código do motor em `frontend/src/components/game/table3d/engine/` (TypeScript sem React); componente `Table3D.tsx` com as mesmas props de `TableScene`, carregado com `React.lazy`.

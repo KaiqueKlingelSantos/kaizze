@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { cn } from '@/lib/cn';
 import { lineupFit, type Figure } from './stage3d';
 import { createStage, type Stage, type StageMode, type StageTag } from './engine/stage';
 
@@ -13,6 +14,8 @@ export interface Stage3DProps {
   renderHead?: (id: string) => ReactNode;
   /** O 3D não deu certo neste aparelho: quem chamou volta para o 2D. */
   onFail: () => void;
+  /** O 2D que fica na tela enquanto os shaders compilam (nunca um palco vazio). */
+  placeholder?: ReactNode;
   /** Substitui as classes da caixa do palco (padrão: `relative w-full`). */
   className?: string;
 }
@@ -48,15 +51,16 @@ function place(el: HTMLElement, t: StageTag | undefined, w: number, anchor: 'hea
 }
 
 /** Os bonecos 3D da escolha de personagem (busto) e da sala de espera (fila). */
-export default function Stage3D({ mode, figures, open = 0, renderTag, renderHead, onFail, className }: Stage3DProps) {
+export default function Stage3D({ mode, figures, open = 0, renderTag, renderHead, onFail, placeholder, className }: Stage3DProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Stage | null>(null);
   const footRefs = useRef(new Map<string, HTMLDivElement>());
   const headRefs = useRef(new Map<string, HTMLDivElement>());
   const failRef = useRef(onFail);
   failRef.current = onFail;
   const [width, setWidth] = useState(0);
+  const [ready, setReady] = useState(false);
   const figRef = useRef(figures);
   figRef.current = figures;
 
@@ -64,17 +68,18 @@ export default function Stage3D({ mode, figures, open = 0, renderTag, renderHead
 
   // Cria o palco uma vez; descarta tudo ao sair.
   useEffect(() => {
-    const canvas = canvasRef.current, wrap = wrapRef.current;
-    if (!canvas || !wrap) return;
+    const host = hostRef.current, wrap = wrapRef.current;
+    if (!host || !wrap) return;
     let stage: Stage;
     try {
-      stage = createStage(canvas, mode);
+      stage = createStage(host, mode);
     } catch {
       failRef.current();
       return;
     }
     stageRef.current = stage;
     stage.onContextLost(() => failRef.current());
+    stage.onReady(() => setReady(true));
     stage.onFrame((tags) => {
       const w = wrap.clientWidth;
       const room = roomPx(tags, figRef.current.map((f) => f.id));
@@ -125,9 +130,11 @@ export default function Stage3D({ mode, figures, open = 0, renderTag, renderHead
   };
 
   return (
-    <div ref={wrapRef} className={className ?? 'relative w-full'} style={mode === 'lineup' ? { height: LINEUP_H[fit.rows] } : undefined}>
-      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full select-none" />
-      {mode === 'lineup' && (
+    <div ref={wrapRef} className={className ?? 'relative w-full'} style={mode === 'lineup' && ready ? { height: LINEUP_H[fit.rows] } : undefined}>
+      {!ready && placeholder}
+      {/* O canvas é do motor (pode vir guardado da tela anterior); entra aqui dentro. */}
+      <div ref={hostRef} aria-hidden className={cn('absolute inset-0', !ready && 'invisible')} />
+      {mode === 'lineup' && ready && (
         // Etiquetas em HTML (nome, coroa, remover): a posição vem da cena a cada quadro.
         <div className="pointer-events-none absolute inset-0">
           {figures.map((f) => (

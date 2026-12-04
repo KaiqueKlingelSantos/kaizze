@@ -102,7 +102,7 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
                 figures={[{ id: 'eu', body: BODY_FOR[avatar], away: false }]}
                 fallback={portrait}
                 onFail={() => setFailed(true)}
-                className="absolute left-1/2 top-1/2 size-[124px] -translate-x-1/2 -translate-y-1/2"
+                className="absolute left-1/2 top-1/2 grid size-[124px] -translate-x-1/2 -translate-y-1/2 place-items-center"
               />
             ) : (
               portrait

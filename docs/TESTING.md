@@ -33,7 +33,7 @@ servidor recusa conexões em tempo real de outras origens.
 | --- | --- | --- | --- |
 | Regras compartilhadas, validação, moderação | Vitest | `shared/src/shared.test.ts` | 22 |
 | Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 122 (116 sem banco) |
-| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 89 |
+| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 102 |
 | Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 3 roteiros |
 
 ### Testes do servidor por arquivo
@@ -54,6 +54,14 @@ servidor recusa conexões em tempo real de outras origens.
 - `e2e-lol.mjs`: League of Legends nos dois modos.
 
 Os três rodam no CI desde o KZ-008.
+
+O Chromium do CI desenha WebGL por software (SwiftShader). O site trata isso
+como "sem placa de vídeo" e mostra o 2D na escolha e na sala, então os três
+roteiros passam pelo 2D. O palco 3D é conferido por uma varredura local que
+esconde o nome do SwiftShader (`WEBGL_debug_renderer_info`) para o site ligar
+o 3D: escolha e sala em 360×740, iPhone 13, iPad, 1280×720 e 1920×1080, sala
+com 1, 6 e 10 jogadores, alguém cai e volta, sai e entra com outro personagem,
+o anfitrião remove alguém, e a perda do contexto WebGL volta para o 2D.
 
 ## Regras para testes novos
 
