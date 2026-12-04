@@ -9,6 +9,8 @@ import { seatPositions } from '../layout';
 import { createKit, PI, type Kit } from './kit';
 import { createBuilder, GESTURES, gesturePose, LEG, REST, setArm, type GestureName, type Pose, type Rig } from './characters';
 import { buildChair, buildRoom, TABLE_Y } from './room';
+import { breathe, face } from './anim';
+import { addLights, createRenderer, disposeTree, makeEnvironment } from './look';
 
 export interface SeatInput {
   id: string;
@@ -67,29 +69,8 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
   const k: Kit = createKit(isTouch);
   const builder = createBuilder(k);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  /** Reflexos: uma sala pequena com painéis de luz vira o mapa de ambiente. */
-  const envScene = new THREE.Scene();
-  envScene.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: '#141c42', side: THREE.BackSide })));
-  const panel = (c: string, kk: number, w: number, h: number, p: [number, number, number]) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(kk), side: THREE.DoubleSide }));
-    m.position.set(...p);
-    m.lookAt(0, 0, 0);
-    envScene.add(m);
-  };
-  panel('#ffd9a8', 5, 3, 3, [0, 4.8, 0]);
-  panel('#f38ad9', 2.6, 2, 4, [4.8, 1, -2]);
-  panel('#8f9cff', 2.2, 2, 4, [-4.8, 1, 1]);
-  panel('#ffffff', 1.4, 4, 2, [0, 1, 4.8]);
-  const pm = new THREE.PMREMGenerator(renderer);
-  const envTex = pm.fromScene(envScene, 0.04).texture;
-  pm.dispose();
-  disposeTree(envScene, null);
+  const renderer = createRenderer(canvas, { alpha: false });
+  const envTex = makeEnvironment(renderer);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0b1230');
@@ -98,20 +79,14 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
   scene.environmentIntensity = 0.8;
   const cam = new THREE.PerspectiveCamera(42, 1, 0.05, 60);
 
-  scene.add(new THREE.HemisphereLight('#8f86ff', '#0a0f2a', 0.55));
-  const rim = new THREE.DirectionalLight('#f38ad9', 1.1);
-  rim.position.set(3, 3, -5);
-  const rim2 = new THREE.DirectionalLight('#7f8cff', 0.7);
-  rim2.position.set(-4, 2, -3);
-  const front = new THREE.DirectionalLight('#dfe2ff', 0.9);
-  front.position.set(0, 1.6, 5);
+  addLights(scene);
   const lamp = new THREE.SpotLight('#ffd59a', 48, 12, 0.78, 0.6, 2);
   lamp.position.set(0, 2.62, 0);
   lamp.target.position.set(0, 0, 0);
   lamp.shadow.mapSize.set(1024, 1024);
   lamp.shadow.bias = -0.0004;
   lamp.shadow.normalBias = 0.02;
-  scene.add(rim, rim2, front, lamp, lamp.target);
+  scene.add(lamp, lamp.target);
 
   const room = buildRoom(k, scene);
   const seatGroup = new THREE.Group();
@@ -256,24 +231,6 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
     cam.lookAt(0, 0.35 - (kk - 1) * 0.35, -0.1);
   }
 
-  function breathe(c: Rig, t: number, ph: number) {
-    c.head.userData.y ??= c.head.position.y;
-    c.torso.scale.set(1, 1 + Math.sin(t * 2.1 + ph) * 0.014, 1);
-    c.head.position.y = c.head.userData.y + Math.sin(t * 2.1 + ph + 0.6) * 0.008;
-  }
-
-  function face(s: Seat, t: number, dt: number, talk: boolean, brow: boolean, asleep: boolean) {
-    const c = s.rig;
-    const closed = asleep || (t > s.blinkAt && t < s.blinkAt + 0.14);
-    if (t > s.blinkAt + 0.14) s.blinkAt = t + 2 + Math.random() * 4;
-    c.lids.forEach((l) => (l.rotation.x = closed ? 1.5 : l.userData.open));
-    c.blink.forEach((e) => (e.scale.y = e.userData.sy * (closed ? 0.12 : 1)));
-    c.mouth.forEach((m) => (m.scale.y = talk ? m.userData.sy * (0.2 + Math.abs(Math.sin(t * 12 + Math.sin(t * 5))) * 0.8) : 0.0001));
-    c.brows.forEach((b) => (b.position.y += (b.userData.y + (brow ? 0.035 : 0) - b.position.y) * Math.min(1, dt * 8)));
-    c.screen?.(closed, talk, t);
-    c.extras.forEach((f) => f(t));
-  }
-
   const headAngles = (c: Rig, x: number, y: number, z: number) => {
     c.root.updateMatrixWorld();
     tmp.set(x, y, z);
@@ -295,7 +252,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       if (!reduced) breathe(c, t, s.phase);
       const isA = s === A, isB = s === B;
       const talk = !reduced && !!B && ((isA && since < 1.7) || (isB && since > 1.9 && since < 3.6));
-      face(s, t, dt, talk, isA || isB, away);
+      face(c, s, t, dt, talk, isA || isB, away);
       // Para onde a cabeça vira: quem pergunta olha quem responde; os outros olham quem pergunta.
       let fx = 0, fz = 0, scan = 0;
       const focus = s.g ? seatOf(s.g.target) : isA ? B : A && !isA ? A : undefined;
@@ -479,14 +436,4 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       renderer.forceContextLoss();
     },
   };
-}
-
-/** Descarta geometrias e materiais próprios (os do cache do kit ficam para o kit). */
-function disposeTree(root: THREE.Object3D, k: Kit | null) {
-  root.traverse((o) => {
-    if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
-      o.geometry.dispose();
-      for (const m of ([] as THREE.Material[]).concat(o.material)) if (!k || !k.shared(m)) m.dispose();
-    }
-  });
 }
