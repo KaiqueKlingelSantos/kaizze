@@ -60,6 +60,11 @@ export const storage = {
     get: () => read('kaizze.session', isSession, perTab),
     set: (v: SessionCredentials | null) => write('kaizze.session', v, perTab),
   },
+  /** Mesa 3D (beta): escolha do jogador neste navegador. */
+  table3d: {
+    get: () => read('kaizze.table3d', (v): v is boolean => typeof v === 'boolean') ?? false,
+    set: (v: boolean) => write('kaizze.table3d', v),
+  },
   profileToken: {
     get: () => read('kaizze.profile', isString),
     set: (v: string | null) => write('kaizze.profile', v),
