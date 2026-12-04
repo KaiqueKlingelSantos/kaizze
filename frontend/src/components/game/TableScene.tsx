@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { PublicPlayer, TurnState } from '@kaizze/shared';
 import { Bubble, Character } from './Character';
+import { WoodTable } from './WoodTable';
 import { cn, formatClock } from '@/lib/cn';
 import { sfx } from '@/lib/sfx';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -69,11 +70,8 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
     <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
       {/* Chão da sala: separa a mesa do cenário atrás */}
       <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(11_18_48/0.9)_38%,rgb(11_18_48/0.55)_68%,transparent_100%)]" />
-      {/* Mesa de madeira, chapada, com plano de sombra */}
-      <div aria-hidden className="absolute inset-[16%_14%] sm:inset-[17%_15%]">
-        <div className="absolute inset-0 rounded-[50%/42%] bg-[#6B4630] shadow-[0_12px_0_#3A2418,0_28px_44px_rgb(0_0_0/0.5)]" />
-        <div className="absolute inset-0 rounded-[50%/42%] bg-[linear-gradient(115deg,transparent_55%,rgb(40_22_12/0.35)_55%)]" />
-      </div>
+      {/* Mesa de nogueira com veios, verniz e a marca gravada */}
+      <WoodTable className="absolute inset-[16%_14%] sm:inset-[17%_15%]" />
 
       {/* Luminária: a poça de luz fica sobre quem está na vez */}
       {asker && (

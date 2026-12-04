@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Crosshair, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { LocationBadge } from '@/components/game/LocationArt';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn } from '@/lib/cn';
@@ -71,8 +72,11 @@ export function LocationsPanel({ pool, isSpy, canGuess, mode, className }: Props
                 onClick={() => toggle(l.id)}
                 aria-pressed={off}
                 aria-label={off ? `${l.name} (descartado)` : l.name}
-                className="flex min-h-11 min-w-0 flex-1 items-center rounded-[4px] px-1.5 text-left transition-colors duration-150 hover:bg-paper/[0.05]"
+                className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[6px] px-1.5 py-1.5 text-left transition-colors duration-150 hover:bg-paper/[0.05]"
               >
+                <span data-location-icon aria-hidden="true" className="shrink-0">
+                  <LocationBadge id={l.id} size={30} muted={off} />
+                </span>
                 <span
                   className={cn(
                     'line-clamp-2 text-[14px] leading-[1.2] decoration-danger decoration-2 transition-colors',
