@@ -88,9 +88,9 @@ function Hero() {
             </div>
             <p className="hidden max-w-[220px] text-[13.5px] text-fg-subtle sm:block">Troque o papel: é o que cada jogador vê na partida.</p>
           </div>
-          {/* O espião espia por trás da carta e sai quando o papel é de espião */}
-          <div className="relative">
-            <SpyPeek role={role} className="absolute bottom-full right-[2%] z-0 w-[132px] sm:w-[196px]" />
+          {/* O espião fica em pé em cima da carta e dá um passo à frente no papel de espião */}
+          <div className="relative mx-auto mt-14 max-w-[420px] lg:mt-0">
+            <SpyPeek role={role} className="absolute bottom-full right-[3%] w-[100px] sm:w-[120px] lg:w-[150px]" />
             <CaseCard role={role} location="Hotel fazenda" className="relative z-10" />
           </div>
         </div>

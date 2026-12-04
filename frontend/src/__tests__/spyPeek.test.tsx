@@ -56,12 +56,21 @@ describe('pergunta da vez', () => {
   });
 });
 
-describe('espião na posição de espiar', () => {
-  it('no papel de investigador mostra chapéu e óculos por cima da carta, não só a ponta do chapéu', () => {
-    // a parte visível acima da carta é (1 − deslocamento) da altura do boneco; os óculos ficam em ~31% da altura
-    expect(1 - SPY_OFFSET.investigator).toBeGreaterThanOrEqual(0.38);
-    expect(1 - SPY_OFFSET.investigator).toBeLessThanOrEqual(0.46);
-    expect(SPY_OFFSET.spy).toBeLessThan(SPY_OFFSET.investigator);
+describe('espião inteiro em cima da carta', () => {
+  it('nos dois papéis aparece do chapéu aos pés (a carta não cobre o corpo)', () => {
+    // a imagem tem ~6% de transparente embaixo dos pés: descer até isso só apoia os pés na borda
+    expect(SPY_OFFSET.investigator).toBeLessThanOrEqual(0.06);
+    expect(SPY_OFFSET.spy).toBeLessThanOrEqual(0.06);
+  });
+
+  it('fica na frente da carta, não atrás', () => {
+    const html = renderToStaticMarkup(<SpyPeek role="investigator" />);
+    expect(html).toMatch(/z-20/);
+  });
+
+  it('usa o boneco genérico de chapéu e capa (v2), não a caricatura antiga', () => {
+    for (const src of SPY_FRAMES) expect(src).toMatch(/espiao-v2-\d\.webp$/);
+    expect(existsSync(resolve(__dirname, '../../public/espiao/espiao-v1-0.webp'))).toBe(false);
   });
 });
 
