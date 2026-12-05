@@ -336,12 +336,15 @@ export function createBuilder(k: Kit) {
     const p = rig(1.0), robe = M.cloth('#ffffff', { map: tex.robe(), bumpScale: 0.3 }), gold = M.metal('#e3c06a', 0.25), skin = M.skin('#f5cda8'), beard = M.fur('#eef0f5'), T = p.torso, H = p.head;
     add(T, lathe([[0, -0.45], [0.43, -0.45], [0.4, -0.2], [0.31, 0.2], [0.22, 0.5], [0.16, 0.62], [0, 0.64]]), robe);
     add(T, tor(0.425, 0.02, PI * 2, 8, 48), gold, [0, -0.43, 0], null, [PI / 2, 0, 0]);
-    add(T, rbox(0.05, 1.0, 0.02, 0.008), gold, [0, 0.04, 0.325], null, [0.25, 0, 0]);
+    // Faixa dourada deitada no manto (que afina para cima): inclina para trás, não para a frente.
+    add(T, rbox(0.05, 1.0, 0.02, 0.008), gold, [0, 0.04, 0.325], null, [-0.25, 0, 0]);
     add(T, cyl(0.31, 0.31, 0.05), M.cloth('#7a5bd6'), [0, 0.2, 0]);
     add(T, starGeo(0.045, 0.01), gold, [0, 0.2, 0.315]);
     arms(p, M.cloth('#3B4BB5'), skin, { bell: '#3B4BB5' });
     const staff = new THREE.Group();
     staff.position.set(0, -0.06, 0.02);
+    // O antebraço fica quase na horizontal no repouso (REST): o cajado compensa e fica em pé.
+    staff.rotation.x = 1.4;
     p.arm.L.wr.add(staff);
     add(staff, cyl(0.02, 0.024, 1.25, 12), M.matte('#5a3a22'), [0, 0.2, 0]);
     add(staff, tor(0.035, 0.012), gold, [0, 0.78, 0], null, [PI / 2, 0, 0]);

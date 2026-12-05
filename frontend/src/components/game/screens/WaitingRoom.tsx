@@ -146,7 +146,7 @@ export function WaitingRoom() {
         </div>
 
         <div className="relative px-4 pb-0 pt-12 sm:px-8">
-          <Stage3DToggle available={s3d.available && !failed} on={s3d.on} onChange={s3d.setOn} className="absolute left-4 top-4 z-10 sm:left-6" />
+          <Stage3DToggle available={s3d.available && !failed} on={s3d.on} onChange={s3d.setOn} why={failed ? 'O 3D falhou neste aparelho; recarregue a página para tentar de novo.' : s3d.why} className="absolute left-4 top-4 z-10 sm:left-6" />
           <span className="absolute right-4 top-4 z-10 rounded-full bg-ink-950/80 px-3 py-1 text-[13px] font-bold ring-1 ring-paper/15 sm:right-6">
             {count}/{state.settings.maxPlayers} agentes
           </span>

@@ -1,17 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { diffFigures, lineupCols, lineupFit, lineupPositions, stage3dEnabled, type Figure } from '@/components/game/table3d/stage3d';
+import { diffFigures, lineupCols, lineupFit, lineupPositions, stage3dAvailable, stage3dEnabled, stage3dWhyOff, type Figure } from '@/components/game/table3d/stage3d';
 import { storage } from '@/lib/storage';
 
 describe('palco 3D: quando aparece', () => {
-  it('3D só com WebGL, preferência ligada, sem menos-movimento e sem economia de dados', () => {
-    const ok = { webgl: true, pref: true, reducedMotion: false, saveData: false };
-    expect(stage3dEnabled(ok)).toBe(true);
-    for (const k of ['webgl', 'pref'] as const) expect(stage3dEnabled({ ...ok, [k]: false })).toBe(false);
-    for (const k of ['reducedMotion', 'saveData'] as const) expect(stage3dEnabled({ ...ok, [k]: true })).toBe(false);
+  const env = { webgl: true, fastGL: true, reducedMotion: false, saveData: false };
+
+  it('sem escolha da pessoa: liga sozinho só com placa de vídeo, sem menos-movimento e sem economia de dados', () => {
+    expect(stage3dEnabled({ ...env, pref: null })).toBe(true);
+    expect(stage3dEnabled({ ...env, fastGL: false, pref: null })).toBe(false);
+    expect(stage3dEnabled({ ...env, reducedMotion: true, pref: null })).toBe(false);
+    expect(stage3dEnabled({ ...env, saveData: true, pref: null })).toBe(false);
   });
 
-  it('preferência do palco 3D começa ligada', () => {
-    expect(storage.stage3d.get()).toBe(true);
+  it('o botão 3D aparece sempre que há WebGL, e a escolha da pessoa vale', () => {
+    expect(stage3dAvailable({ ...env, fastGL: false, reducedMotion: true })).toBe(true);
+    expect(stage3dAvailable({ ...env, webgl: false, fastGL: false })).toBe(false);
+    expect(stage3dEnabled({ ...env, reducedMotion: true, pref: true })).toBe(true);
+    expect(stage3dEnabled({ ...env, fastGL: false, pref: true })).toBe(true);
+    expect(stage3dEnabled({ ...env, pref: false })).toBe(false);
+    expect(stage3dEnabled({ ...env, webgl: false, fastGL: false, pref: true })).toBe(false);
+  });
+
+  it('explica por que o 3D veio desligado', () => {
+    expect(stage3dWhyOff(env)).toBeNull();
+    expect(stage3dWhyOff({ ...env, webgl: false, fastGL: false })).toMatch(/aceleração de hardware/);
+    expect(stage3dWhyOff({ ...env, fastGL: false })).toMatch(/placa de vídeo/);
+    expect(stage3dWhyOff({ ...env, reducedMotion: true })).toMatch(/menos movimento/);
+    expect(stage3dWhyOff({ ...env, saveData: true })).toMatch(/economia de dados/);
+  });
+
+  it('preferência do palco 3D começa sem escolha', () => {
+    expect(storage.stage3d.get()).toBeNull();
   });
 });
 

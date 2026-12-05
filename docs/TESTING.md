@@ -33,7 +33,7 @@ servidor recusa conexões em tempo real de outras origens.
 | --- | --- | --- | --- |
 | Regras compartilhadas, validação, moderação | Vitest | `shared/src/shared.test.ts` | 22 |
 | Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 122 (116 sem banco) |
-| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 102 |
+| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 120 |
 | Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 3 roteiros |
 
 ### Testes do servidor por arquivo

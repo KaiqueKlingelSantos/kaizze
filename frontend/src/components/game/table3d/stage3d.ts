@@ -3,7 +3,7 @@
  * onde cada boneco fica na fila e o que muda quando a sala muda.
  * Funções puras (sem three.js), para o 2D decidir sem baixar o 3D.
  */
-import { hasFastWebGL } from '@/lib/webgl';
+import { hasFastWebGL, hasWebGL } from '@/lib/webgl';
 import type { BodyKind } from './avatars3d';
 
 export interface Figure {
@@ -14,20 +14,40 @@ export interface Figure {
 }
 
 export interface StageEnv {
+  /** Há WebGL2 (mesmo que desenhado na CPU): dá para ligar o 3D. */
   webgl: boolean;
+  /** WebGL com placa de vídeo de verdade: o 3D pode vir ligado sozinho. */
+  fastGL: boolean;
   reducedMotion: boolean;
   saveData: boolean;
 }
 
-export function stage3dEnabled(o: StageEnv & { pref: boolean }): boolean {
-  return o.webgl && o.pref && !o.reducedMotion && !o.saveData;
+/** O botão "3D" aparece sempre que o navegador desenha 3D. */
+export function stage3dAvailable(env: StageEnv): boolean {
+  return env.webgl;
+}
+
+/** Sem escolha da pessoa (`pref` null), liga só onde não vai pesar nem incomodar. */
+export function stage3dEnabled(o: StageEnv & { pref: boolean | null }): boolean {
+  if (!o.webgl) return false;
+  return o.pref ?? (o.fastGL && !o.reducedMotion && !o.saveData);
+}
+
+/** Por que o 3D não veio ligado sozinho (texto para o botão), ou null. */
+export function stage3dWhyOff(env: StageEnv): string | null {
+  if (!env.webgl) return 'Seu navegador está sem 3D. No Chrome, ligue em Configurações › Sistema › "Usar aceleração de hardware quando disponível" e reabra o navegador.';
+  if (!env.fastGL) return 'Seu navegador está desenhando sem a placa de vídeo, então o 3D começa desligado (pode ficar lento). Toque para ligar mesmo assim.';
+  if (env.reducedMotion) return 'Seu aparelho pede menos movimento (no Windows: Efeitos de animação), então o 3D começa desligado. Toque para ligar.';
+  if (env.saveData) return 'A economia de dados está ligada, então o 3D começa desligado. Toque para ligar.';
+  return null;
 }
 
 export function stage3dEnv(): StageEnv {
-  if (typeof window === 'undefined') return { webgl: false, reducedMotion: false, saveData: false };
+  if (typeof window === 'undefined') return { webgl: false, fastGL: false, reducedMotion: false, saveData: false };
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return {
-    webgl: hasFastWebGL(),
+    webgl: hasWebGL(),
+    fastGL: hasFastWebGL(),
     reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     saveData: conn?.saveData === true,
   };

@@ -1,5 +1,28 @@
 # Mudanças
 
+## 05/12/2026 — Mesa 3D: a pergunta fica clara e a cena roda mais leve
+
+- Quando alguém escolhe quem responde, quem pergunta vira o corpo e aponta para
+  a pessoa; quem foi chamado dá um pulinho e se vira de volta. Um arco na cor de
+  quem pergunta sai dele e termina numa seta na frente de quem responde, sempre
+  por cima dos bonecos. Depois de uns segundos o arco fica mais fraco, mas
+  continua lá até a resposta.
+- No meio da cena aparece por quase 3 segundos "Fulano pergunta para Ciclano",
+  com os nomes nas cores de cada um. Para quem foi chamado: "pergunta para
+  você!" e o lembrete de não entregar o local.
+- Mais leve: no máximo 60 quadros por segundo (telas de 120 Hz fazem metade do
+  trabalho) e a sombra da luminária é refeita a cada 3 quadros. Se o aparelho
+  ficar abaixo de ~40 quadros por segundo por 2 segundos, a mesa baixa sozinha a
+  resolução e depois a sombra, um degrau por vez, sem voltar a subir.
+- O botão "3D" agora sempre aparece, na escolha, na sala e na partida. Sem 3D no
+  navegador, ele fica riscado e, ao tocar, explica como ligar a aceleração de
+  hardware no Chrome. Com o 3D desligado por causa do aparelho (sem placa de
+  vídeo, "reduzir movimento" ou economia de dados), dá para ligar no botão.
+- Bonecos corrigidos: o cajado do Arcano atravessava o braço (agora fica em pé)
+  e a faixa dourada do manto flutuava na frente dele; a estrela da Morgana
+  flutuava longe do chapéu (agora fica presa na ponta); a Lyra tinha uma placa
+  de cabelo clara nas costas (agora é o capuz descendo como capa).
+
 ## 04/12/2026 — Personagens em 3D na escolha e na sala de espera
 
 - Na escolha de personagem, o escolhido aparece em 3D na ficha policial,

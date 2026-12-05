@@ -15,6 +15,11 @@ describe('palco 3D: reserva 2D e botão', () => {
     const html = renderToStaticMarkup(<Stage3DToggle available on onChange={() => {}} />);
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Personagens em 3D');
-    expect(renderToStaticMarkup(<Stage3DToggle available={false} on onChange={() => {}} />)).toBe('');
+  });
+
+  it('sem WebGL o botão aparece apagado e explica o motivo', () => {
+    const html = renderToStaticMarkup(<Stage3DToggle available={false} on={false} why="Sem aceleração de hardware" onChange={() => {}} />);
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('Sem aceleração de hardware');
   });
 });

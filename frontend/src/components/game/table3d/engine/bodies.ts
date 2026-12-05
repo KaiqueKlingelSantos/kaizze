@@ -335,7 +335,8 @@ export function createMoreBodies(k: Kit, P: Parts): Record<ExtraBody, () => Rig>
     add(H, sph(R * 1.02), hair, [0, 0.04, -0.06], [1, 1, 0.95]);
     add(H, new THREE.SphereGeometry(R * 1.04, 32, 10, PI / 2 - 1.2, 2.4, 0.2, 0.75), hair, [0, 0.01, 0]);
     for (const s of [-1, 1]) add(H, cap(0.07, 0.3), hair, [0.26 * s, -0.28, -0.1], null, [0.15, 0, -0.12 * s]);
-    add(H, rbox(0.46, 0.5, 0.12, 0.06), hair, [0, -0.3, -0.24], null, [0.2, 0, 0]);
+    // Atrás, o capuz desce pelas costas como uma capa curta (o cabelo só aparece nas mechas).
+    add(H, rbox(0.5, 0.5, 0.12, 0.06), hood, [0, -0.3, -0.24], null, [0.2, 0, 0]);
     // Capuz aberto na frente.
     add(H, new THREE.SphereGeometry(R * 1.22, 36, 16, PI / 2 + 0.95, PI * 2 - 1.9, 0, PI * 0.62), M.cloth('#2F7A55', { side: THREE.DoubleSide }), [0, 0.02, -0.03]);
     // Orelhas longas e pontudas, saindo do capuz.
@@ -430,10 +431,11 @@ export function createMoreBodies(k: Kit, P: Parts): Record<ExtraBody, () => Rig>
     add(hat, cyl(0.31, 0.33, 0.07, 40), gold, [0, 0.05, 0]);
     add(hat, rbox(0.1, 0.09, 0.03, 0.012), hatM, [0, 0.05, 0.33]);
     add(hat, tor(0.034, 0.01, PI * 2, 6, 4), gold, [0, 0.05, 0.345], null, [0, 0, PI / 4]);
-    const star = add(hat, starGeo(0.05, 0.012), glow('#AE97E6', 1.4), [0.42, 0.92, -0.12], null, null, true);
+    // Estrela presa na ponta torta do chapéu (a ponta fica em ~[0.32, 0.83, -0.1]).
+    const star = add(hat, starGeo(0.05, 0.012), glow('#AE97E6', 1.4), [0.33, 0.87, -0.1], null, null, true);
     p.extras.push((t) => {
       star.rotation.y = t * 1.2;
-      star.position.y = 0.92 + Math.sin(t * 2) * 0.03;
+      star.position.y = 0.87 + Math.sin(t * 2) * 0.012;
     });
     return finish(p);
   }

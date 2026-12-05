@@ -93,7 +93,7 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
         {/* Palco: o personagem escolhido, grande e animado */}
         {/* Palco de ficha policial: régua de altura atrás do retrato */}
         <div className="relative mb-4 flex items-center gap-5 overflow-hidden rounded-[var(--radius-card)] bg-ink-800 px-5 py-4 ring-1 ring-paper/10">
-          <Stage3DToggle available={s3d.available && !failed} on={s3d.on} onChange={s3d.setOn} className="absolute left-2 top-2 z-10" />
+          <Stage3DToggle available={s3d.available && !failed} on={s3d.on} onChange={s3d.setOn} why={failed ? 'O 3D falhou neste aparelho; recarregue a página para tentar de novo.' : s3d.why} className="absolute left-2 top-2 z-10" />
           <div aria-hidden className="absolute inset-y-0 left-0 w-[150px] bg-[repeating-linear-gradient(180deg,rgb(237_240_251/0.16)_0_1px,transparent_1px_14px)]" />
           <div className="relative grid size-[104px] shrink-0 place-items-center">
             {show3d ? (

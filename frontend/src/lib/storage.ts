@@ -67,7 +67,8 @@ export const storage = {
   },
   /** Personagens em 3D na escolha e na sala de espera (ligado por padrão). */
   stage3d: {
-    get: () => read('kaizze.stage3d', (v): v is boolean => typeof v === 'boolean') ?? true,
+    /** null: a pessoa ainda não escolheu (o aparelho decide; ver stage3dEnabled). */
+    get: (): boolean | null => read('kaizze.stage3d', (v): v is boolean => typeof v === 'boolean'),
     set: (v: boolean) => write('kaizze.stage3d', v),
   },
   /** Câmera e qualidade da mesa 3D. */

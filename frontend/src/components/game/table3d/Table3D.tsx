@@ -15,6 +15,7 @@ import { useGame } from '@/store/game';
 import { BODY_FOR } from './avatars3d';
 import { seatOrder } from './layout';
 import { createTableWorld, type CameraMode, type Quality, type TableWorld } from './engine/world';
+import { askBanner } from './askBeat';
 
 export interface Table3DProps {
   players: PublicPlayer[];
@@ -114,9 +115,17 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
   }, [view]);
 
   const focusKey = turn.targetId ? `${turn.turnCount}-${turn.targetId}` : null;
+  // Anúncio grande no meio da cena por uns segundos: quem pergunta para quem (some sozinho; a faixa de cima continua).
+  const [shout, setShout] = useState<string | null>(null);
   useEffect(() => {
-    if (focusKey) sfx.spotlight();
+    if (!focusKey) return setShout(null);
+    sfx.spotlight();
+    setShout(focusKey);
+    const id = setTimeout(() => setShout(null), 2800);
+    return () => clearTimeout(id);
   }, [focusKey]);
+  const nick = (id: string) => players.find((p) => p.id === id)?.nickname ?? '?';
+  const banner = shout === focusKey ? askBanner(turn.askerId, turn.targetId, myId, nick) : null;
 
   // Ponteiro: mexer faz meu boneco olhar; arrastar gira a câmera; tocar num boneco escolhe quem responde.
   const down = useRef<{ x: number; y: number; lx: number; ly: number; moved: boolean } | null>(null);
@@ -252,6 +261,31 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
           );
         })}
       </div>
+
+      {/* Anúncio da pergunta: os dois nomes, nas cores de cada um, com uma seta entre eles */}
+      <AnimatePresence>
+        {banner && turn.targetId && (
+          <motion.div
+            key={shout}
+            role="status"
+            initial={{ opacity: 0, scale: 0.85, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -12 }}
+            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            className="pointer-events-none absolute inset-x-3 top-[38%] mx-auto w-fit max-w-[calc(100%-24px)] -translate-y-1/2 rounded-[16px] bg-ink-950/90 px-4 py-3 text-center ring-1 ring-paper/15 backdrop-blur-sm sm:px-6"
+          >
+            <div className="flex flex-wrap items-baseline justify-center gap-x-2 font-display text-[22px] font-extrabold leading-tight sm:text-[30px]">
+              <span className="max-w-full truncate" style={{ color: colors[turn.askerId] ?? FALLBACK_COLOR }}>{banner.from}</span>
+              <span className="text-[15px] font-bold text-fg-muted sm:text-[18px]">pergunta para</span>
+              <span className="max-w-full truncate" style={banner.who === 'target' ? undefined : { color: colors[turn.targetId] ?? FALLBACK_COLOR }}>
+                {banner.to}
+                {banner.who === 'target' && '!'}
+              </span>
+            </div>
+            {banner.who === 'target' && <div className="mt-1 text-[13px] font-semibold text-fg-muted sm:text-[14px]">Sua vez de responder, sem entregar o local.</div>}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Ajustes da mesa: câmera e qualidade (embaixo, longe das etiquetas de quem está no fundo) */}
       <div className="absolute bottom-3 right-3 flex flex-col-reverse items-end gap-2">

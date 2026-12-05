@@ -11,6 +11,7 @@ import { createBuilder, GESTURES, gesturePose, LEG, REST, setArm, type GestureNa
 import { buildChair, buildRoom, TABLE_Y } from './room';
 import { breathe, face } from './anim';
 import { addLights, createRenderer, disposeTree, makeEnvironment } from './look';
+import { beamReveal, frameDue, perfStart, perfStep, pointWeight, type Perf } from '../askBeat';
 
 export interface SeatInput {
   id: string;
@@ -57,7 +58,11 @@ interface Seat {
   z: number;
   face: number;
   yaw: number;
+  /** Giro do tronco (quem pergunta vira para quem responde, e vice-versa). */
+  tw: number;
   lean: number;
+  /** Altura do boneco sentado, para o pulinho de quem foi chamado. */
+  baseY: number;
   phase: number;
   blinkAt: number;
   g: { name: GestureName; t: number; target: string } | null;
@@ -102,12 +107,33 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
   const ansRing = ring('#f38ad9');
   const selMat = new THREE.MeshStandardMaterial({ color: '#a396ff', emissive: '#a396ff', emissiveIntensity: 1.6, transparent: true, opacity: 0.85 });
 
+  // Arco luminoso por cima da mesa: de quem pergunta até quem responde, com ponta de seta e uma faísca correndo.
+  const BEAM_SEG = 48, BEAM_RAD = 6;
+  // Desenhado por cima de tudo: nenhum boneco na frente esconde quem pergunta para quem.
+  const beamMat = new THREE.MeshBasicMaterial({ color: '#a396ff', transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, toneMapped: false });
+  const beam = new THREE.Mesh(new THREE.BufferGeometry(), beamMat);
+  const beamTip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 16), beamMat);
+  const spark = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, toneMapped: false }));
+  for (const m of [beam, beamTip, spark]) {
+    m.visible = false;
+    m.renderOrder = 10;
+    scene.add(m);
+  }
+  let beamCurve: THREE.QuadraticBezierCurve3 | null = null;
+  let beamKey = '';
+  const POINT_POSE = gesturePose('apontar', 0);
+
   /* ---------- estado ---------- */
   let seats: Seat[] = [];
+  let seatsVer = 0;
   let lastInput: SeatInput[] = [];
   let portrait = false;
   let camMode: CameraMode = 'top';
   let quality: Quality = isTouch ? 'leve' : 'alta';
+  /** Resolução e sombra de agora: começam pela qualidade escolhida e baixam sozinhas se o aparelho sofrer. */
+  let perf: Perf = perfStart(1, false);
+  let shadowTick = 0;
+  let lastDraw = 0;
   let active = true;
   let raf = 0;
   let frameCb: ((tags: Record<string, TagPos>) => void) | null = null;
@@ -139,11 +165,13 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
     c.root.rotation.y = s.face;
     if (!c.hasLegs) {
       c.root.position.set(s.x * 1.04, LEG, s.z * 1.04);
+      s.baseY = LEG;
       return;
     }
     c.hips.forEach((h) => (h.rotation.x = -PI / 2 + 0.04));
     c.knees.forEach((kn) => (kn.rotation.x = PI / 2 - 0.04));
     c.root.position.set(s.x, 0.27, s.z);
+    s.baseY = 0.27;
     const chair = buildChair(k);
     chair.position.set(s.x, 0, s.z);
     chair.rotation.y = s.face;
@@ -154,6 +182,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
   function buildSeats(input: SeatInput[]) {
     seats.forEach(disposeSeat);
     seats = [];
+    seatsVer++;
     const pos = seatPositions(input.length, portrait);
     input.forEach((inp, i) => {
       const { x, z, face } = pos[i]!;
@@ -169,7 +198,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       sel.position.set(x * 0.7, TABLE_Y + 0.045, z * 0.7);
       sel.visible = false;
       seatGroup.add(sel);
-      const s: Seat = { input: inp, rig, chair: null, card, sel, x, z, face, yaw: 0, lean: 0, phase: i * 1.7, blinkAt: 1 + Math.random() * 4, g: null };
+      const s: Seat = { input: inp, rig, chair: null, card, sel, x, z, face, yaw: 0, tw: 0, lean: 0, baseY: 0, phase: i * 1.7, blinkAt: 1 + Math.random() * 4, g: null };
       sit(s);
       seats.push(s);
     });
@@ -181,14 +210,61 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
 
   function applyQuality() {
     const on = quality === 'alta';
-    renderer.shadowMap.enabled = on;
-    lamp.castShadow = on;
     room.dust.forEach((d) => (d.visible = on && !reduced));
-    renderer.setPixelRatio(on ? Math.min(devicePixelRatio, 2) : 1);
-    scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) [].concat(o.material).forEach((m: THREE.Material) => (m.needsUpdate = true));
-    });
+    perf = perfStart(on ? Math.min(devicePixelRatio, 2) : 1, on);
+    applyPerf(true);
+  }
+
+  /** Aplica resolução e sombra. Ligar/desligar a sombra recompila os materiais (só quando muda). */
+  function applyPerf(force = false) {
+    if (force || renderer.shadowMap.enabled !== perf.shadows) {
+      renderer.shadowMap.enabled = perf.shadows;
+      // A lâmpada não se mexe: a sombra é refeita a cada poucos quadros, não em todos.
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+      lamp.castShadow = perf.shadows;
+      scene.traverse((o) => {
+        if (o instanceof THREE.Mesh) [].concat(o.material).forEach((m: THREE.Material) => (m.needsUpdate = true));
+      });
+    }
+    renderer.setPixelRatio(perf.ratio);
     resize();
+  }
+
+  function buildBeam(A: Seat, B: Seat) {
+    const from = new THREE.Vector3(A.x * 0.82, TABLE_Y + 0.6, A.z * 0.82);
+    const to = new THREE.Vector3(B.x * 0.82, TABLE_Y + 0.6, B.z * 0.82);
+    const mid = from.clone().lerp(to, 0.5);
+    mid.y += 0.7 + from.distanceTo(to) * 0.2;
+    // Para antes de chegar: a ponta da seta fica na frente de quem responde, sem entrar no boneco.
+    beamCurve = new THREE.QuadraticBezierCurve3(from, mid, to);
+    beam.geometry.dispose();
+    const pts = beamCurve.getPoints(BEAM_SEG).slice(0, Math.round(BEAM_SEG * 0.93));
+    beam.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), BEAM_SEG, 0.03, BEAM_RAD, false);
+    const end = pts[pts.length - 1]!, dir = beamCurve.getTangent(0.93);
+    beamTip.position.copy(end);
+    beamTip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  }
+
+  function updateBeam(A: Seat | undefined, B: Seat | undefined, since: number) {
+    if (!A || !B) {
+      beam.visible = beamTip.visible = spark.visible = false;
+      beamKey = '';
+      return;
+    }
+    const key = `${A.input.id}>${B.input.id}#${seatsVer}`;
+    if (key !== beamKey) {
+      beamKey = key;
+      buildBeam(A, B);
+    }
+    const rev = reduced ? 1 : beamReveal(since);
+    beam.visible = rev > 0;
+    beam.geometry.setDrawRange(0, Math.floor(rev * BEAM_SEG) * BEAM_RAD * 6);
+    beamTip.visible = rev >= 1;
+    // Forte na hora da pergunta; depois fica de leve, só lembrando quem pergunta para quem.
+    beamMat.opacity = since < 3 ? 0.95 : 0.7;
+    spark.visible = rev >= 1 && !reduced && !!beamCurve;
+    if (spark.visible && beamCurve) beamCurve.getPoint((((since - 0.6) * 0.7) % 1) * 0.93, spark.position);
   }
 
   function resize() {
@@ -238,11 +314,19 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
     return { yaw: Math.atan2(tmp.x, tmp.z), pitch: Math.atan2(1.05 - tmp.y, Math.hypot(tmp.x, tmp.z)) };
   };
 
-  function frame() {
+  function frame(nowMs: number) {
     raf = 0;
     if (!active) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    // Até 60 quadros por segundo: em telas de 120 Hz isso corta o trabalho pela metade.
+    if (!frameDue(nowMs - lastDraw, 60)) return;
+    lastDraw = nowMs;
+    const rawDt = clock.getDelta();
+    const dt = Math.min(rawDt, 0.05), t = clock.elapsedTime;
+    const next = perfStep(perf, rawDt);
+    const changed = next.ratio !== perf.ratio || next.shadows !== perf.shadows;
+    perf = next;
+    if (changed) applyPerf();
     const A = seatOf(turn.asker), B = seatOf(turn.target);
     const since = t - turn.at;
     const now = performance.now() / 1000;
@@ -261,7 +345,18 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       let want = scan;
       if (focus) want = THREE.MathUtils.clamp(headAngles(c, fx, 1.4, fz).yaw, -1.2, 1.2);
       s.yaw += (want - s.yaw) * Math.min(1, dt * 5);
-      c.head.rotation.y = s.yaw;
+      // Na pergunta, o tronco vira junto: quem pergunta aponta o corpo para quem responde, e quem responde se vira de volta.
+      const pw = isA && B && !s.g ? pointWeight(since) : 0;
+      let twWant = 0;
+      if (isA && B) twWant = THREE.MathUtils.clamp(headAngles(c, B.x, 1.1, B.z).yaw * 0.45, -0.6, 0.6) * pw;
+      else if (isB && A) twWant = THREE.MathUtils.clamp(headAngles(c, A.x, 1.1, A.z).yaw * 0.35, -0.5, 0.5) * THREE.MathUtils.clamp((since - 0.15) / 0.3, 0, 1);
+      s.tw += (twWant - s.tw) * Math.min(1, dt * 6);
+      c.torso.rotation.y = s.tw;
+      // A cabeça é filha do tronco: desconta o giro dele para continuar olhando o alvo.
+      c.head.rotation.y = s.yaw - s.tw;
+      // Quem foi chamado dá um pulinho de susto.
+      const hop = isB && !reduced && since > 0.15 && since < 0.5 ? Math.sin(((since - 0.15) / 0.35) * PI) * 0.06 : 0;
+      c.root.position.y = s.baseY + hop;
       c.head.rotation.x += ((away ? 0.35 : 0) - c.head.rotation.x) * Math.min(1, dt * 4);
       s.lean += ((isA ? 0.2 : s.g ? 0.1 : 0) - s.lean) * Math.min(1, dt * 4);
       c.torso.rotation.x = s.lean;
@@ -272,23 +367,29 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
         gaze.yaw += (THREE.MathUtils.clamp(g.yaw, -1.9, 1.9) - gaze.yaw) * Math.min(1, dt * 8);
         gaze.pitch += (THREE.MathUtils.clamp(g.pitch, -0.45, 0.5) - gaze.pitch) * Math.min(1, dt * 8);
         const twist = Math.sign(gaze.yaw) * Math.max(0, Math.abs(gaze.yaw) - 1.1) * gaze.w;
-        c.torso.rotation.y = twist;
-        c.head.rotation.y = THREE.MathUtils.lerp(s.yaw, gaze.yaw - twist, gaze.w);
+        c.torso.rotation.y = s.tw + twist;
+        c.head.rotation.y = THREE.MathUtils.lerp(s.yaw - s.tw, gaze.yaw - twist - s.tw, gaze.w);
         if (gaze.w > 0.01) c.head.rotation.x = gaze.pitch * 0.8 * gaze.w;
       }
-      let pose: Pose = REST, yawT = 0;
+      let pose: Pose = REST, yawT = 0, poseL: Pose = REST, yawL = 0;
+      if (pw > 0.5 && B) {
+        // Aponta com o braço do lado de quem responde (o ombro gira no tronco, que já virou).
+        const y = THREE.MathUtils.clamp(headAngles(c, B.x, 1.15, B.z).yaw - s.tw, -1.3, 1.3);
+        if (y >= 0) [pose, yawT] = [POINT_POSE, y];
+        else [poseL, yawL] = [POINT_POSE, y];
+      }
       if (s.g) {
         s.g.t += dt;
         const tg = seatOf(s.g.target);
         if (s.g.t > GESTURES[s.g.name].dur || !tg) s.g = null;
         else {
-          yawT = THREE.MathUtils.clamp(headAngles(c, tg.x, 1.1 + 0.05, tg.z).yaw, -1.3, 1.3);
+          yawT = THREE.MathUtils.clamp(headAngles(c, tg.x, 1.1 + 0.05, tg.z).yaw - s.tw, -1.3, 1.3);
           pose = gesturePose(s.g.name, s.g.t);
         }
       }
       const kk = Math.min(1, dt * 9);
       setArm(c.arm.R, pose, kk, yawT);
-      setArm(c.arm.L, REST, kk);
+      setArm(c.arm.L, poseL, kk, yawL);
       c.root.visible = !(camMode === 'pov' && i === 0);
       s.sel.visible = choosable.has(s.input.id);
       if (s.sel.visible) s.sel.scale.setScalar(1 + (reduced ? 0 : Math.sin(t * 4 + i) * 0.1));
@@ -299,6 +400,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
     };
     place(askRing, A);
     place(ansRing, B);
+    updateBeam(A, B, since);
     if (!reduced) askRing.scale.setScalar(1 + Math.sin(t * 5) * 0.08);
     room.dust.forEach((d) => {
       d.rotation.y = t * 0.03;
@@ -306,6 +408,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
     });
     room.tick.forEach((f) => f(t));
     placeCamera(t);
+    if (perf.shadows && shadowTick++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
     if (frameCb) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -335,6 +438,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
   const start = () => {
     if (!raf && active) {
       clock.getDelta();
+      lastDraw = 0;
       raf = requestAnimationFrame(frame);
     }
   };
@@ -365,6 +469,7 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       const bc = b?.input.color ?? '#f38ad9';
       (ansRing.material as THREE.MeshStandardMaterial).color.set(bc);
       (ansRing.material as THREE.MeshStandardMaterial).emissive.set(bc);
+      beamMat.color.set(color);
     },
     setChoosable(ids) {
       choosable = ids;
@@ -430,6 +535,8 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
       seats = [];
       disposeTree(scene, k);
       selMat.dispose();
+      beam.geometry.dispose();
+      beamMat.dispose();
       envTex.dispose();
       k.dispose();
       renderer.dispose();

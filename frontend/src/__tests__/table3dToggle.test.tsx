@@ -6,8 +6,10 @@ import { Table3DSlot, TableModeToggle } from '@/components/game/table3d/Table3DS
 const noop = () => {};
 
 describe('opção da mesa 3D', () => {
-  it('não aparece em aparelho sem WebGL', () => {
-    expect(renderToStaticMarkup(<TableModeToggle available={false} on={false} onChange={noop} />)).toBe('');
+  it('sem WebGL aparece apagado e explica como ligar o 3D no navegador', () => {
+    const html = renderToStaticMarkup(<TableModeToggle available={false} on={false} onChange={noop} />);
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('aceleração de hardware');
   });
 
   it('aparece como beta e informa se está ligada', () => {
