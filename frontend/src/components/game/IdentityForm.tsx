@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from 'react';
+import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AVATAR_IDS, LIMITS, nicknameProblem, type AvatarId } from '@kaizze/shared';
 import { Avatar, avatarGroup, avatarName } from '@/components/brand/Avatar';
@@ -82,6 +82,10 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
   const s3d = useStage3d();
   // Se o 3D falhar aqui, esta tela fica no 2D até recarregar (a preferência não muda).
   const [failed, setFailed] = useState(false);
+  // Os 18 retratos são o maior trabalho da tela. Entram logo depois do primeiro quadro, em partes
+  // (transição), para a página não travar no celular; o lugar de cada um já fica reservado.
+  const [gridReady, setGridReady] = useState(false);
+  useEffect(() => startTransition(() => setGridReady(true)), []);
   const show3d = s3d.on && !failed;
 
   const portrait = (
@@ -156,9 +160,13 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
 
         {/* Grade: todos os personagens se mexendo */}
         <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
-          {AVATAR_IDS.map((id, i) => (
-            <AvatarTile key={id} id={id} i={i} active={avatar === id} onChoose={choose} />
-          ))}
+          {AVATAR_IDS.map((id, i) =>
+            gridReady ? (
+              <AvatarTile key={id} id={id} i={i} active={avatar === id} onChoose={choose} />
+            ) : (
+              <div key={id} data-slot="avatar" aria-hidden className="aspect-square" />
+            ),
+          )}
         </div>
       </fieldset>
     </div>

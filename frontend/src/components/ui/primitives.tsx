@@ -193,7 +193,7 @@ export function Segmented<T extends string>({
           disabled={disabled}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-9 flex-1 rounded-[6px] px-3 text-[14px] font-medium transition-colors',
+            'kz-hit relative h-9 flex-1 rounded-[6px] px-3 text-[14px] font-medium transition-colors',
             value === o.value ? 'bg-brand text-on-brand' : 'text-fg-muted hover:text-fg',
           )}
         >

@@ -16,6 +16,7 @@ import { BODY_FOR } from './avatars3d';
 import { seatOrder } from './layout';
 import { createTableWorld, type CameraMode, type Quality, type TableWorld } from './engine/world';
 import { askBanner } from './askBeat';
+import { denseTags, spreadTags, type TagBox } from './tagLayout';
 
 export interface Table3DProps {
   players: PublicPlayer[];
@@ -51,6 +52,8 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
   const turnLeft = useCountdown(turn.endsAt);
 
   const ordered = useMemo(() => seatOrder(players, myId), [players, myId]);
+  const [width, setWidth] = useState(0);
+  const dense = denseTags(players.length, width);
   const seatInput = useMemo(
     () => ordered.map((p) => ({ id: p.id, body: BODY_FOR[p.avatar], color: colors[p.id] ?? FALLBACK_COLOR, connected: p.connected })),
     [ordered, colors],
@@ -70,6 +73,8 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
     worldRef.current = world;
     world.onContextLost(() => failRef.current());
     world.onFrame((tags) => {
+      const w = wrap.clientWidth;
+      const boxes: TagBox[] = [];
       for (const [id, el] of tagRefs.current) {
         const t = tags[id];
         if (!t || !t.visible) {
@@ -79,14 +84,22 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
         el.style.visibility = '';
         // Pixels inteiros: a etiqueta não fica tremendo com a respiração do boneco.
         // Presa dentro da mesa: na câmera da cadeira, quem está no fundo não invade o título.
-        const w = wrap.clientWidth, h = el.offsetHeight, half = el.offsetWidth / 2;
+        const h = el.offsetHeight, ew = el.offsetWidth, half = ew / 2;
         const x = Math.round(Math.min(Math.max(t.x, half + 4), w - half - 4));
         const y = Math.round(Math.max(t.y, h + 4));
-        const tf = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-        if (el.style.transform !== tf) el.style.transform = tf;
+        boxes.push({ id, x, y, w: ew, h, rank: t.depth });
+      }
+      // Mesa cheia: as etiquetas de trás se amontoam na perspectiva; a de trás sobe e ninguém some.
+      for (const [id, p] of spreadTags(boxes, 4)) {
+        const el = tagRefs.current.get(id);
+        const tf = `translate(${p.x}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+        if (el && el.style.transform !== tf) el.style.transform = tf;
       }
     });
-    const ro = new ResizeObserver(() => world.resize());
+    const ro = new ResizeObserver(() => {
+      world.resize();
+      setWidth(wrap.clientWidth);
+    });
     ro.observe(wrap);
     let onScreen = true;
     const sync = () => world.setActive(onScreen && document.visibilityState === 'visible');
@@ -225,7 +238,8 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
                     type="button"
                     onClick={() => onToggleNote(p.id)}
                     className={cn(
-                      'grid size-7 place-items-center rounded-full text-[12px] font-bold ring-2 ring-ink-950 transition-colors',
+                      'grid place-items-center rounded-full font-bold ring-2 ring-ink-950 transition-colors',
+                      dense ? 'size-6 text-[11px]' : 'size-7 text-[12px]',
                       note === 'suspect' && 'bg-danger-fill text-white',
                       note === 'trusted' && 'bg-ok text-ink-950',
                       !note && 'bg-ink-700 text-fg-subtle',
@@ -241,18 +255,22 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
                     type="button"
                     onClick={() => onChoose(p.id)}
                     aria-label={`Perguntar para ${p.nickname}`}
-                    className="relative rounded-full bg-ink-950/90 px-2.5 py-1 text-[13px] font-bold ring-2 ring-brand-light/80"
+                    className={cn('relative rounded-full bg-ink-950/90 font-bold ring-2 ring-brand-light/80', dense ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[13px]')}
                     style={{ color }}
                   >
                     <span aria-hidden className="kz-pulse-ring pointer-events-none absolute inset-0 rounded-full ring-4 ring-brand-light/70" />
-                    {label}
+                    <span className={cn('block', dense && 'max-w-[84px] truncate')} title={dense ? label : undefined}>{label}</span>
                   </button>
                 ) : (
                   <span
-                    className={cn('rounded-full bg-ink-950/85 px-2.5 py-1 text-[13px] font-bold ring-1 ring-paper/15', !p.connected && 'opacity-60')}
+                    className={cn(
+                      'flex items-baseline rounded-full bg-ink-950/85 font-bold ring-1 ring-paper/15',
+                      dense ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[13px]',
+                      !p.connected && 'opacity-60',
+                    )}
                     style={{ color }}
                   >
-                    {label}
+                    <span className={cn('block', dense && 'max-w-[84px] truncate')} title={dense ? label : undefined}>{label}</span>
                     {!p.connected && <span className="ml-1 text-[11px] font-semibold text-fg-subtle">fora</span>}
                   </span>
                 )}

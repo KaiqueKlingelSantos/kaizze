@@ -25,6 +25,8 @@ export interface TagPos {
   x: number;
   y: number;
   visible: boolean;
+  /** Distância da cadeira até a câmera: ordena quem está na frente sem tremer com a respiração. */
+  depth: number;
 }
 
 export interface TableWorld {
@@ -417,7 +419,8 @@ export function createTableWorld(canvas: HTMLCanvasElement): TableWorld {
         s.rig.head.getWorldPosition(tmp);
         tmp.y += 0.62;
         tmp.project(cam);
-        tags[s.input.id] = { x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h, visible: tmp.z < 1 && !(camMode === 'pov' && i === 0) };
+        const depth = Math.hypot(cam.position.x - s.x, cam.position.z - s.z);
+        tags[s.input.id] = { x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h, visible: tmp.z < 1 && !(camMode === 'pov' && i === 0), depth };
       });
       frameCb(tags);
     }

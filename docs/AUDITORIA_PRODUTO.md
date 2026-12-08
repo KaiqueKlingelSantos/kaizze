@@ -104,7 +104,7 @@ usuários reais. O Lighthouse não pôde ser instalado neste ambiente.
 Situação por problema:
 
 - Resolvidos: P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P2-01, P2-02, P2-03.
-- Ainda abertos: `/jogar` segue acima de 2,5 s de LCP nessa rede lenta com CPU
+- Ainda abertos (ver "Segunda rodada" abaixo): `/jogar` segue acima de 2,5 s de LCP nessa rede lenta com CPU
   4× mais lenta. O tempo total de bloqueio (TBT) segue perto de 400 ms em
   `/jogar` e `/perfil`; o maior peso é o código das animações (`motion`, 40 kB
   compactados). P2-04 (etiquetas da mesa 3D com 9 ou 10 jogadores) e P2-05
@@ -112,6 +112,29 @@ Situação por problema:
 - A medida de "INP~" do roteiro de Web Vitals toca o logo durante a carga e
   dispara uma navegação. Ficou em ~510 ms antes e depois e não representa um
   toque comum. Medido à parte, depois da carga, o mesmo toque leva 48 a 56 ms.
+
+## Segunda rodada (08/12/2026)
+
+| Medida | Depois da 1ª rodada | Agora |
+| --- | --- | --- |
+| `/` LCP / TBT | 1592 / 146 ms | 1508 / 108 ms |
+| `/jogar` LCP / TBT | 2624 / 389 ms | 1880 / 251 ms |
+| `/perfil` LCP / TBT | 2212 / 405 ms | 2056 / 215 ms |
+| `/jogar` CLS | 0,015 | 0,034 (abaixo de 0,1; vem da troca da fonte) |
+| Trocar de personagem | 200 ms | 168 ms |
+
+- A grade dos 18 retratos entra logo depois do primeiro quadro e em partes
+  (perfil de CPU: era o maior trabalho da tela). O lugar fica reservado.
+- P2-04 resolvido: com a mesa 3D cheia em tela estreita, as etiquetas ficam
+  menores, os nomes longos são cortados (o nome inteiro aparece ao passar o
+  dedo ou o mouse) e as de trás sobem quando encostam em outra. Medido em
+  360 px com 10 jogadores: as 10 aparecem, nenhuma por cima de outra.
+- Botões pequenos (`size="sm"`) e abas ganharam área de toque de 44 px.
+  Continua com 28 px o botão de anotação da mesa 2D, de propósito: uma área
+  maior roubaria o toque do boneco ao lado.
+- O CLS de `/jogar` subiu de 0,015 para 0,034: a fonte chega por volta de
+  2,5 s na rede lenta e encurta o título. Pré-carregar a fonte custaria
+  ~0,45 s de banda que o código também usa; ficou como está.
 
 ## Métricas de uso (plano, aguarda aprovação)
 

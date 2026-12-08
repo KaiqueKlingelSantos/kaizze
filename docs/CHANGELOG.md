@@ -1,5 +1,14 @@
 # Mudanças
 
+## 08/12/2026 — Tela de entrar mais leve e mesa 3D cheia legível
+
+- A tela de entrar e o perfil travam menos ao abrir no celular: os retratos
+  dos personagens entram logo depois do primeiro quadro, em partes.
+- Mesa 3D com 8 a 10 jogadores no celular: etiquetas menores, nomes longos
+  cortados e nenhuma etiqueta por cima de outra. Antes, duas sumiam atrás das
+  outras.
+- Botões pequenos e abas aceitam o toque numa área de 44 px.
+
 ## 08/12/2026 — Auditoria de produto: mais rápido e melhor no celular
 
 - Trocar de personagem ficou duas vezes mais rápido no celular: só o retrato
