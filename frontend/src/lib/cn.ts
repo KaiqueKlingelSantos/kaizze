@@ -2,6 +2,11 @@ import { clsx, type ClassValue } from 'clsx';
 
 export const cn = (...inputs: ClassValue[]) => clsx(inputs);
 
+/** Tempo restante arredondado para cima no segundo inteiro: o relógio mostrado é o mesmo, e o valor só muda uma vez por segundo. */
+export function wholeSeconds(ms: number): number {
+  return Math.max(0, Math.ceil(ms / 1000)) * 1000;
+}
+
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(total / 60);

@@ -1,3 +1,4 @@
+import { memo, useId } from 'react';
 import type { AvatarId } from '@kaizze/shared';
 import { cn } from '@/lib/cn';
 import { CHARACTERS } from './characters';
@@ -14,9 +15,10 @@ interface AvatarProps {
   bare?: boolean;
 }
 
-export function Avatar({ id, size = 40, className, dimmed, bare }: AvatarProps) {
+/** Retrato desenhado. Memorizado (é puro) e com recorte de id único: o mesmo personagem pode aparecer duas vezes na tela. */
+export const Avatar = memo(function Avatar({ id, size = 40, className, dimmed, bare }: AvatarProps) {
   const character = CHARACTERS[id] ?? CHARACTERS['et-verde'];
-  const clip = `av-${id}`;
+  const clip = `av-${useId().replace(/:/g, '')}`;
   return (
     <svg
       viewBox="0 0 64 64"
@@ -43,4 +45,4 @@ export function Avatar({ id, size = 40, className, dimmed, bare }: AvatarProps) 
       )}
     </svg>
   );
-}
+});

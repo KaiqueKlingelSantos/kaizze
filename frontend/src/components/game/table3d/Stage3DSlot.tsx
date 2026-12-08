@@ -65,7 +65,7 @@ export function Stage3DToggle({
         title={tip}
         onClick={() => (available ? onChange(!on) : setHint((h) => !h))}
         className={cn(
-          'inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-bold ring-1 transition-colors',
+          'kz-hit relative inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-bold ring-1 transition-colors',
           !available && 'bg-ink-950/70 text-fg-subtle line-through ring-paper/10',
           available && on && 'bg-brand text-on-brand ring-brand',
           available && !on && 'bg-ink-950/70 text-fg-muted ring-paper/15 hover:text-fg',

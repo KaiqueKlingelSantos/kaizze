@@ -195,6 +195,18 @@
 .kz-curtain-l, .kz-curtain-r { animation: kz-sway 8s ease-in-out infinite; transform-origin: top; transform-box: fill-box; }
 
 @layer components {
+  /* Área de toque de pelo menos 44 px sem mudar o desenho (botões de ícone pequenos).
+     O elemento precisa estar posicionado (relative ou absolute). */
+  .kz-hit::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
   /* Superfície padrão: vidro discreto, sem brilho exagerado. */
   /* Superfície padrão: sólida, borda clara e "sombra de chão" como peça de jogo. */
   .surface {

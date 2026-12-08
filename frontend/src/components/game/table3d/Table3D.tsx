@@ -225,7 +225,7 @@ export default function Table3D({ players, turn, myId, choosable, onChoose, note
                     type="button"
                     onClick={() => onToggleNote(p.id)}
                     className={cn(
-                      'grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-ink-950 transition-colors',
+                      'grid size-7 place-items-center rounded-full text-[12px] font-bold ring-2 ring-ink-950 transition-colors',
                       note === 'suspect' && 'bg-danger-fill text-white',
                       note === 'trusted' && 'bg-ok text-ink-950',
                       !note && 'bg-ink-700 text-fg-subtle',

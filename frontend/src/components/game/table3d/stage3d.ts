@@ -20,6 +20,8 @@ export interface StageEnv {
   fastGL: boolean;
   reducedMotion: boolean;
   saveData: boolean;
+  /** Toque como entrada principal (celular, tablet): o 3D começa desligado para poupar bateria. */
+  touch: boolean;
 }
 
 /** O botão "3D" aparece sempre que o navegador desenha 3D. */
@@ -30,7 +32,7 @@ export function stage3dAvailable(env: StageEnv): boolean {
 /** Sem escolha da pessoa (`pref` null), liga só onde não vai pesar nem incomodar. */
 export function stage3dEnabled(o: StageEnv & { pref: boolean | null }): boolean {
   if (!o.webgl) return false;
-  return o.pref ?? (o.fastGL && !o.reducedMotion && !o.saveData);
+  return o.pref ?? (o.fastGL && !o.reducedMotion && !o.saveData && !o.touch);
 }
 
 /** Por que o 3D não veio ligado sozinho (texto para o botão), ou null. */
@@ -39,17 +41,19 @@ export function stage3dWhyOff(env: StageEnv): string | null {
   if (!env.fastGL) return 'Seu navegador está desenhando sem a placa de vídeo, então o 3D começa desligado (pode ficar lento). Toque para ligar mesmo assim.';
   if (env.reducedMotion) return 'Seu aparelho pede menos movimento (no Windows: Efeitos de animação), então o 3D começa desligado. Toque para ligar.';
   if (env.saveData) return 'A economia de dados está ligada, então o 3D começa desligado. Toque para ligar.';
+  if (env.touch) return 'No celular o 3D começa desligado para poupar bateria. Toque para ligar.';
   return null;
 }
 
 export function stage3dEnv(): StageEnv {
-  if (typeof window === 'undefined') return { webgl: false, fastGL: false, reducedMotion: false, saveData: false };
+  if (typeof window === 'undefined') return { webgl: false, fastGL: false, reducedMotion: false, saveData: false, touch: false };
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return {
     webgl: hasWebGL(),
     fastGL: hasFastWebGL(),
     reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     saveData: conn?.saveData === true,
+    touch: window.matchMedia?.('(pointer: coarse)').matches ?? false,
   };
 }
 

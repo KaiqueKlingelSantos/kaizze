@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { PublicPlayer, TurnState } from '@kaizze/shared';
 import { Bubble, Character } from './Character';
 import { WoodTable } from './WoodTable';
+import { tableSeats, tableShape } from './tableLayout2d';
 import { cn, formatClock } from '@/lib/cn';
 import { sfx } from '@/lib/sfx';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -42,14 +43,16 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
   const size = compact ? (players.length > 7 ? 48 : 56) : players.length > 8 ? 64 : 76;
 
   // Posição de cada jogador numa elipse ao redor da mesa (eu sempre embaixo).
+  // No celular com muita gente a mesa fica mais alta que larga e os nomes mais curtos.
+  const shape = useMemo(() => tableShape(players.length, compact), [players.length, compact]);
   const seats = useMemo(() => {
     const meIndex = Math.max(0, players.findIndex((p) => p.id === myId));
     const ordered = [...players.slice(meIndex), ...players.slice(0, meIndex)];
-    return ordered.map((p, i) => {
-      const angle = Math.PI / 2 + (i / ordered.length) * Math.PI * 2;
-      return { player: p, x: 50 + 41 * Math.cos(angle), y: 50 + 37 * Math.sin(angle) };
-    });
-  }, [players, myId]);
+    const pos = tableSeats(ordered.length, shape);
+    return ordered.map((p, i) => ({ player: p, ...pos[i]! }));
+  }, [players, myId, shape]);
+  /** Metade da placa de nome + folga: o lugar não chega tão perto da borda que o nome saia da tela. */
+  const edge = shape.labelMax / 2 + 4;
 
   const turnLeft = useCountdown(turn.endsAt);
   const pos = (id: string | null) => seats.find((s) => s.player.id === id);
@@ -67,7 +70,7 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
   const lineColor = (asker && colors[asker.player.id]) || 'var(--color-paper)';
 
   return (
-    <div className="relative mx-auto aspect-[5/4] w-full max-w-[760px] sm:aspect-[16/11]">
+    <div className="relative mx-auto w-full max-w-[760px]" style={{ aspectRatio: shape.aspect }}>
       {/* Chão da sala: separa a mesa do cenário atrás */}
       <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[48px] sm:-inset-x-10 bg-[radial-gradient(ellipse_at_center,rgb(11_18_48/0.9)_38%,rgb(11_18_48/0.55)_68%,transparent_100%)]" />
       {/* Mesa de nogueira com veios, verniz e a marca gravada */}
@@ -138,17 +141,18 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
           <div
             key={player.id}
             className={cn('absolute -translate-x-1/2 -translate-y-1/2', (isAsker || isTarget) && 'z-10')}
-            style={{ left: `${x}%`, top: `${y}%` }}
+            style={{ left: `clamp(${edge}px, ${x}%, calc(100% - ${edge}px))`, top: `${y}%` }}
           >
+            {/* Só escala e opacidade (aceleradas pela placa de vídeo): animar `filter` redesenhava a mesa a cada quadro no celular. */}
             <motion.div
               className="relative"
               initial={false}
               animate={
                 focus
                   ? isAsker || isTarget
-                    ? { scale: 1.12, opacity: 1, filter: 'saturate(1) brightness(1)' }
-                    : { scale: 0.93, opacity: 0.55, filter: 'saturate(0.4) brightness(0.85)' }
-                  : { scale: 1, opacity: 1, filter: 'saturate(1) brightness(1)' }
+                    ? { scale: 1.12, opacity: 1 }
+                    : { scale: 0.93, opacity: 0.5 }
+                  : { scale: 1, opacity: 1 }
               }
               transition={{ type: 'spring', stiffness: 240, damping: 22 }}
             >
@@ -165,13 +169,14 @@ export function TableScene({ players, turn, myId, choosable, onChoose, notes, on
                 onClick={can ? () => onChoose(player.id) : undefined}
                 ariaLabel={`Perguntar para ${player.nickname}`}
                 cosmetics={player.cosmetics}
+                labelMax={shape.labelMax}
               />
               {player.id !== myId && (
                 <button
                   type="button"
                   onClick={() => onToggleNote(player.id)}
                   className={cn(
-                    'absolute -left-2 top-0 grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-ink-950 transition-colors',
+                    'absolute -left-2 top-0 grid size-7 place-items-center rounded-full text-[12px] font-bold ring-2 ring-ink-950 transition-colors',
                     note === 'suspect' && 'bg-danger-fill text-white',
                     note === 'trusted' && 'bg-ok text-ink-950',
                     !note && 'bg-ink-700 text-fg-subtle opacity-0 hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-70',

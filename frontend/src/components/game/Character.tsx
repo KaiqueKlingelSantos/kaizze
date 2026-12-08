@@ -32,6 +32,8 @@ interface CharacterProps {
   ariaLabel?: string;
   /** Moldura e adesivo desbloqueados pelo jogador. */
   cosmetics?: Cosmetics;
+  /** Largura máxima da placa de nome, em px (padrão 132). */
+  labelMax?: number;
 }
 
 /**
@@ -52,6 +54,7 @@ export function Character({
   bare,
   ariaLabel,
   cosmetics,
+  labelMax,
 }: CharacterProps) {
   const frame = cosmetics && cosmetics.frame !== 'nenhuma' ? FRAME_STYLE[cosmetics.frame] : null;
   const sticker = cosmetics && cosmetics.sticker !== 'nenhum' ? STICKER_STYLE[cosmetics.sticker] : null;
@@ -147,7 +150,7 @@ export function Character({
         </motion.div>
       </div>
       {label && (
-        <NamePlate color={playerColor} className="mt-2">
+        <NamePlate color={playerColor} className="mt-2" maxWidth={labelMax}>
           {label}
         </NamePlate>
       )}
@@ -203,9 +206,10 @@ export function Bubble({
 }
 
 /** Placa de identificação: faixa na cor do jogador. `fluid` encolhe até a largura de quem a contém. */
-export function NamePlate({ color, fluid, className, children }: { color?: string; fluid?: boolean; className?: string; children: ReactNode }) {
+export function NamePlate({ color, fluid, className, maxWidth, children }: { color?: string; fluid?: boolean; className?: string; maxWidth?: number; children: ReactNode }) {
   return (
     <div
+      style={maxWidth ? { maxWidth } : undefined}
       className={cn(
         'flex items-stretch overflow-hidden rounded-[3px] bg-ink-800 text-fg ring-1 ring-[var(--line-strong)] shadow-[0_2px_0_rgb(6_10_28/0.45)]',
         fluid ? 'max-w-full' : 'max-w-[132px]',

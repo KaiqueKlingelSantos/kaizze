@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '@/store/game';
+import { wholeSeconds } from '@/lib/cn';
 
-/** Tempo restante até `endsAt` (relógio do servidor), atualizado ~4x por segundo. */
+/**
+ * Tempo restante até `endsAt` (relógio do servidor), em segundos inteiros.
+ * Confere 4x por segundo, mas o valor só muda (e a tela só redesenha) quando vira o segundo.
+ */
 export function useCountdown(endsAt: number | null | undefined, frozenMs = 0): number {
   const offset = useGame((s) => s.clockOffset);
-  const compute = () => (endsAt ? Math.max(0, endsAt - (Date.now() + offset)) : frozenMs);
+  const compute = () => wholeSeconds(endsAt ? endsAt - (Date.now() + offset) : frozenMs);
   const [ms, setMs] = useState(compute);
 
   useEffect(() => {

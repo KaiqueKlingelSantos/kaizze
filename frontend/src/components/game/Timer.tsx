@@ -36,7 +36,7 @@ export function Timer({
     <div aria-hidden className={cn('h-[3px] overflow-hidden rounded-full bg-paper/12', compact ? 'w-14' : 'mt-3 w-full')}>
       <div
         className="h-full rounded-full"
-        style={{ width: `${pct * 100}%`, background: STAGE_COLOR[stage], transition: 'width 250ms linear, background-color 400ms' }}
+        style={{ width: `${pct * 100}%`, background: STAGE_COLOR[stage], transition: 'width 1000ms linear, background-color 400ms' }}
       />
     </div>
   );

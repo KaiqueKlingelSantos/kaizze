@@ -1,5 +1,26 @@
 # Mudanças
 
+## 08/12/2026 — Auditoria de produto: mais rápido e melhor no celular
+
+- Trocar de personagem ficou duas vezes mais rápido no celular: só o retrato
+  antigo e o novo se redesenham. As telas da sala e de entrar só se redesenham
+  quando muda o que elas mostram, e não a cada mensagem do chat.
+- A tela de entrar carrega mais rápido: o apelido e o código da sala são
+  conferidos com funções pequenas (o servidor continua validando tudo) e a
+  tela é baixada em segundo plano enquanto a inicial está aberta. Isso não
+  acontece com economia de dados ligada nem na rede 2G.
+- O cronômetro atualiza uma vez por segundo, e o holofote da mesa 2D não anima
+  mais o filtro de cor dos outros jogadores.
+- Mesa 2D no celular: com até 6 jogadores a mesa fica quadrada, e com 7 a 10
+  fica mais alta que larga. Os bonecos não se sobrepõem mais e os nomes ficam
+  dentro da tela, mesmo em 320 px.
+- Botões pequenos (som, remover jogador, botão 3D) agora aceitam o toque numa
+  área de 44 px, sem mudar o desenho. O botão de anotação na mesa 2D cresceu.
+- No celular o palco 3D começa desligado para poupar bateria. O botão "3D"
+  continua ligando.
+- Diagnóstico completo e planos de métricas e comercial em
+  `docs/AUDITORIA_PRODUTO.md`.
+
 ## 05/12/2026 — Mesa 3D: a pergunta fica clara e a cena roda mais leve
 
 - Quando alguém escolhe quem responde, quem pergunta vira o corpo e aponta para

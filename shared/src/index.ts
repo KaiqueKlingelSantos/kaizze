@@ -1,6 +1,7 @@
 export * from './constants';
 export * from './types';
 export * from './schemas';
+export { nicknameProblem, parseRoomCode } from './checks';
 export * from './events';
 export * from './moderation';
 export * from './cosmetics';

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Loader2 } from 'lucide-react';
-import { roomCodeSchema, type PrivateRole, type PublicRoomState } from '@kaizze/shared';
+import { parseRoomCode, type PrivateRole, type PublicRoomState } from '@kaizze/shared';
 import { Backdrop, type Scene } from '@/components/brand/Backdrops';
 import { PhaseIntro, type IntroCopy } from '@/components/game/PhaseIntro';
 import { useGameAudio } from '@/hooks/useGameAudio';
@@ -37,9 +38,11 @@ const SCREENS = {
 export default function Room() {
   const params = useParams();
   const navigate = useNavigate();
-  const parsed = roomCodeSchema.safeParse(params.code ?? '');
-  const code = parsed.success ? parsed.data : null;
-  const { session, state, resuming, connection, notice, clearNotice } = useGame();
+  const code = parseRoomCode(params.code ?? '');
+  // Só o que a tela usa: chat, reações e contagem de online não redesenham a partida inteira.
+  const { session, state, resuming, connection, notice, clearNotice } = useGame(
+    useShallow((s) => ({ session: s.session, state: s.state, resuming: s.resuming, connection: s.connection, notice: s.notice, clearNotice: s.clearNotice })),
+  );
 
   // Sessão encerrada (expulso, sala expirada): volta ao lobby com aviso.
   useEffect(() => {

@@ -3,13 +3,16 @@ import { diffFigures, lineupCols, lineupFit, lineupPositions, stage3dAvailable, 
 import { storage } from '@/lib/storage';
 
 describe('palco 3D: quando aparece', () => {
-  const env = { webgl: true, fastGL: true, reducedMotion: false, saveData: false };
+  const env = { webgl: true, fastGL: true, reducedMotion: false, saveData: false, touch: false };
 
   it('sem escolha da pessoa: liga sozinho só com placa de vídeo, sem menos-movimento e sem economia de dados', () => {
     expect(stage3dEnabled({ ...env, pref: null })).toBe(true);
     expect(stage3dEnabled({ ...env, fastGL: false, pref: null })).toBe(false);
     expect(stage3dEnabled({ ...env, reducedMotion: true, pref: null })).toBe(false);
     expect(stage3dEnabled({ ...env, saveData: true, pref: null })).toBe(false);
+    // Celular (toque como entrada principal): começa no 2D para poupar bateria.
+    expect(stage3dEnabled({ ...env, touch: true, pref: null })).toBe(false);
+    expect(stage3dEnabled({ ...env, touch: true, pref: true })).toBe(true);
   });
 
   it('o botão 3D aparece sempre que há WebGL, e a escolha da pessoa vale', () => {
@@ -27,6 +30,7 @@ describe('palco 3D: quando aparece', () => {
     expect(stage3dWhyOff({ ...env, fastGL: false })).toMatch(/placa de vídeo/);
     expect(stage3dWhyOff({ ...env, reducedMotion: true })).toMatch(/menos movimento/);
     expect(stage3dWhyOff({ ...env, saveData: true })).toMatch(/economia de dados/);
+    expect(stage3dWhyOff({ ...env, touch: true })).toMatch(/celular/);
   });
 
   it('preferência do palco 3D começa sem escolha', () => {

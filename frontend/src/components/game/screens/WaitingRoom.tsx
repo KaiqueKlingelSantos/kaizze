@@ -96,7 +96,7 @@ export function WaitingRoom() {
             {isHost && p.id !== myId && (
               <button
                 onClick={() => kick.run(p.id)}
-                className="absolute -right-2 -top-2 z-10 grid size-8 place-items-center rounded-full bg-danger-fill text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-90"
+                className="kz-hit absolute -right-2 -top-2 z-10 grid size-8 place-items-center rounded-full bg-danger-fill text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-90"
                 aria-label={`Remover ${p.nickname}`}
                 title="Remover da sala"
               >
@@ -181,7 +181,7 @@ export function WaitingRoom() {
                 return isHost && p.id !== myId ? (
                   <button
                     onClick={() => kick.run(p.id)}
-                    className="pointer-events-auto mb-1 grid size-7 place-items-center rounded-full bg-danger-fill text-white opacity-80 transition-opacity hover:opacity-100 focus:opacity-100"
+                    className="kz-hit pointer-events-auto relative mb-1 grid size-8 place-items-center rounded-full bg-danger-fill text-white opacity-80 transition-opacity hover:opacity-100 focus:opacity-100"
                     aria-label={`Remover ${p.nickname}`}
                     title="Remover da sala"
                   >

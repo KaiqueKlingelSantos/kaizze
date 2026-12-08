@@ -1,9 +1,10 @@
+import { useShallow } from 'zustand/react/shallow';
 import { Backdrop } from '@/components/brand/Backdrops';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, DoorOpen, Plus, RotateCcw } from 'lucide-react';
-import { ROOM_CODE_LENGTH, roomCodeSchema, type PublicRoomSummary } from '@kaizze/shared';
+import { ROOM_CODE_LENGTH, parseRoomCode, type PublicRoomSummary } from '@kaizze/shared';
 import { Avatar } from '@/components/brand/Avatar';
 import { api } from '@/lib/api';
 import { AppHeader } from '@/components/layout/AppHeader';
@@ -30,7 +31,9 @@ const BRIEFING = [
 export default function Play() {
   const navigate = useNavigate();
   const identity = useIdentity();
-  const { session, state, presence, notice, clearNotice, adopt } = useGame();
+  const { session, state, presence, notice, clearNotice, adopt } = useGame(
+    useShallow((s) => ({ session: s.session, state: s.state, presence: s.presence, notice: s.notice, clearNotice: s.clearNotice, adopt: s.adopt })),
+  );
   const [params] = useSearchParams();
   const [mode, setMode] = useState<Mode>(params.get('modo') === 'entrar' ? 'join' : 'create');
   const [code, setCode] = useState('');
@@ -57,9 +60,8 @@ export default function Play() {
     if (nErr) document.getElementById('identity-top')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     let parsedCode: string | null = null;
     if (mode === 'join') {
-      const r = roomCodeSchema.safeParse(code);
-      setCodeError(r.success ? null : 'Código inválido: 6 caracteres, sem 0, O, 1 ou I.');
-      parsedCode = r.success ? r.data : null;
+      parsedCode = parseRoomCode(code);
+      setCodeError(parsedCode ? null : 'Código inválido: 6 caracteres, sem 0, O, 1 ou I.');
       if (!parsedCode) return;
     }
     if (nErr) return;

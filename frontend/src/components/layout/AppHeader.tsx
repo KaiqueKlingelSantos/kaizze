@@ -53,7 +53,7 @@ export function SoundToggle() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="grid size-8 shrink-0 place-items-center rounded-full border border-paper/10 text-fg-muted transition-colors hover:text-fg"
+        className="kz-hit relative grid size-8 shrink-0 place-items-center rounded-full border border-paper/10 text-fg-muted transition-colors hover:text-fg"
         aria-label="Som e música"
         aria-expanded={open}
         aria-haspopup="dialog"

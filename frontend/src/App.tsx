@@ -6,7 +6,8 @@ import { applySeo, seoFor } from '@/lib/seo';
 import { connectRealtime } from '@/store/game';
 import Landing from '@/pages/Landing';
 
-const Play = lazy(() => import('@/pages/Play'));
+const loadPlay = () => import('@/pages/Play');
+const Play = lazy(loadPlay);
 const Room = lazy(() => import('@/pages/Room'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
@@ -26,6 +27,32 @@ function ScrollManager() {
   return null;
 }
 
+/**
+ * Na página inicial, depois que tudo carregou e o navegador ficou ocioso, baixa
+ * a tela de entrar (o próximo passo de quase todo mundo). Não baixa com economia
+ * de dados ou rede 2G.
+ */
+function PrefetchNext() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /2g/.test(conn?.effectiveType ?? '')) return;
+    let idle = 0;
+    const run = () => void loadPlay().catch(() => {});
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    const timer = window.setTimeout(() => {
+      if (hasIdle) idle = window.requestIdleCallback(run, { timeout: 4000 });
+      else run();
+    }, 1500);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [pathname]);
+  return null;
+}
+
 /** Título, link canônico e indexação conforme a rota. */
 function SeoManager() {
   const { pathname } = useLocation();
@@ -39,6 +66,7 @@ export function App() {
     <BrowserRouter>
       <ScrollManager />
       <SeoManager />
+      <PrefetchNext />
       <WakeNotice />
       <Suspense fallback={<div className="min-h-dvh" />}>
         <Routes>

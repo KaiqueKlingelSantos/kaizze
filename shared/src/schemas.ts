@@ -1,25 +1,17 @@
 import { z } from 'zod';
-import { AVATAR_IDS, GAME_MODES, LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, TIE_RULES, TURN_SECONDS } from './constants';
+import { AVATAR_IDS, GAME_MODES, LIMITS, TIE_RULES, TURN_SECONDS } from './constants';
 import { REACTIONS } from './types';
 import { censor, containsProfanity } from './moderation';
 import { FRAMES, STICKERS, TITLES } from './cosmetics';
+import { NICKNAME_CHARS, ROOM_CODE_REGEX, sanitizeText } from './checks';
 
-/** Remove caracteres de controle, de largura zero e normaliza espaços. */
-export function sanitizeText(input: string): string {
-  return input
-    .normalize('NFC')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { sanitizeText } from './checks';
 
-const roomCodeRegex = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
 
 export const roomCodeSchema = z
   .string()
   .transform((v) => v.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-  .pipe(z.string().regex(roomCodeRegex, 'Código de sala inválido'));
+  .pipe(z.string().regex(ROOM_CODE_REGEX, 'Código de sala inválido'));
 
 export const nicknameSchema = z
   .string()
@@ -29,7 +21,7 @@ export const nicknameSchema = z
       .string()
       .min(LIMITS.nickname.min, `Use pelo menos ${LIMITS.nickname.min} caracteres`)
       .max(LIMITS.nickname.max, `Use no máximo ${LIMITS.nickname.max} caracteres`)
-      .regex(/^[\p{L}\p{N} ._-]+$/u, 'Use apenas letras, números, espaço, ponto, hífen ou _')
+      .regex(NICKNAME_CHARS, 'Use apenas letras, números, espaço, ponto, hífen ou _')
       .refine((n) => !containsProfanity(n), 'Escolha outro apelido'),
   );
 

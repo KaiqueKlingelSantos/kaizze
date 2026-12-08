@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AVATAR_IDS, LIMITS, nicknameSchema, type AvatarId } from '@kaizze/shared';
+import { AVATAR_IDS, LIMITS, nicknameProblem, type AvatarId } from '@kaizze/shared';
 import { Avatar, avatarGroup, avatarName } from '@/components/brand/Avatar';
 import { Field } from '@/components/ui/primitives';
 import { sfx } from '@/lib/sfx';
@@ -19,8 +19,8 @@ interface Props {
 }
 
 export function validateNickname(nickname: string): string | null {
-  const r = nicknameSchema.safeParse(nickname);
-  return r.success ? null : (r.error.issues[0]?.message ?? 'Apelido inválido');
+  // Sem Zod no navegador: a mesma regra do servidor, numa função pequena (o servidor revalida).
+  return nicknameProblem(nickname);
 }
 
 /** Pequena explosão de estrelas quando um personagem é escolhido. */
@@ -44,12 +44,41 @@ function Burst() {
   );
 }
 
+/**
+ * Um quadradinho da grade. Memorizado: ao trocar de personagem, só o antigo e o
+ * novo se redesenham (antes eram os 18, com as animações de todos).
+ */
+const AvatarTile = memo(function AvatarTile({ id, i, active, onChoose }: { id: AvatarId; i: number; active: boolean; onChoose: (id: AvatarId) => void }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onChoose(id)}
+      aria-pressed={active}
+      aria-label={avatarName(id)}
+      title={`${avatarName(id)} · ${avatarGroup(id)}`}
+      initial={{ opacity: 0, y: 12, scale: 0.9 }}
+      animate={active ? { opacity: 1, y: [0, -10, 0], scale: 1.06 } : { opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -4, rotate: i % 2 ? 3 : -3 }}
+      whileTap={{ scale: 0.92 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 18, delay: active ? 0 : i * 0.02 }}
+      className={cn('relative grid aspect-square place-items-center rounded-[12px] p-1', active && 'ring-2 ring-paper')}
+    >
+      <div className="kz-idle w-full" style={{ animationDelay: `${(i * 0.23) % 2}s`, animationDuration: `${3 + (i % 4) * 0.4}s` }}>
+        <Avatar id={id} size={64} className="h-auto w-full" />
+      </div>
+    </motion.button>
+  );
+});
+
 export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, autoFocus }: Props) {
-  const choose = (id: AvatarId) => {
-    if (id === avatar) return;
+  // Função estável para a grade memorizada; lê sempre o personagem e o callback atuais.
+  const latest = useRef({ avatar, onAvatar });
+  latest.current = { avatar, onAvatar };
+  const [choose] = useState(() => (id: AvatarId) => {
+    if (id === latest.current.avatar) return;
     sfx.select();
-    onAvatar(id);
-  };
+    latest.current.onAvatar(id);
+  });
   const s3d = useStage3d();
   // Se o 3D falhar aqui, esta tela fica no 2D até recarregar (a preferência não muda).
   const [failed, setFailed] = useState(false);
@@ -127,32 +156,9 @@ export function IdentityForm({ nickname, avatar, onNickname, onAvatar, error, au
 
         {/* Grade: todos os personagens se mexendo */}
         <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
-          {AVATAR_IDS.map((id, i) => {
-            const active = avatar === id;
-            return (
-              <motion.button
-                key={id}
-                type="button"
-                onClick={() => choose(id)}
-                aria-pressed={active}
-                aria-label={avatarName(id)}
-                title={`${avatarName(id)} · ${avatarGroup(id)}`}
-                initial={{ opacity: 0, y: 12, scale: 0.9 }}
-                animate={active ? { opacity: 1, y: [0, -10, 0], scale: 1.06 } : { opacity: 1, y: 0, scale: 1 }}
-                whileHover={{ y: -4, rotate: i % 2 ? 3 : -3 }}
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 18, delay: active ? 0 : i * 0.02 }}
-                className={cn(
-                  'relative grid aspect-square place-items-center rounded-[12px] p-1',
-                  active && 'ring-2 ring-paper',
-                )}
-              >
-                <div className="kz-idle w-full" style={{ animationDelay: `${(i * 0.23) % 2}s`, animationDuration: `${3 + (i % 4) * 0.4}s` }}>
-                  <Avatar id={id} size={64} className="h-auto w-full" />
-                </div>
-              </motion.button>
-            );
-          })}
+          {AVATAR_IDS.map((id, i) => (
+            <AvatarTile key={id} id={id} i={i} active={avatar === id} onChoose={choose} />
+          ))}
         </div>
       </fieldset>
     </div>
