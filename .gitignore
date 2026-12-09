@@ -8,6 +8,9 @@ coverage
 .DS_Store
 /scripts/.screens
 
+# Pacote do itch.io (npm run build:itch)
+/dist-itch/
+
 # Cópia acidental do repositório dentro dele mesmo (ex.: git clone no Codespace)
 /kaizze/
 

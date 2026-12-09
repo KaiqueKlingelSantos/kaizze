@@ -66,6 +66,8 @@ jobs:
       - name: League of Legends (locais e Campeão secreto)
         run: node scripts/e2e-lol.mjs
         env: { APP_URL: "http://localhost:4173" }
+      - name: Lançador do itch.io (pacote, abas novas, sandbox, celular)
+        run: node scripts/e2e-itch.mjs
       - name: Capturas e logs em caso de falha
         if: failure()
         uses: actions/upload-artifact@v4

@@ -1,5 +1,18 @@
 # Mudanças
 
+## 09/12/2026 — Material de lançamento e pacote do itch.io
+
+- `docs/lancamento/`: roteiro do teste com amigos (com ficha para devolver),
+  textos e passo a passo da página do itch.io, três roteiros de vídeo curto e
+  os cuidados antes de postar. Capa do itch.io e 7 capturas de uma partida real.
+- Pacote do itch.io (`npm run build:itch`): uma página leve que abre o jogo
+  oficial numa aba nova. O site continua proibindo ser aberto dentro de outra
+  página (proteção contra clickjacking); nada muda no site publicado.
+- `scripts/og-image.mjs` aceita outro tamanho, zoom e arquivo de saída (usado
+  para a capa do itch.io). Sem mudança na imagem de prévia dos links.
+- Aviso: a tarefa que mantinha o servidor acordado roda só de 2 a 4 vezes por
+  dia no GitHub, não a cada 10 minutos. Saídas em `docs/lancamento/README.md`.
+
 ## 09/12/2026 — Métricas de uso (sem dado pessoal)
 
 - O servidor passa a contar por dia: perfis criados, salas criadas, entradas,

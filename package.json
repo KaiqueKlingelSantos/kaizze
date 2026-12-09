@@ -18,6 +18,8 @@
     "build": "npm run build --workspace backend && npm run build --workspace frontend",
     "test": "npm run test --workspace shared && npm run test --workspace backend && npm run test --workspace frontend",
     "test:e2e": "node scripts/e2e.mjs && node scripts/e2e-modes.mjs && node scripts/e2e-lol.mjs",
+    "build:itch": "node scripts/build-itch.mjs",
+    "test:itch": "node scripts/e2e-itch.mjs",
     "typecheck": "npm run typecheck --workspaces",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

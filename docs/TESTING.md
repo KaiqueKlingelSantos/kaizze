@@ -6,6 +6,7 @@
 npm run check            # tipos + lint + testes automáticos (o mesmo que o CI roda primeiro)
 npm test                 # testes automáticos dos 3 pacotes
 npm run test:e2e         # ponta a ponta no navegador (precisa do servidor e do site rodando)
+npm run test:itch        # lançador do itch.io (não precisa de servidor)
 ```
 
 Os testes com banco real só rodam quando `TEST_DATABASE_URL` existe (o CI define):
@@ -34,7 +35,7 @@ servidor recusa conexões em tempo real de outras origens.
 | Regras compartilhadas, validação, moderação | Vitest | `shared/src/*.test.ts` | 58 |
 | Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 130 (122 sem banco) |
 | Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 138 |
-| Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 3 roteiros |
+| Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 4 roteiros |
 
 ### Testes do servidor por arquivo
 
@@ -52,8 +53,13 @@ servidor recusa conexões em tempo real de outras origens.
 - `e2e.mjs`: partida completa com 5 navegadores (um com tela de celular), resultado, card, nova partida e recarregar a página.
 - `e2e-modes.mjs`: modo texto, locais da sala, Campeão secreto e acessibilidade (axe, 0 problemas graves).
 - `e2e-lol.mjs`: League of Legends nos dois modos.
+- `e2e-itch.mjs`: o pacote do itch.io (`npm run build:itch`). Simula o itch com
+  uma página de outro endereço, moldura e sandbox: confere o zip, as abas novas
+  de "Criar sala" e "Entrar", o código errado, a aba bloqueada pelo sandbox,
+  celular em pé e janela deitada, axe e nenhum pedido a outro servidor (o site
+  oficial é simulado; o teste nunca acessa a produção).
 
-Os três rodam no CI desde o KZ-008.
+Os três primeiros rodam no CI desde o KZ-008; o do itch.io desde 09/12/2026.
 
 O Chromium do CI desenha WebGL por software (SwiftShader). O site trata isso
 como "sem placa de vídeo" e mostra o 2D na escolha e na sala, então os três
