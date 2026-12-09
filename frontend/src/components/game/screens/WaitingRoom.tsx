@@ -197,7 +197,7 @@ export function WaitingRoom() {
                 const title = titleLabel(p.cosmetics?.title);
                 return (
                   <>
-                    <NamePlate color={colors[p.id]} fluid className={cn(!p.connected && 'opacity-60')}>
+                    <NamePlate color={colors[p.id]} fluid squeeze className={cn(!p.connected && 'opacity-60')}>
                       {p.id === myId ? `${p.nickname} (você)` : p.nickname}
                     </NamePlate>
                     {!p.connected ? (

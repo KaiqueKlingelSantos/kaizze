@@ -133,13 +133,13 @@ Todas em [`imagens/`](imagens/), tiradas de uma partida real rodando aqui
 | Arquivo | Uso |
 |---|---|
 | `capa-itch.jpg` (1260 × 1000) | **Cover image**. Mesma proporção do tamanho que o itch costuma pedir (630 × 500), em dobro para ficar nítida (confira) |
-| `1-mesa-3d.jpg` | 1ª captura: a mesa na hora da pergunta |
+| `1-mesa-3d.jpg` | 1ª captura: a mesa 3D na hora da pergunta |
 | `2-carta-do-espiao.jpg` | A carta secreta do espião |
 | `3-votacao.jpg` | Votação convocada |
 | `4-espiao-descoberto.jpg` | Espião descoberto, com a última chance de acertar o local |
 | `5-resultado.jpg` | Tela de resultado |
-| `6-sala-de-espera.jpg` | Sala de espera com 5 jogadores |
-| `7-celular-mesa.jpg` | A mesa no celular |
+| `6-sala-de-espera.jpg` | Sala de espera em 3D com 7 jogadores |
+| `7-celular-mesa.jpg` | A mesa 3D no celular |
 
 Para gerar a capa de novo (com o site rodando localmente):
 

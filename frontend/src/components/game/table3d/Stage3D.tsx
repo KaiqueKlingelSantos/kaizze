@@ -46,7 +46,8 @@ function place(el: HTMLElement, t: StageTag | undefined, w: number, anchor: 'hea
   const tf =
     anchor === 'head'
       ? `translate(${x}px, ${Math.round(t.y)}px) translate(-50%, -100%)`
-      : `translate(${x}px, ${Math.round(t.footY) + 4}px) translateX(-50%)`;
+      : // Fila apertada (nome em duas linhas): a etiqueta sobe até os pés, para não descer sobre a cabeça da fileira da frente.
+        `translate(${x}px, ${Math.round(t.footY) + (el.dataset.tight === 'true' ? -10 : 4)}px) translateX(-50%)`;
   if (el.style.transform !== tf) el.style.transform = tf;
 }
 
@@ -86,9 +87,9 @@ export default function Stage3D({ mode, figures, open = 0, renderTag, renderHead
       const mw = `${room}px`;
       const tight = String(room < 90);
       for (const [id, el] of footRefs.current) {
-        if (id.startsWith('vaga-')) {
-          if (el.dataset.tight !== tight) el.dataset.tight = tight;
-        } else if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
+        // Fila apertada: "Vaga aberta" vira "Vaga" e o nome quebra em duas linhas.
+        if (el.dataset.tight !== tight) el.dataset.tight = tight;
+        if (!id.startsWith('vaga-') && el.style.maxWidth !== mw) el.style.maxWidth = mw;
         place(el, tags[id], w, 'foot');
       }
       for (const [id, el] of headRefs.current) place(el, tags[id], w, 'head');
@@ -140,14 +141,15 @@ export default function Stage3D({ mode, figures, open = 0, renderTag, renderHead
           {figures.map((f) => (
             <div key={f.id}>
               {renderHead && (
-                <div ref={keep(headRefs.current, f.id)} className="absolute left-0 top-0 will-change-transform" style={{ visibility: 'hidden' }}>
+                // z-10: coroa e "Remover" ficam acima dos nomes (com duas fileiras, o nome de trás encosta na cabeça da frente).
+                <div ref={keep(headRefs.current, f.id)} className="absolute left-0 top-0 z-10 will-change-transform" style={{ visibility: 'hidden' }}>
                   {renderHead(f.id)}
                 </div>
               )}
               {renderTag && (
                 <div
                   ref={keep(footRefs.current, f.id)}
-                  className="pointer-events-auto absolute left-0 top-0 flex flex-col items-center will-change-transform"
+                  className="group/tag pointer-events-auto absolute left-0 top-0 flex flex-col items-center will-change-transform"
                   style={{ visibility: 'hidden', maxWidth: 120 }}
                 >
                   {renderTag(f.id)}

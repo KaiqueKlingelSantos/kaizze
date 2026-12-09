@@ -206,10 +206,15 @@ export function Bubble({
 }
 
 /** Placa de identificação: faixa na cor do jogador. `fluid` encolhe até a largura de quem a contém. */
-export function NamePlate({ color, fluid, className, maxWidth, children }: { color?: string; fluid?: boolean; className?: string; maxWidth?: number; children: ReactNode }) {
+/** Com `squeeze`, quebra em até duas linhas quando um ancestral `group/tag` estiver com data-tight (fila do palco apertada). */
+const SQUEEZE =
+  'group-data-[tight=true]/tag:line-clamp-2 group-data-[tight=true]/tag:whitespace-normal group-data-[tight=true]/tag:[overflow-wrap:anywhere] group-data-[tight=true]/tag:px-1 group-data-[tight=true]/tag:text-[11.5px] group-data-[tight=true]/tag:leading-[1.15]';
+
+export function NamePlate({ color, fluid, squeeze, className, maxWidth, children }: { color?: string; fluid?: boolean; squeeze?: boolean; className?: string; maxWidth?: number; children: ReactNode }) {
   return (
     <div
       style={maxWidth ? { maxWidth } : undefined}
+      title={squeeze && typeof children === 'string' ? children : undefined}
       className={cn(
         'flex items-stretch overflow-hidden rounded-[3px] bg-ink-800 text-fg ring-1 ring-[var(--line-strong)] shadow-[0_2px_0_rgb(6_10_28/0.45)]',
         fluid ? 'max-w-full' : 'max-w-[132px]',
@@ -217,7 +222,7 @@ export function NamePlate({ color, fluid, className, maxWidth, children }: { col
       )}
     >
       {color && <span aria-hidden className="w-1.5 shrink-0" style={{ background: color }} />}
-      <span className="truncate px-2 py-0.5 text-center text-[13px] font-bold">{children}</span>
+      <span className={cn('truncate px-2 py-0.5 text-center text-[13px] font-bold', squeeze && SQUEEZE)}>{children}</span>
     </div>
   );
 }

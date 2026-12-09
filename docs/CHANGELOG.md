@@ -1,5 +1,15 @@
 # Mudanças
 
+## 09/12/2026 — Nomes legíveis na sala de espera 3D cheia
+
+- No celular, com 8 a 10 jogadores na fila 3D, o nome quebra em até duas
+  linhas com letra um pouco menor, em vez de virar "Ag…". Ao passar o mouse,
+  aparece o nome inteiro.
+- A coroa e o botão de remover ficam sempre por cima dos nomes: em telas de
+  320 px, o nome de quem está atrás cobria o "Remover" de quem está na frente.
+- Página do itch.io: a mesa (computador e celular) e a sala de espera agora
+  aparecem em 3D.
+
 ## 09/12/2026 — Material de lançamento e pacote do itch.io
 
 - `docs/lancamento/`: roteiro do teste com amigos (com ficha para devolver),
