@@ -108,3 +108,14 @@ model RoomSnapshot {
 
   @@index([updatedAt])
 }
+
+/// Contagens de uso por dia (horário de Brasília), sem dado pessoal: só o
+/// nome do evento, o dia, o tipo de aparelho (ou "all") e quantas vezes.
+model DailyMetric {
+  day    DateTime @db.Date
+  event  String
+  device String
+  count  Int      @default(0)
+
+  @@id([day, event, device])
+}

@@ -31,9 +31,9 @@ servidor recusa conexões em tempo real de outras origens.
 
 | Camada | Ferramenta | Onde | Quantidade (08/12/2026) |
 | --- | --- | --- | --- |
-| Regras compartilhadas, validação, moderação | Vitest | `shared/src/shared.test.ts`, `shared/src/checks.test.ts` | 51 |
-| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 122 (116 sem banco) |
-| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 136 |
+| Regras compartilhadas, validação, moderação | Vitest | `shared/src/*.test.ts` | 58 |
+| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 130 (122 sem banco) |
+| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 138 |
 | Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 3 roteiros |
 
 ### Testes do servidor por arquivo

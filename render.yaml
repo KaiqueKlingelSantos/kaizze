@@ -34,3 +34,6 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      # Opcional: chave para ler as métricas de uso (GET /api/metrics).
+      - key: METRICS_TOKEN
+        sync: false

@@ -13,6 +13,8 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   MAX_ROOMS: z.coerce.number().int().positive().default(2000),
   MAX_CONNECTIONS_PER_IP: z.coerce.number().int().positive().default(20),
+  /** Opcional: chave para ler as métricas (GET /api/metrics). Sem ela, a leitura não existe. */
+  METRICS_TOKEN: z.string().min(24, 'Use pelo menos 24 caracteres').max(128).optional().or(z.literal('').transform(() => undefined)),
 });
 
 export type Env = z.infer<typeof envSchema>;

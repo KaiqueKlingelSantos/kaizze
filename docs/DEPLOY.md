@@ -48,6 +48,7 @@ Variáveis de ambiente:
 | `DATABASE_URL` | URL do Supabase |
 | `CORS_ORIGINS` | `https://seu-app.vercel.app` (adicione domínios próprios separados por vírgula). Vale também para a conexão em tempo real: um site fora da lista não conecta. |
 | `TRUST_PROXY` | `3` (quantidade de proxies do Render; confira em `forwardedHops` no `/health`, veja `docs/OPERATIONS.md`) |
+| `METRICS_TOKEN` | Opcional. Chave para ler as métricas de uso (mínimo de 24 caracteres; veja `docs/OPERATIONS.md`, seção 8). Sem ela, a leitura fica desligada, mas a contagem continua. |
 
 O `--include=dev` é necessário: com `NODE_ENV=production` o npm pularia as ferramentas de build (Prisma CLI, tsup, tsx). O comando de início aplica migrações e carrega os locais antes de subir o servidor. O Render injeta `PORT` automaticamente. Teste em `https://<serviço>.onrender.com/health` — deve responder `"database":"up"`.
 

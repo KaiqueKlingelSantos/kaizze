@@ -4,6 +4,7 @@ import { MotionConfig } from 'motion/react';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { installErrorReporting } from './lib/errorReporter';
+import { trackSessionStart } from './lib/track';
 import './styles/index.css';
 
 // Modo leve: aparelhos modestos ou economia de dados desligam as animações contínuas.
@@ -14,6 +15,7 @@ import './styles/index.css';
 }
 
 installErrorReporting();
+trackSessionStart();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

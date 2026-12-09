@@ -25,6 +25,7 @@ import { storage } from '@/lib/storage';
 import { getCosmeticsChoice } from '@/lib/cosmetics';
 import { splitCode } from '@/lib/cn';
 import { useGame } from '@/store/game';
+import { track } from '@/lib/track';
 
 const SCREENS = {
   lobby: WaitingRoom,
@@ -193,6 +194,8 @@ function JoinInvite({ code }: { code: string }) {
         ...(token ? { profileToken: token } : {}),
         cosmetics: getCosmeticsChoice(),
       });
+      // Entrou pelo link do convite (/sala/CÓDIGO).
+      track('invite_accepted');
       adopt(data);
     } catch (e2) {
       const message = e2 instanceof Error ? e2.message : 'Não foi possível entrar.';

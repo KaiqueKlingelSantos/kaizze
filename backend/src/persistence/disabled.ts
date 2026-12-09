@@ -1,4 +1,5 @@
 import { PersistenceDisabledError } from '../lib/errors';
+import type { MetricsStore } from '../services/Metrics';
 import type { BalanceRepository, HealthProbe, MatchRecorder, ProfileRepository, RoomStore } from './repositories';
 
 /**
@@ -18,6 +19,7 @@ export class DisabledProfileRepository implements ProfileRepository {
   rotate = async () => this.fail();
   history = async () => this.fail();
   remove = async () => this.fail();
+  markSeen = async () => null;
 }
 
 export class DisabledMatchRecorder implements MatchRecorder {
@@ -37,4 +39,11 @@ export const disabledRoomStore: RoomStore = {
   load: async () => null,
   remove: async () => undefined,
   purge: async () => undefined,
+};
+
+/** Sem banco: as métricas não são contadas. */
+export const disabledMetricsStore: MetricsStore = {
+  enabled: false,
+  add: async () => undefined,
+  daily: async () => [],
 };

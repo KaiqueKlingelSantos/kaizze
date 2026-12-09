@@ -1,4 +1,4 @@
-import type { AvatarId, BalanceStats, MatchHistoryEntry, ProfileStats, ResultReason, Winner } from '@kaizze/shared';
+import type { AvatarId, BalanceStats, MatchHistoryEntry, ProfileStats, ResultReason, ServerMetricEvent, Winner } from '@kaizze/shared';
 
 export interface ProfileRecord {
   id: string;
@@ -17,6 +17,11 @@ export interface ProfileRepository {
   rotate(token: string): Promise<string | null>;
   /** Apaga o perfil (as partidas ficam anônimas). */
   remove(token: string): Promise<boolean>;
+  /**
+   * Primeira visita do dia: atualiza a última visita e diz se é uma volta no dia 1, 7 ou 30
+   * desde a criação (para a retenção, sem guardar quem voltou).
+   */
+  markSeen(token: string): Promise<ServerMetricEvent | null>;
 }
 
 export interface MatchSummary {

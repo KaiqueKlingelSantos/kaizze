@@ -1,5 +1,17 @@
 # Mudanças
 
+## 09/12/2026 — Métricas de uso (sem dado pessoal)
+
+- O servidor passa a contar por dia: perfis criados, salas criadas, entradas,
+  partidas iniciadas, terminadas e abandonadas, e perfis que voltaram 1, 7 ou
+  30 dias depois. O site conta sessões, tutorial concluído, convites enviados
+  (copiar link ou código) e aceitos (entrar pelo link), com o tipo de aparelho.
+- Só números por dia: sem apelido, IP, cookie ou identificador. Quem usa "não
+  rastrear" no navegador não envia nada. Política de privacidade atualizada.
+- Tabela nova `DailyMetric` (migração aplicada sozinha no próximo deploy do
+  Render). A leitura (`GET /api/metrics`) só existe com `METRICS_TOKEN`
+  configurado no Render; veja `docs/OPERATIONS.md`, seção 8.
+
 ## 08/12/2026 — Tela de entrar mais leve e mesa 3D cheia legível
 
 - A tela de entrar e o perfil travam menos ao abrir no celular: os retratos

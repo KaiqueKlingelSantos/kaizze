@@ -3,13 +3,15 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
-import { profileUpdateSchema, createRoomSchema, type PublicRoomSummary } from '@kaizze/shared';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { CLIENT_METRIC_EVENTS, METRIC_DEVICES, profileUpdateSchema, createRoomSchema, type PublicRoomSummary } from '@kaizze/shared';
 import { z } from 'zod';
 import type { Origin } from '../config/env';
 import type { LocationCatalog } from '../domain/locations/LocationCatalog';
 import { PersistenceDisabledError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
 import type { BalanceRepository, HealthProbe, ProfileRepository } from '../persistence/repositories';
+import type { Metrics } from '../services/Metrics';
 
 export interface AppDeps {
   origins: Origin[];
@@ -21,6 +23,9 @@ export interface AppDeps {
   presence: () => { online: number; rooms: number };
   publicRooms: () => PublicRoomSummary[];
   balance: BalanceRepository;
+  metrics: Metrics;
+  /** Chave para ler as métricas. Sem ela, a rota de leitura não existe. */
+  metricsToken?: string;
 }
 
 const bearer = (req: Request): string | null => {
@@ -28,6 +33,9 @@ const bearer = (req: Request): string | null => {
   const token = h?.startsWith('Bearer ') ? h.slice(7).trim() : null;
   return token && token.length >= 20 && token.length <= 128 ? token : null;
 };
+
+/** Compara as chaves pelo hash: mesmo tempo para qualquer tamanho de entrada. */
+const sameSecret = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 
 type Handler = (req: Request, res: Response) => Promise<unknown>;
 const wrap = (fn: Handler) => (req: Request, res: Response, next: NextFunction) => fn(req, res).catch(next);
@@ -110,6 +118,37 @@ export function createApp(deps: AppDeps) {
     res.status(204).end();
   });
 
+  // Métricas de uso: o navegador só manda eventos de uma lista fechada e o tipo de aparelho.
+  // Nada de apelido, IP ou identificador. Sem banco, a contagem simplesmente não acontece.
+  const metricEventSchema = z.object({ event: z.enum(CLIENT_METRIC_EVENTS), device: z.enum(METRIC_DEVICES) }).strict();
+  const metricLimiter = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
+  api.post('/metrics', metricLimiter, (req, res) => {
+    const parsed = metricEventSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Evento inválido.' });
+    deps.metrics.count(parsed.data.event, parsed.data.device);
+    res.status(204).end();
+  });
+
+  if (deps.metricsToken) {
+    const key = deps.metricsToken;
+    api.get(
+      '/metrics',
+      wrap(async (req, res) => {
+        const h = req.header('authorization');
+        const given = h?.startsWith('Bearer ') ? h.slice(7).trim() : '';
+        if (!given || !sameSecret(given, key)) return res.status(401).json({ error: 'Chave inválida.' });
+        if (!deps.metrics.enabled) return res.status(503).json({ error: 'Métricas exigem banco de dados.', code: 'persistence_disabled' });
+        const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
+        await deps.metrics.flush();
+        const rows = await deps.metrics.daily(days);
+        const totals: Record<string, number> = {};
+        for (const r of rows) totals[r.event] = (totals[r.event] ?? 0) + r.count;
+        res.set('Cache-Control', 'no-store');
+        res.json({ days, timezone: 'America/Sao_Paulo', totals, rows });
+      }),
+    );
+  }
+
   api.get('/locations/categories', (_req, res) => {
     res.set('Cache-Control', 'public, max-age=300');
     res.json(deps.catalog.categoriesWithCounts());
@@ -134,6 +173,7 @@ export function createApp(deps: AppDeps) {
       const parsed = createRoomSchema.pick({ nickname: true, avatar: true }).safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
       const { token, profile } = await deps.profiles.create(parsed.data);
+      deps.metrics.count('user_registered');
       res.status(201).json({ token, profile });
     }),
   );
@@ -143,8 +183,9 @@ export function createApp(deps: AppDeps) {
     wrap(async (req, res) => {
       const token = bearer(req);
       if (!token) return res.status(401).json({ error: 'Token ausente.' });
-      const stats = await deps.profiles.stats(token);
+      const [stats, returned] = await Promise.all([deps.profiles.stats(token), deps.profiles.markSeen(token)]);
       if (!stats) return res.status(404).json({ error: 'Perfil não encontrado.' });
+      if (returned) deps.metrics.count(returned);
       res.json(stats);
     }),
   );

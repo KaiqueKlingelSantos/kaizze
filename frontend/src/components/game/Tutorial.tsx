@@ -5,6 +5,7 @@ import { Avatar } from '@/components/brand/Avatar';
 import { Dialog } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
+import { track } from '@/lib/track';
 
 const KEY = 'kaizze.tutorial.v1';
 
@@ -45,6 +46,7 @@ export function useTutorialSeen() {
   };
   const [seen, setSeen] = useState(read);
   const markSeen = () => {
+    if (!read()) track('tutorial_completed');
     try {
       localStorage.setItem(KEY, '1');
     } catch {

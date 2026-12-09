@@ -21,6 +21,7 @@ import { GameError } from '../lib/errors';
 import type { Logger } from '../lib/logger';
 import { generateToken, hashToken, safeEqualHex, type Clock, type Random } from '../lib/runtime';
 import type { MatchRecorder, ProfileRepository, RoomStore } from '../persistence/repositories';
+import type { Metrics } from './Metrics';
 import { restoreRoom, snapshotRoom, type RoomSnapshotData } from '../domain/game/snapshot';
 
 /** Saída de estado para a camada de transporte (Socket.IO). */
@@ -51,6 +52,8 @@ interface Deps {
   random: Random;
   logger: Logger;
   maxRooms: number;
+  /** Contagens de uso (sem dado pessoal). */
+  metrics: Metrics;
 }
 
 const IDLE_ROOM_TTL_MS = 10 * 60_000;
@@ -244,6 +247,7 @@ export class RoomManager {
     room.hostId = result.player.id;
     this.rooms.set(room.code, room);
     this.deps.logger.info({ room: room.code }, 'sala criada');
+    this.deps.metrics.count('room_created');
     this.systemMessage(room, `${result.player.nickname} criou a sala.`);
     this.commit(room);
     return result;
@@ -261,6 +265,7 @@ export class RoomManager {
     this.assertCanJoin(room, input.nickname);
     const result = this.insertPlayer(room, input, socketId, profile);
     this.systemMessage(room, `${result.player.nickname} entrou na sala.`);
+    this.deps.metrics.count('room_joined');
     this.commit(room);
     return result;
   }
@@ -400,7 +405,12 @@ export class RoomManager {
   private async resolveProfile(token: string | undefined): Promise<{ id: string | null; progress: Progress | null }> {
     if (!token || !this.deps.profiles.enabled) return { id: null, progress: null };
     try {
-      const [record, stats] = await Promise.all([this.deps.profiles.findByToken(token), this.deps.profiles.stats(token)]);
+      const [record, stats, returned] = await Promise.all([
+        this.deps.profiles.findByToken(token),
+        this.deps.profiles.stats(token),
+        this.deps.profiles.markSeen(token),
+      ]);
+      if (returned) this.deps.metrics.count(returned);
       return { id: record?.id ?? null, progress: record && stats ? stats : null };
     } catch (err) {
       this.deps.logger.warn({ err }, 'falha ao resolver perfil; seguindo como convidado');
@@ -418,6 +428,7 @@ export class RoomManager {
     room.scores.delete(playerId);
 
     if (room.players.size === 0) {
+      if (events.some((e) => e.type === 'matchAbandoned')) this.deps.metrics.count('match_abandoned');
       this.destroyRoom(room.code);
       return;
     }
@@ -440,7 +451,11 @@ export class RoomManager {
           break;
         case 'rolesAssigned':
         case 'rolesCleared':
+          if (ev.type === 'rolesAssigned') this.deps.metrics.count('match_started');
           for (const p of room.players.values()) this.deps.broadcaster.privateRole(room, p);
+          break;
+        case 'matchAbandoned':
+          this.deps.metrics.count('match_abandoned');
           break;
         case 'matchFinished':
           void this.record(room);
@@ -486,6 +501,7 @@ export class RoomManager {
     const match = room.match;
     if (!match?.result || match.recorded) return;
     match.recorded = true;
+    this.deps.metrics.count('match_completed');
     const r = match.result;
     try {
       await this.deps.recorder.record({
@@ -545,6 +561,8 @@ export class RoomManager {
     if (t) clearTimeout(t);
     this.deadlineTimers.delete(code);
     const room = this.rooms.get(code);
+    // Sala fechada no meio da partida (todos saíram ou ficou parada): partida abandonada.
+    if (room?.match && !room.match.result) this.deps.metrics.count('match_abandoned');
     room?.players.forEach((p) => this.clearDisconnectTimer(p.id));
     this.rooms.delete(code);
     this.dirty.delete(code);

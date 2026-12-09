@@ -26,6 +26,7 @@ const profiles: ProfileRepository = {
   rotate: async () => null,
   history: async () => [],
   remove: async () => false,
+  markSeen: async () => null,
 };
 const TOKEN = 'x'.repeat(24);
 

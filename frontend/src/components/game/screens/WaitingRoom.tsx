@@ -19,6 +19,7 @@ import { useRoom } from '@/hooks/useRoom';
 import { useAction } from '@/hooks/useAction';
 import { request } from '@/lib/socket';
 import { cn, splitCode } from '@/lib/cn';
+import { track } from '@/lib/track';
 
 async function copy(text: string) {
   try {
@@ -53,6 +54,7 @@ export function WaitingRoom() {
   const doCopy = async (kind: 'link' | 'code') => {
     const ok = await copy(kind === 'link' ? inviteUrl : state.code);
     if (!ok) return toast.error('Não foi possível copiar. Selecione e copie manualmente.');
+    track('invite_sent');
     setCopied(kind);
     window.setTimeout(() => setCopied(null), 1800);
   };

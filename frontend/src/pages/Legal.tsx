@@ -42,7 +42,7 @@ function Page({ title, updated, children }: { title: string; updated: string; ch
 
 export function Privacy() {
   return (
-    <Page title="Política de privacidade" updated="2 de dezembro de 2026">
+    <Page title="Política de privacidade" updated="9 de dezembro de 2026">
       <section>
         <h2>O que coletamos</h2>
         <ul>
@@ -58,6 +58,16 @@ export function Privacy() {
           Para a partida não se perder se o servidor reiniciar, o estado da sala (apelidos, regras, chat, perguntas do modo texto e
           quem é o espião) é guardado temporariamente no banco de dados. Essa cópia é apagada quando a sala acaba e, de qualquer
           forma, não é usada depois de 30 minutos sem atividade. Ela não entra no seu perfil nem no histórico.
+        </p>
+      </section>
+      <section>
+        <h2>Contagem de uso</h2>
+        <p>
+          Para saber se o jogo está melhorando, contamos por dia quantas salas foram criadas, quantas partidas começaram,
+          terminaram ou foram abandonadas, quantos convites foram enviados e aceitos e quantos perfis voltaram depois de 1, 7 ou
+          30 dias. Guardamos só o número de cada dia e o tipo de aparelho (celular, tablet ou computador). Não guardamos apelido,
+          IP nem nada que identifique quem jogou, e não usamos cookies para isso. Se o seu navegador pede para não ser rastreado
+          (Do Not Track ou Global Privacy Control), ele não envia nenhuma contagem.
         </p>
       </section>
       <section>

@@ -11,6 +11,7 @@ import { io as connect } from 'socket.io-client';
 import { loadEnv } from '../src/config/env';
 import { logger } from '../src/lib/logger';
 import { createKaizzeServer, type KaizzeServer } from '../src/server';
+import { createPrismaClient, PrismaMetricsStore, PrismaProfileRepository } from '../src/persistence/prisma';
 
 const DB = process.env.TEST_DATABASE_URL;
 
@@ -112,5 +113,35 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
   it('token inválido não acessa perfil', async () => {
     const res = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${'a'.repeat(43)}`);
     expect(res.status).toBe(404);
+  });
+
+  it('métricas: soma as contagens do mesmo dia numa linha só', async () => {
+    const db = createPrismaClient(DB!);
+    const store = new PrismaMetricsStore(db);
+    const event = `teste_${Date.now()}`;
+    try {
+      await store.add([{ day: '2026-12-09', event, device: 'all', count: 2 }]);
+      await store.add([{ day: '2026-12-09', event, device: 'all', count: 3 }]);
+      const rows = await db.dailyMetric.findMany({ where: { event } });
+      expect(rows.map((r) => r.count)).toEqual([5]);
+    } finally {
+      await db.dailyMetric.deleteMany({ where: { event } });
+      await db.$disconnect();
+    }
+  });
+
+  it('retenção: a primeira visita no dia seguinte à criação conta como D1, a segunda não', async () => {
+    const db = createPrismaClient(DB!);
+    const repo = new PrismaProfileRepository(db);
+    const { token, profile } = await repo.create({ nickname: 'Volta', avatar: 'robo' });
+    try {
+      const yesterday = new Date(Date.now() - 24 * 60 * 60_000);
+      await db.profile.update({ where: { id: profile.id }, data: { createdAt: yesterday, lastSeenAt: yesterday } });
+      expect(await repo.markSeen(token)).toBe('returned_d1');
+      expect(await repo.markSeen(token)).toBeNull();
+    } finally {
+      await db.profile.deleteMany({ where: { id: profile.id } });
+      await db.$disconnect();
+    }
   });
 });

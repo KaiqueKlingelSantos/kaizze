@@ -1,7 +1,8 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { AVATAR_IDS, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
+import { AVATAR_IDS, metricDay, retentionEvent, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
 import { generateToken, hashToken } from '../lib/runtime';
 import type { Logger } from '../lib/logger';
+import type { MetricRow, MetricsStore } from '../services/Metrics';
 import type { BalanceRepository, HealthProbe, MatchRecorder, MatchSummary, ProfileRecord, ProfileRepository, RoomStore } from './repositories';
 
 const asAvatar = (v: string): AvatarId => ((AVATAR_IDS as readonly string[]).includes(v) ? (v as AvatarId) : 'et-verde');
@@ -33,13 +34,13 @@ export class PrismaProfileRepository implements ProfileRepository {
     const tokenHash = hashToken(token);
     const exists = await this.db.profile.findUnique({ where: { tokenHash }, select: { id: true } });
     if (!exists) return null;
-    const p = await this.db.profile.update({ where: { tokenHash }, data: { ...patch, lastSeenAt: new Date() } });
+    const p = await this.db.profile.update({ where: { tokenHash }, data: patch });
     return this.toRecord(p);
   }
 
   async rotate(token: string) {
     const next = generateToken();
-    const r = await this.db.profile.updateMany({ where: { tokenHash: hashToken(token) }, data: { tokenHash: hashToken(next), lastSeenAt: new Date() } });
+    const r = await this.db.profile.updateMany({ where: { tokenHash: hashToken(token) }, data: { tokenHash: hashToken(next) } });
     return r.count > 0 ? next : null;
   }
 
@@ -57,6 +58,19 @@ export class PrismaProfileRepository implements ProfileRepository {
       winRate: p.gamesPlayed ? Math.round((wins / p.gamesPlayed) * 1000) / 10 : 0,
       createdAt: p.createdAt.toISOString(),
     };
+  }
+
+  async markSeen(token: string) {
+    const tokenHash = hashToken(token);
+    const p = await this.db.profile.findUnique({ where: { tokenHash }, select: { createdAt: true, lastSeenAt: true } });
+    if (!p) return null;
+    const now = new Date();
+    const event = retentionEvent(p.createdAt.getTime(), p.lastSeenAt.getTime(), now.getTime());
+    // Só grava a visita quando muda o dia: no mesmo dia não há nada a atualizar.
+    if (metricDay(p.lastSeenAt.getTime()) !== metricDay(now.getTime())) {
+      await this.db.profile.updateMany({ where: { tokenHash }, data: { lastSeenAt: now } });
+    }
+    return event;
   }
 
   async remove(token: string) {
@@ -218,5 +232,29 @@ export class PrismaRoomStore implements RoomStore {
 
   async purge(olderThan: Date) {
     await this.db.roomSnapshot.deleteMany({ where: { updatedAt: { lt: olderThan } } });
+  }
+}
+
+/** Contagens diárias: soma às existentes num único comando por linha, numa transação. */
+export class PrismaMetricsStore implements MetricsStore {
+  readonly enabled = true;
+  constructor(private readonly db: PrismaClient) {}
+
+  async add(rows: MetricRow[]): Promise<void> {
+    if (!rows.length) return;
+    await this.db.$transaction(
+      rows.map(
+        (r) => this.db.$executeRaw`
+          INSERT INTO "DailyMetric" ("day", "event", "device", "count")
+          VALUES (${r.day}::date, ${r.event}, ${r.device}, ${r.count})
+          ON CONFLICT ("day", "event", "device") DO UPDATE SET "count" = "DailyMetric"."count" + EXCLUDED."count"`,
+      ),
+    );
+  }
+
+  async daily(sinceDays: number): Promise<MetricRow[]> {
+    const since = new Date(Date.now() - sinceDays * 24 * 60 * 60_000);
+    const rows = await this.db.dailyMetric.findMany({ where: { day: { gte: since } }, orderBy: [{ day: 'asc' }, { event: 'asc' }] });
+    return rows.map((r) => ({ day: r.day.toISOString().slice(0, 10), event: r.event, device: r.device as MetricRow['device'], count: r.count }));
   }
 }

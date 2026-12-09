@@ -27,6 +27,8 @@ export type EngineEvent =
   | { type: 'rolesAssigned' }
   | { type: 'rolesCleared' }
   | { type: 'matchFinished' }
+  /** A partida acabou sem resultado (encerrada pelo anfitrião ou sem jogadores suficientes). */
+  | { type: 'matchAbandoned' }
   /** Fala de um jogador no canal da sala (modo texto). */
   | { type: 'say'; playerId: string; text: string };
 
@@ -549,9 +551,11 @@ export class GameEngine {
   }
 
   private resetToLobby(room: Room, message: string | null): EngineEvent[] {
+    const abandoned = !!room.match && !room.match.result;
     room.match = null;
     room.phase = 'lobby';
     const events: EngineEvent[] = [{ type: 'rolesCleared' }];
+    if (abandoned) events.push({ type: 'matchAbandoned' });
     if (message) events.unshift({ type: 'system', text: message });
     return events;
   }

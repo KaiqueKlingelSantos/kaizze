@@ -33,6 +33,7 @@ const profiles: ProfileRepository = {
   rotate: async () => null,
   history: async () => [],
   remove: async () => false,
+  markSeen: async () => null,
 };
 
 let server: KaizzeServer;

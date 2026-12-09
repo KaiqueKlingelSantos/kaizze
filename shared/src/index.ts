@@ -5,5 +5,6 @@ export { nicknameProblem, parseRoomCode } from './checks';
 export * from './events';
 export * from './moderation';
 export * from './cosmetics';
+export * from './metrics';
 export { CATEGORIES, CHAMPIONS, CHAMPION_CATEGORY, LOCATIONS } from './locations/catalog';
 export { CATALOG_STATS, LOCATION_NAMES } from './locations/summary';

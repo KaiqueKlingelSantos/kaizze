@@ -80,7 +80,7 @@ encontrado nesta auditoria.
 | 3 — Performance | P1-01, P1-02, P1-05, P2-01, P2-02, P2-03 | Feita |
 | 4 — UX e celular | P1-04, P1-06 | Feita |
 | 5 — Mesa | P1-03 (mesa 2D no celular). P2-04 fica para depois | Feita (P2-04 pendente) |
-| 6 — Métricas e comercial | Planos abaixo, sem implementar | Aguarda aprovação |
+| 6 — Métricas e comercial | Métricas implementadas (09/12). Comercial: plano abaixo, sem implementar | Comercial aguarda especificação |
 | 7 — QA | Testes, build, ponta a ponta, varreduras de 320 px e Web Vitals antes e depois | Feita (resultados abaixo) |
 
 ## Resultados (medidos em 08/12/2026, servidor local)
@@ -136,7 +136,7 @@ Situação por problema:
   2,5 s na rede lenta e encurta o título. Pré-carregar a fonte custaria
   ~0,45 s de banda que o código também usa; ficou como está.
 
-## Métricas de uso (plano, aguarda aprovação)
+## Métricas de uso (aprovado e implementado em 09/12/2026; como ler: `docs/OPERATIONS.md`, seção 8)
 
 Proposta: um contador próprio no servidor, sem serviço externo, sem cookie e
 sem dado pessoal.
@@ -155,6 +155,11 @@ sem dado pessoal.
   banco de produção. Por isso precisa da sua aprovação antes.
 - **Painel.** Uma rota protegida no servidor devolvendo os totais por dia.
   Pode virar uma página só sua depois.
+
+O que mudou em relação ao plano: a retenção não guarda nenhum identificador,
+nem com hash. Na primeira visita do dia, o servidor compara a data de criação
+do perfil (que já existia) com hoje e só soma +1 em `returned_d1`, `_d7` ou
+`_d30`. `user_registered` é a criação de perfil.
 
 ## Preparação comercial (plano, sem implementar)
 

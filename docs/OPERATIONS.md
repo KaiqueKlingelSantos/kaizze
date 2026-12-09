@@ -107,3 +107,46 @@ APP_URL=http://localhost:5173 node scripts/e2e-modes.mjs
 | `database: down` no `/health` | Supabase → projeto pausado? Network Bans? |
 | Partida some após atualização | Normal só se a sala ficou 30 min parada; veja os logs `sala restaurada` |
 | E-mail "deployment failed" | GitHub → Actions: o CI mostra o erro; o site segue na versão anterior |
+
+## 8. Métricas de uso
+
+O servidor conta, por dia (horário de Brasília), quantas vezes cada coisa
+aconteceu. Só números: sem apelido, IP ou identificador.
+
+| Evento | Quem conta | Quando |
+| --- | --- | --- |
+| `session_started` | navegador | primeira página de cada sessão (aba aberta até fechar) |
+| `user_registered` | servidor | perfil criado |
+| `tutorial_completed` | navegador | fechou o tutorial da primeira partida |
+| `room_created` / `room_joined` | servidor | sala criada / alguém entrou numa sala |
+| `invite_sent` | navegador | copiou o link ou o código da sala |
+| `invite_accepted` | navegador | entrou na sala pelo link do convite |
+| `match_started` / `match_completed` | servidor | partida começou / terminou com resultado |
+| `match_abandoned` | servidor | partida encerrada sem resultado (anfitrião encerrou, faltou gente ou a sala fechou) |
+| `returned_d1` / `returned_d7` / `returned_d30` | servidor | um perfil voltou 1, 7 ou 30 dias depois de criado |
+
+Retenção D1 de um dia = `returned_d1` do dia seguinte ÷ `user_registered`
+daquele dia. Os eventos do navegador vêm separados por aparelho (`mobile`,
+`tablet`, `desktop`); os do servidor aparecem como `all`. Quem usa "não
+rastrear" no navegador não envia os eventos do navegador, e a rota pública
+aceita qualquer envio da lista, então trate esses números como aproximados.
+
+**Ligar a leitura (uma vez):** gere uma chave longa no seu computador e
+coloque em Render → serviço → Environment → `METRICS_TOKEN`. Não coloque a
+chave no código nem em mensagens.
+
+```bash
+node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+```
+
+**Ler os números dos últimos 30 dias** (troque o endereço e a chave):
+
+```bash
+curl -H "Authorization: Bearer SUA_CHAVE" "https://SEU-SERVICO.onrender.com/api/metrics?days=30"
+```
+
+A resposta traz `totals` (soma do período por evento) e `rows` (um item por
+dia, evento e aparelho). As contagens ficam na memória e são gravadas a cada
+minuto e quando o servidor desliga; a leitura grava o que estiver pendente
+antes de responder.
+
