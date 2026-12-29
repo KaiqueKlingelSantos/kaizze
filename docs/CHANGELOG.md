@@ -12,6 +12,9 @@
   privacidade diz isso.
 - O ponto verde de "Conectado" ganhou `role="img"` (o leitor de tela ignorava o
   rótulo).
+- `/admin` respondia com status 404 na Vercel (a página abria, mas como "não
+  encontrada"). Entrou na lista de rotas, e um teste novo compara as rotas do
+  site com a configuração da Vercel para isso não se repetir.
 
 ## 29/12/2026 — Votação antecipada pede maioria
 

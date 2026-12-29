@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/:page(jogar|perfil|privacidade|termos)",
+      "source": "/:page(jogar|perfil|privacidade|termos|admin)",
       "destination": "/index.html"
     },
     {
