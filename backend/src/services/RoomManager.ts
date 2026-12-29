@@ -3,6 +3,7 @@ import {
   RECONNECT_GRACE_MS,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
+  cosmeticEvents,
   sanitizeCosmetics,
   type ChatMessage,
   type CreateRoomInput,
@@ -398,6 +399,8 @@ export class RoomManager {
       disconnectedAt: null,
     };
     room.players.set(player.id, player);
+    // Uso de enfeites: conta o que o servidor aceitou (não o que foi pedido).
+    for (const event of cosmeticEvents(player.cosmetics)) this.deps.metrics.count(event);
     return { room, player, session: { code: room.code, playerId: player.id, token } };
   }
 
@@ -405,12 +408,12 @@ export class RoomManager {
   private async resolveProfile(token: string | undefined): Promise<{ id: string | null; progress: Progress | null }> {
     if (!token || !this.deps.profiles.enabled) return { id: null, progress: null };
     try {
-      const [record, stats, returned] = await Promise.all([
+      const [record, stats, visit] = await Promise.all([
         this.deps.profiles.findByToken(token),
         this.deps.profiles.stats(token),
         this.deps.profiles.markSeen(token),
       ]);
-      if (returned) this.deps.metrics.count(returned);
+      for (const event of visit) this.deps.metrics.count(event);
       return { id: record?.id ?? null, progress: record && stats ? stats : null };
     } catch (err) {
       this.deps.logger.warn({ err }, 'falha ao resolver perfil; seguindo como convidado');

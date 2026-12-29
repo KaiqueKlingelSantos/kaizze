@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLIENT_METRIC_EVENTS, isClientMetricEvent, metricDay, retentionEvent } from './metrics';
+import { CLIENT_METRIC_EVENTS, cosmeticEvents, isClientMetricEvent, isCosmeticMetricEvent, metricDay, retentionEvent, visitEvents } from './metrics';
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -36,5 +36,31 @@ describe('eventos que o navegador pode enviar', () => {
     for (const e of CLIENT_METRIC_EVENTS) expect(isClientMetricEvent(e)).toBe(true);
     expect(isClientMetricEvent('match_completed')).toBe(false);
     expect(isClientMetricEvent('qualquer')).toBe(false);
+  });
+});
+
+describe('visitas do perfil', () => {
+  const created = at('2026-12-01T15:00:00Z');
+
+  it('primeira visita de outro dia conta como perfil ativo e, no D1, também como retenção', () => {
+    expect(visitEvents(created, created, at('2026-12-02T12:00:00Z'))).toEqual(['profile_active', 'returned_d1']);
+  });
+  it('dias sem retenção contam só como perfil ativo', () => {
+    expect(visitEvents(created, created, at('2026-12-04T12:00:00Z'))).toEqual(['profile_active']);
+  });
+  it('segunda visita no mesmo dia não conta nada', () => {
+    expect(visitEvents(created, at('2026-12-04T10:00:00Z'), at('2026-12-04T20:00:00Z'))).toEqual([]);
+  });
+});
+
+describe('uso de enfeites', () => {
+  it('vira um evento por enfeite escolhido, sem os padrões', () => {
+    expect(cosmeticEvents({ frame: 'ouro', sticker: 'nenhum', title: 'lenda' })).toEqual(['cosmetic:frame:ouro', 'cosmetic:title:lenda']);
+    expect(cosmeticEvents({ frame: 'nenhuma', sticker: 'nenhum', title: 'nenhum' })).toEqual([]);
+  });
+  it('todo evento de enfeite é reconhecido como evento do servidor', () => {
+    expect(isCosmeticMetricEvent('cosmetic:sticker:coroa')).toBe(true);
+    expect(isCosmeticMetricEvent('cosmetic:sticker:inventado')).toBe(false);
+    expect(isCosmeticMetricEvent('match_started')).toBe(false);
   });
 });

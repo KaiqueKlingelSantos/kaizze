@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { AVATAR_IDS, metricDay, retentionEvent, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
+import { AVATAR_IDS, metricDay, visitEvents, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
 import { generateToken, hashToken } from '../lib/runtime';
 import type { Logger } from '../lib/logger';
 import type { MetricRow, MetricsStore } from '../services/Metrics';
@@ -63,14 +63,14 @@ export class PrismaProfileRepository implements ProfileRepository {
   async markSeen(token: string) {
     const tokenHash = hashToken(token);
     const p = await this.db.profile.findUnique({ where: { tokenHash }, select: { createdAt: true, lastSeenAt: true } });
-    if (!p) return null;
+    if (!p) return [];
     const now = new Date();
-    const event = retentionEvent(p.createdAt.getTime(), p.lastSeenAt.getTime(), now.getTime());
+    const events = visitEvents(p.createdAt.getTime(), p.lastSeenAt.getTime(), now.getTime());
     // Só grava a visita quando muda o dia: no mesmo dia não há nada a atualizar.
     if (metricDay(p.lastSeenAt.getTime()) !== metricDay(now.getTime())) {
       await this.db.profile.updateMany({ where: { tokenHash }, data: { lastSeenAt: now } });
     }
-    return event;
+    return events;
   }
 
   async remove(token: string) {

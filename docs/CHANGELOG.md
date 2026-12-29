@@ -1,5 +1,18 @@
 # Mudanças
 
+## 29/12/2026 — Painel do administrador
+
+- Página `/admin`: com a chave das métricas, mostra perfis ativos e novos,
+  salas, partidas iniciadas, concluídas e abandonadas (com as taxas), convites,
+  erros do navegador, retenção D1/D7/D30, partidas concluídas por dia (com a
+  tabela dia a dia), aparelhos, enfeites mais usados e o estado do servidor
+  agora. Sem a chave certa o servidor não entrega nada. Fora dos buscadores.
+- Novos contadores, só números por dia: perfis ativos (primeira visita do dia),
+  erros relatados pelos navegadores e uso de cada enfeite. A política de
+  privacidade diz isso.
+- O ponto verde de "Conectado" ganhou `role="img"` (o leitor de tela ignorava o
+  rótulo).
+
 ## 29/12/2026 — Votação antecipada pede maioria
 
 - Na votação antecipada, uma acusação só vale com mais da metade dos votos de

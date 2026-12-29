@@ -137,8 +137,8 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
     try {
       const yesterday = new Date(Date.now() - 24 * 60 * 60_000);
       await db.profile.update({ where: { id: profile.id }, data: { createdAt: yesterday, lastSeenAt: yesterday } });
-      expect(await repo.markSeen(token)).toBe('returned_d1');
-      expect(await repo.markSeen(token)).toBeNull();
+      expect(await repo.markSeen(token)).toEqual(['profile_active', 'returned_d1']);
+      expect(await repo.markSeen(token)).toEqual([]);
     } finally {
       await db.profile.deleteMany({ where: { id: profile.id } });
       await db.$disconnect();

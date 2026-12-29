@@ -11,6 +11,7 @@ const Play = lazy(loadPlay);
 const Room = lazy(() => import('@/pages/Room'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+const Admin = lazy(() => import('@/pages/Admin'));
 const Privacy = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.Privacy })));
 const Terms = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.Terms })));
 const AvatarSheet = lazy(() => import('@/dev/AvatarSheet'));
@@ -76,6 +77,7 @@ export function App() {
           <Route path="/perfil" element={<Profile />} />
           <Route path="/privacidade" element={<Privacy />} />
           <Route path="/termos" element={<Terms />} />
+          <Route path="/admin" element={<Admin />} />
           {import.meta.env.DEV && <Route path="/dev/avatares" element={<AvatarSheet />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>

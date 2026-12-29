@@ -11,6 +11,7 @@ describe('seoFor', () => {
   it('salas, perfil e rotas desconhecidas ficam fora do Google', () => {
     expect(seoFor('/sala/abc234')).toEqual({ title: 'Sala ABC234 — KAIZZE', canonical: null, index: false });
     expect(seoFor('/perfil')).toMatchObject({ canonical: null, index: false });
+    expect(seoFor('/admin')).toMatchObject({ title: 'Painel — KAIZZE', canonical: null, index: false });
     expect(seoFor('/qualquer-coisa')).toMatchObject({ title: 'Página não encontrada — KAIZZE', index: false });
   });
 });

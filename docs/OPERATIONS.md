@@ -124,6 +124,9 @@ aconteceu. Só números: sem apelido, IP ou identificador.
 | `match_started` / `match_completed` | servidor | partida começou / terminou com resultado |
 | `match_abandoned` | servidor | partida encerrada sem resultado (anfitrião encerrou, faltou gente ou a sala fechou) |
 | `returned_d1` / `returned_d7` / `returned_d30` | servidor | um perfil voltou 1, 7 ou 30 dias depois de criado |
+| `profile_active` | servidor | perfil criado ou primeira visita do dia de um perfil (sem saber qual) |
+| `client_error` | servidor | um navegador relatou um erro (a mensagem fica só no log do Render) |
+| `cosmetic:<tipo>:<item>` | servidor | entrou numa sala com esse enfeite (o que o servidor aceitou; os padrões não contam) |
 
 Retenção D1 de um dia = `returned_d1` do dia seguinte ÷ `user_registered`
 daquele dia. Os eventos do navegador vêm separados por aparelho (`mobile`,
@@ -149,4 +152,14 @@ A resposta traz `totals` (soma do período por evento) e `rows` (um item por
 dia, evento e aparelho). As contagens ficam na memória e são gravadas a cada
 minuto e quando o servidor desliga; a leitura grava o que estiver pendente
 antes de responder.
+
+**Painel (`/admin` no site).** Abra `https://kaizze.vercel.app/admin` e digite
+a mesma chave do `METRICS_TOKEN`. A chave fica só naquela aba (some quando ela
+fecha) e vai só no cabeçalho do pedido ao servidor. Quem protege os números é o
+servidor: sem a chave certa ele responde 401 e a página não mostra nada. A
+página fica fora dos buscadores. Mostra os totais do período (7, 30 ou 90 dias),
+taxa de conclusão e de abandono, retenção D1/D7/D30, partidas concluídas por dia
+(com a tabela dia a dia), aparelhos, enfeites mais usados e o estado do
+servidor agora (versão, tempo ligado, banco, conectados). O tempo fora do ar ao
+longo dos dias precisa de um monitor externo.
 

@@ -115,6 +115,8 @@ export function createApp(deps: AppDeps) {
     const parsed = clientErrorSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Relatório inválido.' });
     req.log.warn({ clientError: parsed.data }, 'erro no navegador de um jogador');
+    // No painel entra só a contagem; a mensagem fica no log do servidor.
+    deps.metrics.count('client_error');
     res.status(204).end();
   });
 
@@ -174,6 +176,8 @@ export function createApp(deps: AppDeps) {
       if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
       const { token, profile } = await deps.profiles.create(parsed.data);
       deps.metrics.count('user_registered');
+      // Quem cria o perfil hoje também está ativo hoje (a visita seguinte, no mesmo dia, não conta de novo).
+      deps.metrics.count('profile_active');
       res.status(201).json({ token, profile });
     }),
   );
@@ -183,9 +187,9 @@ export function createApp(deps: AppDeps) {
     wrap(async (req, res) => {
       const token = bearer(req);
       if (!token) return res.status(401).json({ error: 'Token ausente.' });
-      const [stats, returned] = await Promise.all([deps.profiles.stats(token), deps.profiles.markSeen(token)]);
+      const [stats, visit] = await Promise.all([deps.profiles.stats(token), deps.profiles.markSeen(token)]);
       if (!stats) return res.status(404).json({ error: 'Perfil não encontrado.' });
-      if (returned) deps.metrics.count(returned);
+      for (const event of visit) deps.metrics.count(event);
       res.json(stats);
     }),
   );

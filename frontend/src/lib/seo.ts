@@ -28,6 +28,7 @@ export function seoFor(pathname: string): PageSeo {
   if (title) return { title, canonical: `${SITE_URL}${path === '/' ? '/' : path}`, index: true };
   if (path.startsWith('/sala/')) return { title: `Sala ${path.slice(6).toUpperCase()} — ${BRAND}`, canonical: null, index: false };
   if (path === '/perfil') return { title: `Perfil — ${BRAND}`, canonical: null, index: false };
+  if (path === '/admin') return { title: `Painel — ${BRAND}`, canonical: null, index: false };
   return { title: `Página não encontrada — ${BRAND}`, canonical: null, index: false };
 }
 

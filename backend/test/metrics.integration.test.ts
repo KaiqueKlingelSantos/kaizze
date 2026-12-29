@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io as connect, type Socket } from 'socket.io-client';
-import type { Ack, ClientToServerEvents, JoinedPayload, ServerToClientEvents } from '@kaizze/shared';
+import type { Ack, ClientToServerEvents, JoinedPayload, ProfileStats, ServerToClientEvents } from '@kaizze/shared';
 import { loadEnv } from '../src/config/env';
 import { createKaizzeServer, type KaizzeServer } from '../src/server';
 import { logger } from '../src/lib/logger';
@@ -10,6 +10,17 @@ import type { MetricRow, MetricsStore } from '../src/services/Metrics';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 const RETURNING = 'token-de-quem-voltou-0123456789';
+/** 31 partidas: libera a moldura de ouro, não a coroa (25 vitórias). */
+const returningStats: ProfileStats = {
+  nickname: 'Volta',
+  avatar: 'robo',
+  gamesPlayed: 31,
+  gamesAsSpy: 6,
+  winsInvestigator: 3,
+  winsSpy: 1,
+  winRate: 12.9,
+  createdAt: new Date(0).toISOString(),
+};
 
 const rows: MetricRow[] = [];
 const store: MetricsStore = {
@@ -28,11 +39,11 @@ const profiles: ProfileRepository = {
   },
   findByToken: async (t) => (t === RETURNING ? { id: 'perfil-1', nickname: 'Volta', avatar: 'robo' } : null),
   update: async () => null,
-  stats: async () => null,
+  stats: async (t) => (t === RETURNING ? returningStats : null),
   rotate: async () => null,
   history: async () => [],
   remove: async () => false,
-  markSeen: async (t) => (t === RETURNING ? 'returned_d1' : null),
+  markSeen: async (t) => (t === RETURNING ? ['profile_active', 'returned_d1'] : []),
 };
 
 let server: KaizzeServer;
@@ -85,6 +96,35 @@ describe('métricas da sala', () => {
     expect(total('match_abandoned')).toBe(1);
     expect(total('match_completed')).toBe(0);
     expect(total('returned_d1')).toBe(1);
+    expect(total('profile_active')).toBe(1);
     expect(JSON.stringify(rows)).not.toMatch(/Beto|Caio|Anfitri|perfil-1|RETURNING|token/);
+  });
+
+  it('conta os enfeites que o servidor aceitou, não os que o navegador pediu', async () => {
+    const before = rows.length;
+    await send<JoinedPayload>(await client(), 'room:create', {
+      nickname: 'Dora',
+      avatar: 'robo',
+      profileToken: RETURNING,
+      cosmetics: { frame: 'ouro', sticker: 'coroa', title: 'nenhum' },
+    });
+    await server.metrics.flush();
+    const fresh = rows.slice(before);
+    const count = (event: string) => fresh.filter((r) => r.event === event).reduce((s, r) => s + r.count, 0);
+    expect(count('cosmetic:frame:ouro')).toBe(1);
+    expect(count('cosmetic:sticker:coroa')).toBe(0);
+    expect(fresh.some((r) => r.event.startsWith('cosmetic:title'))).toBe(false);
+  });
+
+  it('conta erros do navegador sem guardar a mensagem', async () => {
+    const res = await fetch(`${url}/api/client-errors`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Falhou em segredo-123', url: '/sala/ABC234' }),
+    });
+    expect(res.status).toBe(204);
+    await server.metrics.flush();
+    expect(total('client_error')).toBe(1);
+    expect(JSON.stringify(rows)).not.toMatch(/segredo-123|ABC234/);
   });
 });

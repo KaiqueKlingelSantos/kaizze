@@ -52,7 +52,7 @@ export function Tag({
 
 export function StatusDot({ online, className }: { online: boolean; className?: string }) {
   return (
-    <span className={cn('relative inline-flex size-2', className)} aria-label={online ? 'Conectado' : 'Desconectado'}>
+    <span className={cn('relative inline-flex size-2', className)} role="img" aria-label={online ? 'Conectado' : 'Desconectado'}>
       {online && <span className="absolute inset-0 animate-ping rounded-full bg-ok/40 [animation-duration:2.4s]" />}
       <span className={cn('relative size-2 rounded-full', online ? 'bg-ok' : 'bg-fg-subtle')} />
     </span>

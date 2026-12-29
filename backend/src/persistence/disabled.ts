@@ -19,7 +19,7 @@ export class DisabledProfileRepository implements ProfileRepository {
   rotate = async () => this.fail();
   history = async () => this.fail();
   remove = async () => this.fail();
-  markSeen = async () => null;
+  markSeen = async () => [];
 }
 
 export class DisabledMatchRecorder implements MatchRecorder {

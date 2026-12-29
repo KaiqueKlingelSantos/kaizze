@@ -62,7 +62,7 @@ Conferido no código e nos testes; nada reimplementado.
 | O-02 | P1 | Política de privacidade sem e-mail de contato (LGPD pede um canal). | Vercel: `VITE_CONTACT_EMAIL` | Sua configuração |
 | G-02 | P2 | Partida que acaba em segundos conta para estatísticas e enfeites. Uma pessoa com 3 abas consegue "fabricar" vitórias. Hoje vale só aparência; vira problema sério se houver níveis, missões ou patentes. | `RoomManager.record` | Regra proposta na seção 8B |
 | O-03 | P2 | Leitura das métricas desligada (`METRICS_TOKEN` não existe no Render). | Render | Sua configuração |
-| A-01 | P2 | Não há painel para ver as métricas: só pelo terminal. | — | Proposta na seção 8A |
+| A-01 | P2 | Não há painel para ver as métricas: só pelo terminal. | — | **Feito** (`/admin`, seção 8A) |
 | R-01 | P2 | Não há progressão além dos enfeites. | — | Proposta na seção 8B |
 | S-01 | P2 | Um único servidor, salas na memória. Aguenta o tamanho atual (seção 5), mas não cresce para várias máquinas sem mudança de arquitetura. | `RoomManager` | Só quando precisar (seção 5) |
 | C-01 | P2 | O plano grátis da Vercel (Hobby) é para uso pessoal, não comercial. Ao vender itens, precisa de outro plano. | Vercel | Antes de vender |
@@ -148,7 +148,7 @@ personagem) levava 168 ms.
 Nada disto foi implementado: cada uma mexe em regra de jogo, cria tabela no
 banco ou tem implicação legal.
 
-### 8A. Painel do administrador
+### 8A. Painel do administrador (aprovado e feito em 29/12/2026)
 
 - **Página `/admin` no site**, fora dos buscadores. Você digita a chave das
   métricas; ela fica só naquela aba e nunca vai para o código. Sem a chave a
@@ -236,7 +236,7 @@ junto, não moer partidas.
 
 1. Suas configurações: servidor acordado, e-mail de contato, chave das métricas.
 2. Teste com amigos, já com a regra nova da votação.
-3. Painel do administrador (8A): pequeno, sem tabela nova.
+3. ~~Painel do administrador (8A)~~ feito em 29/12.
 4. Regra contra partida "fabricada" + nível e conquistas (8B, itens 1 a 3).
 5. Missões (8B, item 4).
 6. Contas e, só depois, a loja (8C).

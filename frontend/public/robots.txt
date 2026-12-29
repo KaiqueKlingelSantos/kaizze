@@ -3,5 +3,6 @@ Allow: /
 # Salas e perfis são pessoais e passageiros.
 Disallow: /sala/
 Disallow: /perfil
+Disallow: /admin
 
 Sitemap: https://kaizze.vercel.app/sitemap.xml

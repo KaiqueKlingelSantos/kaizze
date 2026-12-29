@@ -18,10 +18,10 @@ export interface ProfileRepository {
   /** Apaga o perfil (as partidas ficam anônimas). */
   remove(token: string): Promise<boolean>;
   /**
-   * Primeira visita do dia: atualiza a última visita e diz se é uma volta no dia 1, 7 ou 30
-   * desde a criação (para a retenção, sem guardar quem voltou).
+   * Primeira visita do dia: atualiza a última visita e devolve o que contar
+   * ("perfil ativo" e, nos dias 1, 7 e 30, a retenção), sem guardar quem foi.
    */
-  markSeen(token: string): Promise<ServerMetricEvent | null>;
+  markSeen(token: string): Promise<ServerMetricEvent[]>;
 }
 
 export interface MatchSummary {

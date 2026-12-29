@@ -42,7 +42,7 @@ function Page({ title, updated, children }: { title: string; updated: string; ch
 
 export function Privacy() {
   return (
-    <Page title="Política de privacidade" updated="9 de dezembro de 2026">
+    <Page title="Política de privacidade" updated="29 de dezembro de 2026">
       <section>
         <h2>O que coletamos</h2>
         <ul>
@@ -64,8 +64,9 @@ export function Privacy() {
         <h2>Contagem de uso</h2>
         <p>
           Para saber se o jogo está melhorando, contamos por dia quantas salas foram criadas, quantas partidas começaram,
-          terminaram ou foram abandonadas, quantos convites foram enviados e aceitos e quantos perfis voltaram depois de 1, 7 ou
-          30 dias. Guardamos só o número de cada dia e o tipo de aparelho (celular, tablet ou computador). Não guardamos apelido,
+          terminaram ou foram abandonadas, quantos convites foram enviados e aceitos, quantos perfis apareceram no dia, quantos
+          voltaram depois de 1, 7 ou 30 dias, quantas vezes cada enfeite (moldura, adesivo, título) entrou numa sala e quantos erros
+          os navegadores relataram. Guardamos só o número de cada dia e o tipo de aparelho (celular, tablet ou computador). Não guardamos apelido,
           IP nem nada que identifique quem jogou, e não usamos cookies para isso. Se o seu navegador pede para não ser rastreado
           (Do Not Track ou Global Privacy Control), ele não envia nenhuma contagem.
         </p>
