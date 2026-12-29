@@ -327,7 +327,7 @@ export function InvestigationScreen() {
         open={confirmVote}
         onClose={() => setConfirmVote(false)}
         title="Convocar votação antecipada?"
-        description="O cronômetro pausa e todos votam em quem acham que é o espião. Você só pode convocar uma vez por partida."
+        description="O cronômetro pausa e todos votam em quem acham que é o espião. Só vale acusação com mais da metade dos votos; se acusarem um inocente, o espião vence. Você só pode convocar uma vez por partida."
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmVote(false)}>

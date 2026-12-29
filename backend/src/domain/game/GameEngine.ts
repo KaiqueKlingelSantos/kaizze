@@ -441,6 +441,14 @@ export class GameEngine {
     const top = [...counts.entries()].filter(([, c]) => c === max).map(([id]) => id);
     if (top.length === 1) {
       const accusedId = top[0]!;
+      // G-01: na votação antecipada, acusar exige mais da metade de quem
+      // está votando. Sem isso, um voto sozinho (às vezes o do próprio espião)
+      // encerrava a partida enquanto os outros ainda pensavam. Quem caiu e
+      // não voltou deixa de contar, como no fechamento da votação.
+      const electorate = voting.voterIds.filter((id) => voting.votes.has(id) || this.counts(room, id)).length;
+      if (voting.kind === 'early' && max * 2 <= electorate) {
+        return this.resumeInvestigation(room, match, 'Ninguém teve mais da metade dos votos. A investigação continua.');
+      }
       const caught = match.spyIds.has(accusedId);
       if (caught && room.settings.spyLastChance) return this.startLastChance(room, match, accusedId);
       return this.finish(room, match, caught ? 'investigators' : 'spies', caught ? 'spy_caught' : 'wrong_accusation', {

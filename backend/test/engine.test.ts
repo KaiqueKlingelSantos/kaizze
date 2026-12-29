@@ -231,6 +231,84 @@ describe('votação', () => {
   });
 });
 
+describe('maioria na votação antecipada (G-01)', () => {
+  const spyAndInnocents = (ctx: ReturnType<typeof setupRoom>) => {
+    const m = ctx.room.match!;
+    const spy = [...m.spyIds][0]!;
+    return { m, spy, innocents: ctx.ids.filter((id) => !m.spyIds.has(id)) };
+  };
+
+  it('um voto sozinho num inocente não encerra a partida: a investigação continua', () => {
+    const ctx = setupRoom(6);
+    startInvestigation(ctx);
+    const { m, spy, innocents } = spyAndInnocents(ctx);
+    ctx.engine.callVote(ctx.room, spy);
+    ctx.engine.vote(ctx.room, spy, innocents[0]!);
+    ctx.clock.advance(ctx.room.settings.voteSeconds * 1000 + 1);
+    ctx.engine.handleDeadline(ctx.room);
+    expect(ctx.room.phase).toBe('investigation');
+    expect(m.result).toBeNull();
+  });
+
+  it('metade exata dos votos não basta para acusar', () => {
+    const ctx = setupRoom(6);
+    startInvestigation(ctx);
+    const { m, spy, innocents } = spyAndInnocents(ctx);
+    const [a, b, c, d, e] = innocents as [string, string, string, string, string];
+    ctx.engine.callVote(ctx.room, a);
+    // 3 de 6 em "a" (exatamente a metade), o resto espalhado.
+    ctx.engine.vote(ctx.room, b, a);
+    ctx.engine.vote(ctx.room, c, a);
+    ctx.engine.vote(ctx.room, spy, a);
+    ctx.engine.vote(ctx.room, a, b);
+    ctx.engine.vote(ctx.room, d, b);
+    ctx.engine.vote(ctx.room, e, c);
+    expect(ctx.room.phase).toBe('investigation');
+    expect(m.result).toBeNull();
+  });
+
+  it('mais da metade num inocente ainda dá a vitória ao espião', () => {
+    const ctx = setupRoom(5);
+    startInvestigation(ctx);
+    const { m, spy, innocents } = spyAndInnocents(ctx);
+    const [a, b, c, d] = innocents as [string, string, string, string];
+    ctx.engine.callVote(ctx.room, b);
+    ctx.engine.vote(ctx.room, spy, a);
+    ctx.engine.vote(ctx.room, b, a);
+    ctx.engine.vote(ctx.room, c, a);
+    ctx.engine.vote(ctx.room, a, d);
+    ctx.engine.vote(ctx.room, d, b);
+    expect(m.result!.winner).toBe('spies');
+    expect(m.result!.reason).toBe('wrong_accusation');
+  });
+
+  it('mais da metade no espião pega o espião', () => {
+    const ctx = setupRoom(5);
+    startInvestigation(ctx);
+    const { m, spy, innocents } = spyAndInnocents(ctx);
+    const [a, b, c, d] = innocents as [string, string, string, string];
+    ctx.engine.callVote(ctx.room, a);
+    for (const voter of [a, b, c]) ctx.engine.vote(ctx.room, voter, spy);
+    ctx.engine.vote(ctx.room, d, a);
+    ctx.engine.vote(ctx.room, spy, a);
+    // Com a "última chance" (padrão), pegar o espião abre o palpite final dele.
+    expect(ctx.room.phase).toBe('last_chance');
+    expect(m.lastChance!.spyId).toBe(spy);
+  });
+
+  it('na votação final continua valendo o mais votado', () => {
+    const ctx = setupRoom(6);
+    const m = startInvestigation(ctx);
+    const { spy, innocents } = spyAndInnocents(ctx);
+    ctx.clock.advance(ctx.room.settings.roundMinutes * 60_000 + 1);
+    ctx.engine.handleDeadline(ctx.room);
+    ctx.engine.vote(ctx.room, spy, innocents[0]!);
+    ctx.clock.advance(ctx.room.settings.voteSeconds * 1000 + 1);
+    ctx.engine.handleDeadline(ctx.room);
+    expect(m.result!.reason).toBe('wrong_accusation');
+  });
+});
+
 describe('volta depois de um reinício (KZ-003)', () => {
   /** Partida em votação com 1 de 4 votos; o servidor reinicia e todos voltam desconectados. */
   function restartedDuringVote() {
@@ -436,7 +514,9 @@ describe('placar da sala', () => {
     const m = startInvestigation(ctx);
     const spy = [...m.spyIds][0]!;
     const [a, b, c] = ctx.ids.filter((id) => id !== spy) as [string, string, string];
-    ctx.engine.callVote(ctx.room, a);
+    // Votação final: vale o mais votado (2 de 4 no espião).
+    ctx.clock.advance(ctx.room.settings.roundMinutes * 60_000 + 1);
+    ctx.engine.handleDeadline(ctx.room);
     ctx.engine.vote(ctx.room, a, spy);
     ctx.engine.vote(ctx.room, b, spy);
     ctx.engine.vote(ctx.room, c, b);

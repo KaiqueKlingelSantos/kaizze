@@ -52,11 +52,17 @@ Apuração:
 
 | Situação | Votação antecipada | Votação final |
 | --- | --- | --- |
-| Um mais votado, que é espião | Investigadores vencem | Investigadores vencem |
-| Um mais votado, inocente | Espião vence | Espião vence |
+| Um mais votado, que é espião | Investigadores vencem (se tiver mais da metade dos votos) | Investigadores vencem |
+| Um mais votado, inocente | Espião vence (se tiver mais da metade dos votos) | Espião vence |
+| Mais votado sem mais da metade dos votos | Investigação continua com o tempo restante | Vale o mais votado |
 | Empate + regra "nova votação" (1ª rodada) | Nova votação só entre os empatados | Idem |
 | Empate persistente ou regra "favorece o espião" | Investigação continua com o tempo restante | Espião vence |
 | Nenhum voto | Investigação continua | Espião vence |
+
+Na votação antecipada, "mais da metade" conta quem está votando: quem caiu e
+não voltou deixa de contar. Exemplo com 6 jogadores: são precisos 4 votos na
+mesma pessoa. Assim um voto sozinho (às vezes o do próprio espião) não encerra a
+partida enquanto os outros ainda pensam.
 
 Com múltiplos espiões, acusar **qualquer** espião dá a vitória aos investigadores.
 

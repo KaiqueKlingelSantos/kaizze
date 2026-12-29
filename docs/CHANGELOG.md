@@ -1,5 +1,17 @@
 # Mudanças
 
+## 29/12/2026 — Votação antecipada pede maioria
+
+- Na votação antecipada, uma acusação só vale com mais da metade dos votos de
+  quem está votando. Antes, um voto sozinho (às vezes o do próprio espião)
+  encerrava a partida quando o tempo da votação acabava. Sem maioria, a
+  investigação continua com o tempo que restava. A votação final não mudou:
+  continua valendo o mais votado.
+- A tela da votação antecipada, a confirmação de convocar e as regras da
+  página inicial agora dizem que acusar um inocente dá a vitória ao espião.
+- Teste de carga local (`scripts/load-local.mjs`) e auditoria de 29/12 em
+  `docs/EVOLUCAO.md`.
+
 ## 09/12/2026 — Nomes legíveis na sala de espera 3D cheia
 
 - No celular, com 8 a 10 jogadores na fila 3D, o nome quebra em até duas

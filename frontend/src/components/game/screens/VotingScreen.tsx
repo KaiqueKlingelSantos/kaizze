@@ -66,6 +66,7 @@ export function VotingScreen() {
             : voting.calledBy
               ? `${name(voting.calledBy)} convocou a votação. O cronômetro está pausado.`
               : 'O tempo acabou. Esta votação decide a partida.'}
+          {voting.kind === 'early' && ' Só vale acusação com mais da metade dos votos. Se acusarem um inocente, o espião vence.'}
         </p>
       </div>
 

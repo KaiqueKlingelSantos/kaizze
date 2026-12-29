@@ -30,16 +30,16 @@ servidor recusa conexões em tempo real de outras origens.
 
 ## O que existe
 
-| Camada | Ferramenta | Onde | Quantidade (09/12/2026) |
+| Camada | Ferramenta | Onde | Quantidade (29/12/2026) |
 | --- | --- | --- | --- |
 | Regras compartilhadas, validação, moderação | Vitest | `shared/src/*.test.ts` | 58 |
-| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 130 (122 sem banco) |
+| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 135 (127 sem banco) |
 | Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 141 |
 | Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 4 roteiros |
 
 ### Testes do servidor por arquivo
 
-- `engine.test.ts`: regras (início, turnos, votação, empate, última chance, placar, modo texto, sorteio equilibrado, volta depois de reinício).
+- `engine.test.ts`: regras (início, turnos, votação, maioria na votação antecipada, empate, última chance, placar, modo texto, sorteio equilibrado, volta depois de reinício).
 - `socket.integration.test.ts`: salas, permissões, partida completa com 5 jogadores e auditoria de sigilo, reconexão, sessão.
 - `entry-safety.integration.test.ts`: queda durante a entrada e pedidos simultâneos (KZ-001, KZ-002).
 - `transport.integration.test.ts`: polling sem WebSocket, origem da conexão, aviso de sala encerrada (KZ-004, KZ-005, KZ-009).
@@ -68,6 +68,20 @@ esconde o nome do SwiftShader (`WEBGL_debug_renderer_info`) para o site ligar
 o 3D: escolha e sala em 360×740, iPhone 13, iPad, 1280×720 e 1920×1080, sala
 com 1, 6 e 10 jogadores, alguém cai e volta, sai e entra com outro personagem,
 o anfitrião remove alguém, e a perda do contexto WebGL volta para o 2D.
+
+### Carga (`scripts/load-local.mjs`)
+
+Simula jogadores de verdade em salas de 10 (criar, entrar, ficar pronto,
+perguntar e responder em cadeia, chat leve) e mede o tempo de resposta do
+servidor e quanto demora para os outros verem a mudança. **Só roda contra um
+servidor local**: recusa qualquer endereço que não seja `localhost`.
+
+```bash
+MAX_CONNECTIONS_PER_IP=600 LOG_LEVEL=warn NODE_ENV=production PORT=4000 node backend/dist/index.js &
+node scripts/load-local.mjs --players 100 --seconds 60 --pid $!
+```
+
+Resultados de 29/12/2026 em `docs/EVOLUCAO.md`, seção "Carga".
 
 ## Regras para testes novos
 

@@ -285,7 +285,7 @@ function StepArt({ art, step }: { art: AvatarId[] | 'card'; step: number }) {
 const RULES: [string, ReactNode][] = [
   ['Turnos', 'Quem responde faz a próxima pergunta. Não vale devolver a pergunta para quem acabou de te perguntar.'],
   ['Tempo', 'De 3 a 15 minutos, definido pelo anfitrião. Quando o cronômetro zera, a votação final começa.'],
-  ['Votação antecipada', 'Cada jogador pode convocar uma por partida, se o anfitrião permitir. O cronômetro pausa enquanto votam.'],
+  ['Votação antecipada', 'Cada jogador pode convocar uma por partida, se o anfitrião permitir. O cronômetro pausa. Só vale acusação com mais da metade dos votos: acusou um inocente, o espião vence.'],
   ['Empate', 'Nova votação apenas entre os empatados — ou vantagem do espião. A regra é escolhida antes da partida.'],
   ['Palpite do espião', 'O espião pode chutar o local durante a investigação. Acertou, venceu. Errou, entregou o jogo.'],
   ['Desistência', 'Se o espião abandona, os investigadores vencem. Com menos de 3 jogadores, a partida é cancelada.'],
