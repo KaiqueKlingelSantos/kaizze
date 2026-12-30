@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { AVATAR_IDS, metricDay, visitEvents, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
+import { activeMissions, AVATAR_IDS, metricDay, missionEndsAt, missionProgress, visitEvents, type AvatarId, type Location, type LocationCategory, type ResultReason } from '@kaizze/shared';
 import { generateToken, hashToken } from '../lib/runtime';
 import type { Logger } from '../lib/logger';
 import type { MetricRow, MetricsStore } from '../services/Metrics';
@@ -48,6 +48,7 @@ export class PrismaProfileRepository implements ProfileRepository {
     const p = await this.db.profile.findUnique({ where: { tokenHash: hashToken(token) } });
     if (!p) return null;
     const wins = p.winsInvestigator + p.winsSpy;
+    const missionXp = await this.db.profileMission.aggregate({ where: { profileId: p.id, completedAt: { not: null } }, _sum: { reward: true } });
     return {
       nickname: p.nickname,
       avatar: asAvatar(p.avatar),
@@ -61,6 +62,7 @@ export class PrismaProfileRepository implements ProfileRepository {
       lastChanceGuesses: p.lastChanceGuesses,
       winStreak: p.winStreak,
       bestWinStreak: p.bestWinStreak,
+      missionXp: missionXp._sum.reward ?? 0,
     };
   }
 
@@ -75,6 +77,31 @@ export class PrismaProfileRepository implements ProfileRepository {
       await this.db.profile.updateMany({ where: { tokenHash }, data: { lastSeenAt: now } });
     }
     return events;
+  }
+
+  async missions(token: string) {
+    const p = await this.db.profile.findUnique({ where: { tokenHash: hashToken(token) }, select: { id: true } });
+    if (!p) return null;
+    const now = Date.now();
+    const active = activeMissions(now);
+    const rows = await this.db.profileMission.findMany({
+      where: { profileId: p.id, OR: active.map((m) => ({ missionId: m.id, period: m.period })) },
+    });
+    return active.map((m) => {
+      const row = rows.find((r) => r.missionId === m.id && r.period === m.period);
+      const progress = Math.min(m.target, row?.progress ?? 0);
+      return {
+        id: m.id,
+        kind: m.kind,
+        goal: m.goal,
+        label: m.label,
+        target: m.target,
+        progress,
+        done: !!row?.completedAt,
+        reward: m.reward,
+        endsAt: new Date(missionEndsAt(m.kind, now)).toISOString(),
+      };
+    });
   }
 
   async remove(token: string) {
@@ -153,6 +180,25 @@ export class PrismaMatchRecorder implements MatchRecorder {
         // Sequência numa instrução só (sem ler antes): no SET, "winStreak" ainda é o valor antigo.
         const next = Prisma.sql`CASE WHEN ${p.won} THEN "winStreak" + 1 ELSE 0 END`;
         await tx.$executeRaw`UPDATE "Profile" SET "winStreak" = ${next}, "bestWinStreak" = GREATEST("bestWinStreak", ${next}) WHERE id = ${p.profileId}`;
+
+        // Missões: soma o que a partida rendeu nas missões do dia e da semana.
+        const counters = { finished: 1, won: p.won ? 1 : 0, votedSpy: p.votedSpy ? 1 : 0, askedNew: p.askedNew };
+        const now = new Date();
+        for (const m of activeMissions(now.getTime())) {
+          const add = missionProgress(m.goal, counters);
+          if (add <= 0) continue;
+          const key = { profileId: p.profileId, missionId: m.id, period: m.period };
+          await tx.profileMission.upsert({
+            where: { profileId_missionId_period: key },
+            create: { ...key, progress: add },
+            update: { progress: { increment: add } },
+          });
+          // Completa uma vez só: a condição "ainda não completa" vale dentro da mesma instrução.
+          await tx.profileMission.updateMany({
+            where: { ...key, completedAt: null, progress: { gte: m.target } },
+            data: { completedAt: now, reward: m.reward },
+          });
+        }
       }
     });
   }

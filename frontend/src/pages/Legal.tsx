@@ -47,7 +47,7 @@ export function Privacy() {
         <h2>O que coletamos</h2>
         <ul>
           <li><b className="text-fg">Para jogar:</b> apelido e avatar escolhidos por você. Não pedimos nome, e-mail ou senha.</li>
-          <li><b className="text-fg">Perfil (opcional):</b> apelido, avatar e estatísticas de partidas (partidas, vitórias, votos no espião certo, acertos na última chance e sequência de vitórias). O perfil é ligado a este navegador por um código aleatório; guardamos só uma versão embaralhada (hash) dele.</li>
+          <li><b className="text-fg">Perfil (opcional):</b> apelido, avatar e estatísticas de partidas (partidas, vitórias, votos no espião certo, acertos na última chance, sequência de vitórias e o progresso das missões do dia e da semana). O perfil é ligado a este navegador por um código aleatório; guardamos só uma versão embaralhada (hash) dele.</li>
           <li><b className="text-fg">Partidas terminadas:</b> local, vencedor, duração e quem jogou (apelidos), para histórico e estatísticas.</li>
           <li><b className="text-fg">Registros técnicos:</b> endereço IP e dados do navegador ficam por pouco tempo nos registros dos servidores, para segurança (limite contra spam) e para corrigir erros.</li>
         </ul>

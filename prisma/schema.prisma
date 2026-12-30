@@ -44,6 +44,7 @@ model Profile {
   userId            String?            @unique
   user              User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   participations    MatchParticipant[]
+  missions          ProfileMission[]
 }
 
 enum Team {
@@ -123,4 +124,21 @@ model DailyMetric {
   count  Int      @default(0)
 
   @@id([day, event, device])
+}
+
+/// Progresso das missões diárias e semanais de um perfil. Apagar o perfil apaga as missões.
+/// `period` é o dia (AAAA-MM-DD) ou a segunda-feira da semana, no horário de Brasília.
+model ProfileMission {
+  profileId   String
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  missionId   String
+  period      String
+  progress    Int       @default(0)
+  /// Experiência dada ao completar (fica guardada mesmo se a missão mudar depois).
+  reward      Int       @default(0)
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@id([profileId, missionId, period])
+  @@index([profileId, completedAt])
 }

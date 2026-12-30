@@ -24,6 +24,7 @@ const returningStats: ProfileStats = {
   lastChanceGuesses: 0,
   winStreak: 0,
   bestWinStreak: 0,
+  missionXp: 0,
 };
 
 const rows: MetricRow[] = [];
@@ -48,6 +49,7 @@ const profiles: ProfileRepository = {
   history: async () => [],
   remove: async () => false,
   markSeen: async (t) => (t === RETURNING ? ['profile_active', 'returned_d1'] : []),
+  missions: async () => null,
 };
 
 let server: KaizzeServer;

@@ -23,6 +23,7 @@ const veteranStats: ProfileStats = {
   lastChanceGuesses: 0,
   winStreak: 0,
   bestWinStreak: 0,
+  missionXp: 0,
 };
 
 /** Perfis em memória: só o token do veterano existe. */
@@ -38,6 +39,7 @@ const profiles: ProfileRepository = {
   history: async () => [],
   remove: async () => false,
   markSeen: async () => [],
+  missions: async () => null,
 };
 
 let server: KaizzeServer;

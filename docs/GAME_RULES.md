@@ -113,6 +113,23 @@ votos nem sequências) e só com partidas que contam no perfil.
 | Embalado / Imparável | Vencer 3 / 5 partidas seguidas (a sequência volta a zero ao perder) |
 | Veterano | Jogar 100 partidas até o fim |
 
+## Missões
+
+Duas missões do dia (trocam à meia-noite de Brasília) e uma da semana (troca na
+segunda-feira). Todo mundo tem as mesmas missões no mesmo dia. Contam só as
+partidas que entram no perfil. Recompensa: experiência para o nível (+30 por
+missão do dia, +100 pela da semana), nenhuma vantagem no jogo.
+
+| Do dia (2 por dia, em rodízio) | Da semana (1, em rodízio) |
+|---|---|
+| Termine 3 partidas | Termine 15 partidas |
+| Vote no espião certo | Vote no espião certo em 5 partidas |
+| Faça 3 perguntas a quem ainda não tinha sido perguntado | Faça 12 perguntas a quem ainda não tinha sido perguntado |
+| Vença uma partida, de qualquer lado | |
+
+"Quem ainda não tinha sido perguntado" vale dentro de cada partida: premia
+incluir todo mundo na conversa.
+
 ## Personalização (enfeites)
 
 Quem tem perfil desbloqueia itens jogando. A escolha fica salva no aparelho

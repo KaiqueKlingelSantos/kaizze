@@ -27,6 +27,7 @@ const profiles: ProfileRepository = {
   history: async () => [],
   remove: async () => false,
   markSeen: async () => [],
+  missions: async () => null,
 };
 const TOKEN = 'x'.repeat(24);
 

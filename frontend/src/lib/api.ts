@@ -1,4 +1,4 @@
-import type { AvatarId, BalanceStats, LocationCategory, MatchHistoryEntry, ProfileStats, PublicRoomSummary } from '@kaizze/shared';
+import type { AvatarId, BalanceStats, LocationCategory, MatchHistoryEntry, ProfileStats, PublicRoomSummary, MissionView } from '@kaizze/shared';
 import { SERVER_URL } from './config';
 
 export class ApiError extends Error {
@@ -49,4 +49,5 @@ export const api = {
   rotateProfileToken: (token: string) =>
     http<{ token: string }>('/api/profiles/me/rotate', { method: 'POST', token }),
   history: (token: string) => http<MatchHistoryEntry[]>('/api/profiles/me/matches', { token }),
+  missions: (token: string) => http<MissionView[]>('/api/profiles/me/missions', { token }),
 };

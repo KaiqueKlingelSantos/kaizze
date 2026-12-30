@@ -8,5 +8,6 @@ export * from './cosmetics';
 export * from './metrics';
 export * from './progression';
 export * from './achievements';
+export * from './missions';
 export { CATEGORIES, CHAMPIONS, CHAMPION_CATEGORY, LOCATIONS } from './locations/catalog';
 export { CATALOG_STATS, LOCATION_NAMES } from './locations/summary';

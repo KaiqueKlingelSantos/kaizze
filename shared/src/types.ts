@@ -199,6 +199,22 @@ export interface ProfileStats {
   lastChanceGuesses: number;
   winStreak: number;
   bestWinStreak: number;
+  /** Experiência ganha com missões completas (soma no nível). */
+  missionXp: number;
+}
+
+/** Uma missão ativa e o progresso do perfil nela. */
+export interface MissionView {
+  id: string;
+  kind: 'daily' | 'weekly';
+  goal: 'finish' | 'win' | 'correctVote' | 'askNew';
+  label: string;
+  target: number;
+  progress: number;
+  done: boolean;
+  reward: number;
+  /** Quando deixa de valer (ISO). */
+  endsAt: string;
 }
 
 export interface MatchHistoryEntry {

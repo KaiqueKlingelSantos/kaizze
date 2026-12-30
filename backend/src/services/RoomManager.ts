@@ -3,6 +3,7 @@ import {
   RECONNECT_GRACE_MS,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
+  askedNewCounts,
   cosmeticEvents,
   sanitizeCosmetics,
   type ChatMessage,
@@ -509,6 +510,7 @@ export class RoomManager {
     // G-02: partida curta vale na sala, mas não entra no perfil nem no histórico.
     // (Resultado antigo, de antes da regra, não tem o campo: conta como sempre contou.)
     if (r.countsForProfile === false) return;
+    const askedNew = askedNewCounts(match.history);
     try {
       await this.deps.recorder.record({
         id: match.id,
@@ -524,6 +526,7 @@ export class RoomManager {
         startedAt: new Date(match.createdAt),
         participants: match.originalParticipants.map((p) => {
           const wasSpy = match.spyIds.has(p.id);
+          const fresh = askedNew[p.id] ?? 0;
           const vote = r.votes[p.id];
           return {
             ...p,
@@ -531,6 +534,7 @@ export class RoomManager {
             won: (r.winner === 'spies') === wasSpy,
             votedSpy: !wasSpy && !!vote && match.spyIds.has(vote),
             lastChanceHit: wasSpy && r.reason === 'spy_last_guess' && r.accusedId === p.id,
+            askedNew: fresh,
           };
         }),
       });

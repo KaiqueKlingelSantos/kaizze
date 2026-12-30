@@ -1,4 +1,4 @@
-import type { AvatarId, BalanceStats, MatchHistoryEntry, ProfileStats, ResultReason, ServerMetricEvent, Winner } from '@kaizze/shared';
+import type { AvatarId, BalanceStats, MatchHistoryEntry, ProfileStats, ResultReason, ServerMetricEvent, Winner, MissionView } from '@kaizze/shared';
 
 export interface ProfileRecord {
   id: string;
@@ -22,6 +22,8 @@ export interface ProfileRepository {
    * ("perfil ativo" e, nos dias 1, 7 e 30, a retenção), sem guardar quem foi.
    */
   markSeen(token: string): Promise<ServerMetricEvent[]>;
+  /** Missões ativas agora e o progresso do perfil (null = perfil não existe). */
+  missions(token: string): Promise<MissionView[] | null>;
 }
 
 export interface MatchSummary {
@@ -45,6 +47,8 @@ export interface MatchSummary {
     votedSpy: boolean;
     /** Era o espião acusado e acertou o local na última chance. */
     lastChanceHit: boolean;
+    /** Perguntas feitas a quem ainda não tinha sido perguntado na partida. */
+    askedNew: number;
   }[];
 }
 

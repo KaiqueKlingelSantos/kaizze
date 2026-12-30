@@ -27,6 +27,7 @@ const profiles: ProfileRepository = {
   history: async () => [],
   remove: async () => false,
   markSeen: async () => [],
+  missions: async () => null,
 };
 
 let server: KaizzeServer;

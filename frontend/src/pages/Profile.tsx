@@ -2,7 +2,7 @@ import { Backdrop } from '@/components/brand/Backdrops';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DatabaseZap, Loader2, Save, UserPlus } from 'lucide-react';
-import { levelInfo, PROFILE_MATCH_MIN, XP, xpFromProgress, type BalanceStats, type MatchHistoryEntry, type ProfileStats } from '@kaizze/shared';
+import { levelInfo, PROFILE_MATCH_MIN, XP, xpFromProgress, type BalanceStats, type MatchHistoryEntry, type MissionView, type ProfileStats } from '@kaizze/shared';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Avatar } from '@/components/brand/Avatar';
 import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { FileLabel, Panel, Tag } from '@/components/ui/primitives';
 import { CosmeticsPanel } from '@/components/game/CosmeticsPanel';
 import { AchievementsPanel } from '@/components/game/AchievementsPanel';
+import { MissionsPanel } from '@/components/game/MissionsPanel';
 import { RecoveryCode, RestoreProfile } from '@/components/game/ProfileRecovery';
 import { toast } from '@/components/ui/Toast';
 import { Dialog } from '@/components/ui/Dialog';
@@ -26,6 +27,7 @@ export default function Profile() {
   const [status, setStatus] = useState<Status>('loading');
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [history, setHistory] = useState<MatchHistoryEntry[]>([]);
+  const [missions, setMissions] = useState<MissionView[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -40,9 +42,11 @@ export default function Profile() {
       return;
     }
     try {
-      const [s, h] = await Promise.all([api.profile(t), api.history(t)]);
+      // Missões são um extra: se falharem, o resto do perfil continua.
+      const [s, h, ms] = await Promise.all([api.profile(t), api.history(t), api.missions(t).catch(() => [] as MissionView[])]);
       setStats(s);
       setHistory(h);
+      setMissions(ms);
       identity.setNickname(s.nickname);
       identity.setAvatar(s.avatar);
       setStatus('ready');
@@ -192,6 +196,7 @@ export default function Profile() {
         {status === 'ready' && stats && (
           <div className="mt-10 space-y-6">
             <LevelPanel stats={stats} />
+            <MissionsPanel missions={missions} />
             <BalancePanel />
             <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
               <BigStat label="Partidas" value={stats.gamesPlayed} />
@@ -368,7 +373,7 @@ function BalancePanel() {
 
 /** Nível e experiência, calculados das estatísticas do perfil (o servidor guarda os números). */
 function LevelPanel({ stats }: { stats: ProfileStats }) {
-  const xp = xpFromProgress(stats);
+  const xp = xpFromProgress(stats) + (stats.missionXp ?? 0);
   const { level, current, needed } = levelInfo(xp);
   return (
     <Panel className="p-5 sm:p-6">
@@ -392,7 +397,7 @@ function LevelPanel({ stats }: { stats: ProfileStats }) {
         <div className="h-full rounded-full bg-brand-light" style={{ width: `${(current / needed) * 100}%` }} />
       </div>
       <p className="mt-3 text-[13px] text-fg-subtle">
-        Cada partida dá {XP.match}, vencer dá mais {XP.win} e vencer como espião, mais {XP.spyWinBonus}. Partidas com menos de{' '}
+        Cada partida dá {XP.match}, vencer dá mais {XP.win} e vencer como espião, mais {XP.spyWinBonus}. Missões completas também somam. Partidas com menos de{' '}
         {PROFILE_MATCH_MIN.seconds / 60} minuto de investigação e menos de {PROFILE_MATCH_MIN.questions} perguntas não contam.
       </p>
     </Panel>

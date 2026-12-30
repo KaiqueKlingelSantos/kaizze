@@ -231,6 +231,18 @@ export function createApp(deps: AppDeps) {
   );
 
   api.get(
+    '/profiles/me/missions',
+    wrap(async (req, res) => {
+      const token = bearer(req);
+      if (!token) return res.status(401).json({ error: 'Token ausente.' });
+      const list = await deps.profiles.missions(token);
+      if (!list) return res.status(404).json({ error: 'Perfil não encontrado.' });
+      res.set('Cache-Control', 'no-store');
+      res.json(list);
+    }),
+  );
+
+  api.get(
     '/profiles/me/matches',
     wrap(async (req, res) => {
       const token = bearer(req);

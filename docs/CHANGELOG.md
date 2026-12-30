@@ -1,5 +1,17 @@
 # Mudanças
 
+## 30/12/2026 — Missões diárias e semanais
+
+- Duas missões do dia e uma da semana, iguais para todo mundo, no perfil, com
+  barra de progresso e quanto tempo falta para trocar. Recompensa:
+  experiência para o nível (+30 e +100).
+- Objetivos: terminar partidas, votar no espião certo, perguntar a quem ainda
+  não tinha sido perguntado e vencer (nenhuma missão pede só vitórias).
+- Banco: tabela nova `ProfileMission` (migração
+  `20261230130000_profile_missions`), ligada ao perfil; apagar o perfil apaga
+  as missões. Não mexe em tabela existente.
+- Nova rota `GET /api/profiles/me/missions` (com a chave do perfil).
+
 ## 30/12/2026 — Conquistas
 
 - Sete conquistas com barra de progresso no perfil: votar no espião certo,
