@@ -309,6 +309,41 @@ describe('maioria na votação antecipada (G-01)', () => {
   });
 });
 
+describe('partida curta não conta no perfil (G-02)', () => {
+  it('palpite certo do espião em 20 s, sem perguntas: vale na sala, não no perfil', () => {
+    const ctx = setupRoom(4);
+    const m = startInvestigation(ctx);
+    ctx.clock.advance(20_000);
+    ctx.engine.guess(ctx.room, [...m.spyIds][0]!, m.location.id);
+    expect(m.result!.winner).toBe('spies');
+    expect(m.result!.points).not.toEqual({});
+    expect(m.result!.countsForProfile).toBe(false);
+  });
+
+  it('com 1 minuto de investigação a partida conta', () => {
+    const ctx = setupRoom(4);
+    const m = startInvestigation(ctx);
+    ctx.clock.advance(60_000);
+    ctx.engine.guess(ctx.room, [...m.spyIds][0]!, m.location.id);
+    expect(m.result!.countsForProfile).toBe(true);
+  });
+
+  it('com 3 perguntas respondidas a partida conta, mesmo rápida', () => {
+    const ctx = setupRoom(4);
+    const m = startInvestigation(ctx);
+    for (let i = 0; i < 3; i++) {
+      const turn = m.turn!;
+      const target = m.participantIds.find((id) => id !== turn.askerId && id !== turn.previousAskerId)!;
+      ctx.engine.ask(ctx.room, turn.askerId, target);
+      ctx.engine.answered(ctx.room, target);
+      ctx.clock.advance(5_000);
+    }
+    ctx.engine.guess(ctx.room, [...m.spyIds][0]!, m.location.id);
+    expect(m.result!.stats.questions).toBe(3);
+    expect(m.result!.countsForProfile).toBe(true);
+  });
+});
+
 describe('volta depois de um reinício (KZ-003)', () => {
   /** Partida em votação com 1 de 4 votos; o servidor reinicia e todos voltam desconectados. */
   function restartedDuringVote() {

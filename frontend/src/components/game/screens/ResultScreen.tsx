@@ -21,6 +21,9 @@ import { cn, formatDuration } from '@/lib/cn';
 import { TarjaText } from '@/components/game/CaseCard';
 import { useEffect, useState } from 'react';
 import { useGame } from '@/store/game';
+import { profileGain } from '@/lib/profileGain';
+import { storage } from '@/lib/storage';
+import { PROFILE_MATCH_MIN } from '@kaizze/shared';
 
 const REASONS: Record<ResultReason, string> = {
   spy_caught: 'A votação desmascarou o espião.',
@@ -246,6 +249,7 @@ export function ResultScreen() {
                 </div>
               ))}
             </dl>
+            <GainNote result={result} myId={myId} />
           </Panel>
         </motion.div>
       </div>
@@ -323,4 +327,16 @@ export function ResultScreen() {
       </motion.div>
     </div>
   );
+}
+
+/** O que a partida rendeu no perfil (ou por que não rendeu). */
+function GainNote({ result, myId }: { result: Parameters<typeof profileGain>[0]; myId: string }) {
+  const gain = profileGain(result, myId, !!storage.profileToken.get());
+  const text =
+    gain.kind === 'short'
+      ? `Partida rápida: vale no placar da sala, mas não conta no perfil (precisa de ${PROFILE_MATCH_MIN.seconds / 60} minuto de investigação ou ${PROFILE_MATCH_MIN.questions} perguntas).`
+      : gain.kind === 'gain'
+        ? `+${gain.xp} de experiência no seu perfil.`
+        : `Com um perfil, esta partida daria +${gain.xp} de experiência.`;
+  return <p className={cn('mt-4 text-[13.5px]', gain.kind === 'gain' ? 'font-semibold text-fg' : 'text-fg-subtle')}>{text}</p>;
 }

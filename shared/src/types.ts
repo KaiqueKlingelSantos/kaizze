@@ -112,6 +112,8 @@ export interface MatchResult {
     votingRounds: number;
     earlyVotes: number;
   };
+  /** Se a partida soma no perfil de quem jogou (ver `PROFILE_MATCH_MIN`). */
+  countsForProfile: boolean;
 }
 
 export interface PublicMatch {

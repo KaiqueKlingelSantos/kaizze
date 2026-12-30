@@ -2,7 +2,7 @@ import { Backdrop } from '@/components/brand/Backdrops';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DatabaseZap, Loader2, Save, UserPlus } from 'lucide-react';
-import type { BalanceStats, MatchHistoryEntry, ProfileStats } from '@kaizze/shared';
+import { levelInfo, PROFILE_MATCH_MIN, XP, xpFromProgress, type BalanceStats, type MatchHistoryEntry, type ProfileStats } from '@kaizze/shared';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Avatar } from '@/components/brand/Avatar';
 import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
@@ -189,6 +189,7 @@ export default function Profile() {
 
         {status === 'ready' && stats && (
           <div className="mt-10 space-y-6">
+            <LevelPanel stats={stats} />
             <BalancePanel />
             <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
               <BigStat label="Partidas" value={stats.gamesPlayed} />
@@ -357,6 +358,39 @@ function BalancePanel() {
         <span className="text-fg">Investigadores {inv}%</span>
         <span className="text-spy">Espiões {100 - inv}%</span>
       </div>
+    </Panel>
+  );
+}
+
+/** Nível e experiência, calculados das estatísticas do perfil (o servidor guarda os números). */
+function LevelPanel({ stats }: { stats: ProfileStats }) {
+  const xp = xpFromProgress(stats);
+  const { level, current, needed } = levelInfo(xp);
+  return (
+    <Panel className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="label-file">Nível</div>
+          <div className="mt-1 font-display text-[40px] font-extrabold leading-none tabular-nums">{level}</div>
+        </div>
+        <p className="text-[14px] text-fg-muted tabular-nums">
+          {current} de {needed} de experiência para o nível {level + 1}
+        </p>
+      </div>
+      <div
+        className="mt-4 h-2.5 overflow-hidden rounded-full bg-paper/[0.08]"
+        role="progressbar"
+        aria-label={`Progresso para o nível ${level + 1}`}
+        aria-valuemin={0}
+        aria-valuemax={needed}
+        aria-valuenow={current}
+      >
+        <div className="h-full rounded-full bg-brand-light" style={{ width: `${(current / needed) * 100}%` }} />
+      </div>
+      <p className="mt-3 text-[13px] text-fg-subtle">
+        Cada partida dá {XP.match}, vencer dá mais {XP.win} e vencer como espião, mais {XP.spyWinBonus}. Partidas com menos de{' '}
+        {PROFILE_MATCH_MIN.seconds / 60} minuto de investigação e menos de {PROFILE_MATCH_MIN.questions} perguntas não contam.
+      </p>
     </Panel>
   );
 }

@@ -506,6 +506,9 @@ export class RoomManager {
     match.recorded = true;
     this.deps.metrics.count('match_completed');
     const r = match.result;
+    // G-02: partida curta vale na sala, mas não entra no perfil nem no histórico.
+    // (Resultado antigo, de antes da regra, não tem o campo: conta como sempre contou.)
+    if (r.countsForProfile === false) return;
     try {
       await this.deps.recorder.record({
         id: match.id,

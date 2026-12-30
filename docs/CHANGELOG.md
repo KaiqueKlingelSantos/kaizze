@@ -1,5 +1,17 @@
 # Mudanças
 
+## 30/12/2026 — Nível e experiência; partida curta não conta no perfil
+
+- Perfil com nível e barra de experiência: 10 por partida, +15 por vitória,
+  +10 a mais por vitória como espião. Calculado das estatísticas que já
+  existem (sem mudança no banco). O resultado mostra "+25 de experiência"; para
+  convidados, quanto a partida daria com um perfil.
+- Uma partida só entra no perfil (estatísticas, enfeites, nível e histórico) se
+  a investigação durou 1 minuto ou teve 3 perguntas. Mais curta, vale só no
+  placar da sala, e o resultado avisa. Fecha a brecha de "fabricar" vitórias com
+  várias abas (G-02).
+- O teste ponta a ponta faz 3 perguntas e confere o aviso de experiência.
+
 ## 29/12/2026 — Painel do administrador
 
 - Página `/admin`: com a chave das métricas, mostra perfis ativos e novos,

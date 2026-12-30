@@ -1,4 +1,4 @@
-import type { JoinedPayload, PrivateRole } from '@kaizze/shared';
+import type { JoinedPayload, PrivateRole, PublicRoomState } from '@kaizze/shared';
 /**
  * Testes com PostgreSQL real. Executados apenas quando TEST_DATABASE_URL
  * estiver definida (ex.: no CI ou com `docker compose up db`).
@@ -48,6 +48,8 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
       new Promise<{ ok: boolean; data: JoinedPayload }>((resolve) => sockets[i]!.emit(ev as never, payload as never, resolve as never));
     const roles: (PrivateRole | null)[] = [];
     sockets.forEach((s, i) => s.on('game:role', (r) => (roles[i] = r)));
+    let state: PublicRoomState | null = null;
+    sockets[0]!.on('room:state', (st) => (state = st));
 
     const created = await call(0, 'room:create', { nickname: 'Perfil 0', avatar: 'robo', profileToken: tokens[0] });
     const code = created.data.session.code;
@@ -65,6 +67,15 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
     await call(3 - spyIndex - investigatorIndex, 'game:ready');
     const investigatorRole = roles[investigatorIndex];
     if (investigatorRole?.role !== 'investigator') throw new Error('papel de investigador ausente');
+    // 3 perguntas: o mínimo para a partida contar no perfil (G-02).
+    for (let q = 0; q < 3; q++) {
+      const turn = state!.match!.turn!;
+      const asker = ids.indexOf(turn.askerId);
+      const target = ids.findIndex((id) => id !== turn.askerId);
+      await call(asker, 'game:ask', { targetId: ids[target] });
+      await call(target, 'game:answered');
+      await new Promise((r) => setTimeout(r, 50));
+    }
     await call(spyIndex, 'game:guess', { locationId: investigatorRole.location.id });
     await new Promise((r) => setTimeout(r, 300));
     sockets.forEach((s) => s.disconnect());
@@ -80,6 +91,35 @@ describe.skipIf(!DB)('persistência com PostgreSQL', () => {
       .get('/api/profiles/me/matches')
       .set('Authorization', `Bearer ${tokens[spyIndex]}`);
     expect(history.body[0]).toMatchObject({ wasSpy: true, won: true, reason: 'spy_guessed', playerCount: 3 });
+  });
+
+  it('partida rápida demais (palpite sem perguntas) não entra no perfil nem no histórico', async () => {
+    const tokens: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await request(server.httpServer).post('/api/profiles').send({ nickname: `Rapido ${i}`, avatar: 'robo' });
+      tokens.push(res.body.token);
+    }
+    const sockets = tokens.map(() => connect(url, { transports: ['websocket'], forceNew: true, reconnection: false }));
+    const call = (i: number, ev: string, payload: unknown = {}) =>
+      new Promise<{ ok: boolean; data: JoinedPayload }>((resolve) => sockets[i]!.emit(ev as never, payload as never, resolve as never));
+    const roles: (PrivateRole | null)[] = [];
+    sockets.forEach((s, i) => s.on('game:role', (r) => (roles[i] = r)));
+    const created = await call(0, 'room:create', { nickname: 'Rapido 0', avatar: 'robo', profileToken: tokens[0] });
+    for (const i of [1, 2]) await call(i, 'room:join', { code: created.data.session.code, nickname: `Rapido ${i}`, avatar: 'robo', profileToken: tokens[i] });
+    await call(0, 'game:start');
+    await new Promise((r) => setTimeout(r, 100));
+    for (const i of [0, 1, 2]) await call(i, 'game:ready');
+    const spyIndex = roles.findIndex((r) => r?.role === 'spy');
+    const inv = roles.find((r) => r?.role === 'investigator');
+    if (inv?.role !== 'investigator') throw new Error('papel de investigador ausente');
+    await call(spyIndex, 'game:guess', { locationId: inv.location.id });
+    await new Promise((r) => setTimeout(r, 300));
+    sockets.forEach((s) => s.disconnect());
+
+    const stats = await request(server.httpServer).get('/api/profiles/me').set('Authorization', `Bearer ${tokens[spyIndex]}`);
+    expect(stats.body).toMatchObject({ gamesPlayed: 0, winsSpy: 0 });
+    const history = await request(server.httpServer).get('/api/profiles/me/matches').set('Authorization', `Bearer ${tokens[spyIndex]}`);
+    expect(history.body).toEqual([]);
   });
 
   it('estatísticas de equilíbrio somam as partidas gravadas', async () => {

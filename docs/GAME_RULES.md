@@ -85,6 +85,21 @@ A qualquer momento da investigação, o espião pode arriscar o local:
 
 A tela de resultado mostra vencedor, motivo, espião(ões), local, contagem de votos, quem votou em quem e estatísticas (duração, perguntas, rodadas, votações). O anfitrião pode **jogar novamente** (novo sorteio, mesmas regras) ou **voltar ao lobby da sala**.
 
+## Nível e experiência
+
+Quem tem perfil ganha experiência a cada partida: **10** por jogar, **+15** por
+vencer e **+10** a mais por vencer como espião. O nível sai do total (nível 2
+com 60, nível 3 com 180, nível 4 com 360: cada nível pede 60 a mais que o
+anterior). O cálculo usa as estatísticas que o servidor já guarda; o resultado
+mostra quanto a partida rendeu.
+
+**Partida curta não conta no perfil.** Para somar em estatísticas, enfeites e
+nível, a investigação precisa ter durado pelo menos **1 minuto** ou ter tido
+pelo menos **3 perguntas**. Mais curta que isso (por exemplo, o espião acerta o
+local em 20 segundos), a partida vale normalmente no placar da sala, mas não
+entra no perfil nem no histórico. Assim ninguém "fabrica" vitórias jogando
+sozinho com várias abas.
+
 ## Personalização (conquistas)
 
 Quem tem perfil desbloqueia itens jogando. A escolha fica salva no aparelho

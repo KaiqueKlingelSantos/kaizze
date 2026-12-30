@@ -117,3 +117,13 @@ export const SCORING = {
   /** Espião que acerta o local. */
   spyGuess: 3,
 } as const;
+
+/**
+ * Mínimo para uma partida contar no perfil (estatísticas, enfeites e nível):
+ * 1 minuto de investigação ou 3 perguntas. Partidas mais curtas valem na sala,
+ * mas não somam: assim ninguém "fabrica" vitórias com várias abas.
+ */
+export const PROFILE_MATCH_MIN = { seconds: 60, questions: 3 } as const;
+
+export const countsForProfile = (durationSec: number, questions: number): boolean =>
+  durationSec >= PROFILE_MATCH_MIN.seconds || questions >= PROFILE_MATCH_MIN.questions;

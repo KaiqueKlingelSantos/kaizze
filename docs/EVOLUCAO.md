@@ -60,10 +60,10 @@ Conferido no código e nos testes; nada reimplementado.
 | G-01b | P1 | Nenhuma tela dizia que acusar um inocente dá a vitória ao espião. | `VotingScreen`, `InvestigationScreen`, `Landing` | **Corrigido** |
 | O-01 | P1 | O servidor dorme: primeira visita esperou **37 s** (medido hoje). O GitHub roda o "manter acordado" só 3 a 4 vezes por dia. | Render (plano grátis) | Sua decisão (custo) |
 | O-02 | P1 | Política de privacidade sem e-mail de contato (LGPD pede um canal). | Vercel: `VITE_CONTACT_EMAIL` | Sua configuração |
-| G-02 | P2 | Partida que acaba em segundos conta para estatísticas e enfeites. Uma pessoa com 3 abas consegue "fabricar" vitórias. Hoje vale só aparência; vira problema sério se houver níveis, missões ou patentes. | `RoomManager.record` | Regra proposta na seção 8B |
+| G-02 | P2 | Partida que acaba em segundos conta para estatísticas e enfeites. Uma pessoa com 3 abas consegue "fabricar" vitórias. Hoje vale só aparência; vira problema sério se houver níveis, missões ou patentes. | `RoomManager.record` | **Feito** em 30/12 (seção 8B, item 1) |
 | O-03 | P2 | Leitura das métricas desligada (`METRICS_TOKEN` não existe no Render). | Render | Sua configuração |
 | A-01 | P2 | Não há painel para ver as métricas: só pelo terminal. | — | **Feito** (`/admin`, seção 8A) |
-| R-01 | P2 | Não há progressão além dos enfeites. | — | Proposta na seção 8B |
+| R-01 | P2 | Não há progressão além dos enfeites. | — | Nível e experiência feitos em 30/12; conquistas novas e missões pendentes (8B) |
 | S-01 | P2 | Um único servidor, salas na memória. Aguenta o tamanho atual (seção 5), mas não cresce para várias máquinas sem mudança de arquitetura. | `RoomManager` | Só quando precisar (seção 5) |
 | C-01 | P2 | O plano grátis da Vercel (Hobby) é para uso pessoal, não comercial. Ao vender itens, precisa de outro plano. | Vercel | Antes de vender |
 | G-03 | P3 | Quem cai e volta no meio de uma votação não vota nela (entra na próxima). | `startVoting` | Documentado; baixo impacto |
@@ -237,6 +237,6 @@ junto, não moer partidas.
 1. Suas configurações: servidor acordado, e-mail de contato, chave das métricas.
 2. Teste com amigos, já com a regra nova da votação.
 3. ~~Painel do administrador (8A)~~ feito em 29/12.
-4. Regra contra partida "fabricada" + nível e conquistas (8B, itens 1 a 3).
+4. ~~Regra contra partida "fabricada" + nível (8B, itens 1 e 2)~~ feito em 30/12. Conquistas novas (item 3) precisam de colunas novas no banco.
 5. Missões (8B, item 4).
 6. Contas e, só depois, a loja (8C).

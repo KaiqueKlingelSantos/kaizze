@@ -4,6 +4,7 @@ import {
   CHAMPIONS,
   CHAMPION_POOL_SIZE,
   SCORING,
+  countsForProfile,
   maxSpiesFor,
   type ExchangeEntry,
   type MatchResult,
@@ -498,6 +499,7 @@ export class GameEngine {
     extra: { accusedId?: string; guessedLocationId?: string },
   ): EngineEvent[] {
     const now = this.clock.now();
+    const durationSec = Math.round((now - (match.investigationStartedAt ?? match.createdAt)) / 1000);
     const counts = new Map<string, number>();
     for (const target of match.lastVotes.values()) counts.set(target, (counts.get(target) ?? 0) + 1);
     const tally: VoteTallyEntry[] = match.originalParticipants
@@ -519,13 +521,14 @@ export class GameEngine {
       votes: Object.fromEntries(match.lastVotes),
       points: this.scorePoints(room, match, winner, reason),
       stats: {
-        durationSec: Math.round((now - (match.investigationStartedAt ?? match.createdAt)) / 1000),
+        durationSec,
         questions: match.questions,
         turns: match.turn?.turnCount ?? 0,
         rounds: match.turn?.round ?? 1,
         votingRounds: match.votingRounds,
         earlyVotes: match.earlyVotes,
       },
+      countsForProfile: countsForProfile(durationSec, match.questions),
     };
     match.result = result;
     for (const [id, pts] of Object.entries(result.points)) room.scores.set(id, (room.scores.get(id) ?? 0) + pts);

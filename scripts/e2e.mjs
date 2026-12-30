@@ -88,7 +88,7 @@ try {
 
   // 4. Dois turnos de pergunta e resposta
   let previousAsker = null;
-  for (let t = 0; t < 2; t++) {
+  for (let t = 0; t < 3; t++) {
     // As telas entram com animação: procura quem está com a vez por até 5 s.
     let asker = null;
     for (let tries = 0; !asker && tries < 25; tries++) {
@@ -151,6 +151,11 @@ try {
   if (!/Investigadores/.test(verdict)) throw new Error(`resultado inesperado: ${verdict}`);
   if (!(await host.page.getByText(location).count())) throw new Error('local não revelado no resultado');
   step(`resultado: "${verdict.trim()}" — local revelado`);
+  // 3 perguntas: a partida conta para o perfil. Convidados veem quanto ganhariam com um.
+  if (!(await host.page.getByText(/Com um perfil, esta partida daria \+\d+ de experiência/).count())) {
+    throw new Error('aviso de experiência ausente no resultado');
+  }
+  step('aviso de experiência no resultado');
   await shot(host.page, 'e2e-05-resultado');
   await host.page.screenshot({ path: `${OUT}e2e-05-resultado-full.png`, fullPage: true });
 
