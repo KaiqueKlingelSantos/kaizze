@@ -1,5 +1,17 @@
 # Mudanças
 
+## 30/12/2026 — Conquistas
+
+- Sete conquistas com barra de progresso no perfil: votar no espião certo,
+  acertar o local na última chance, vencer em sequência e jogar 100 partidas.
+- Banco: 4 colunas novas no perfil (`correctVotes`, `lastChanceGuesses`,
+  `winStreak`, `bestWinStreak`), todas começando em zero. A migração
+  `20261230120000_profile_achievements` só acrescenta colunas; o comando para
+  desfazer está no próprio arquivo. Partidas anteriores não guardavam esses
+  dados, então as conquistas contam a partir de agora.
+- A sequência é atualizada numa instrução só no banco (sem ler antes), para não
+  se perder com duas partidas terminando ao mesmo tempo.
+
 ## 30/12/2026 — Nível e experiência; partida curta não conta no perfil
 
 - Perfil com nível e barra de experiência: 10 por partida, +15 por vitória,

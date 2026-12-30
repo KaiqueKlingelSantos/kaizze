@@ -36,7 +36,16 @@ export interface MatchSummary {
   votingRounds: number;
   durationSec: number;
   startedAt: Date;
-  participants: { nickname: string; profileId: string | null; wasSpy: boolean; won: boolean }[];
+  participants: {
+    nickname: string;
+    profileId: string | null;
+    wasSpy: boolean;
+    won: boolean;
+    /** Votou num espião na última votação da partida. */
+    votedSpy: boolean;
+    /** Era o espião acusado e acertou o local na última chance. */
+    lastChanceHit: boolean;
+  }[];
 }
 
 export interface MatchRecorder {

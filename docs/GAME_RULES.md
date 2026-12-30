@@ -100,7 +100,20 @@ local em 20 segundos), a partida vale normalmente no placar da sala, mas não
 entra no perfil nem no histórico. Assim ninguém "fabrica" vitórias jogando
 sozinho com várias abas.
 
-## Personalização (conquistas)
+## Conquistas
+
+Metas com barra de progresso no perfil. Só reconhecimento: nenhuma dá vantagem
+no jogo. Contam a partir de 30/12/2026 (as partidas anteriores não guardavam
+votos nem sequências) e só com partidas que contam no perfil.
+
+| Conquista | Meta |
+|---|---|
+| Primeira pista / Faro fino | Votar num espião na última votação da partida: 1 / 10 partidas |
+| Última cartada / Sangue frio | Acusado, acertar o local na última chance: 1 / 5 vezes |
+| Embalado / Imparável | Vencer 3 / 5 partidas seguidas (a sequência volta a zero ao perder) |
+| Veterano | Jogar 100 partidas até o fim |
+
+## Personalização (enfeites)
 
 Quem tem perfil desbloqueia itens jogando. A escolha fica salva no aparelho
 e vai junto ao entrar numa sala; o servidor confere as estatísticas do perfil

@@ -524,7 +524,14 @@ export class RoomManager {
         startedAt: new Date(match.createdAt),
         participants: match.originalParticipants.map((p) => {
           const wasSpy = match.spyIds.has(p.id);
-          return { ...p, wasSpy, won: (r.winner === 'spies') === wasSpy };
+          const vote = r.votes[p.id];
+          return {
+            ...p,
+            wasSpy,
+            won: (r.winner === 'spies') === wasSpy,
+            votedSpy: !wasSpy && !!vote && match.spyIds.has(vote),
+            lastChanceHit: wasSpy && r.reason === 'spy_last_guess' && r.accusedId === p.id,
+          };
         }),
       });
     } catch (err) {

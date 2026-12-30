@@ -57,6 +57,10 @@ export class PrismaProfileRepository implements ProfileRepository {
       winsSpy: p.winsSpy,
       winRate: p.gamesPlayed ? Math.round((wins / p.gamesPlayed) * 1000) / 10 : 0,
       createdAt: p.createdAt.toISOString(),
+      correctVotes: p.correctVotes,
+      lastChanceGuesses: p.lastChanceGuesses,
+      winStreak: p.winStreak,
+      bestWinStreak: p.bestWinStreak,
     };
   }
 
@@ -141,9 +145,14 @@ export class PrismaMatchRecorder implements MatchRecorder {
             gamesAsSpy: { increment: p.wasSpy ? 1 : 0 },
             winsInvestigator: { increment: p.won && !p.wasSpy ? 1 : 0 },
             winsSpy: { increment: p.won && p.wasSpy ? 1 : 0 },
+            correctVotes: { increment: p.votedSpy ? 1 : 0 },
+            lastChanceGuesses: { increment: p.lastChanceHit ? 1 : 0 },
             lastSeenAt: new Date(),
           },
         });
+        // Sequência numa instrução só (sem ler antes): no SET, "winStreak" ainda é o valor antigo.
+        const next = Prisma.sql`CASE WHEN ${p.won} THEN "winStreak" + 1 ELSE 0 END`;
+        await tx.$executeRaw`UPDATE "Profile" SET "winStreak" = ${next}, "bestWinStreak" = GREATEST("bestWinStreak", ${next}) WHERE id = ${p.profileId}`;
       }
     });
   }

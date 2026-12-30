@@ -32,9 +32,9 @@ servidor recusa conexões em tempo real de outras origens.
 
 | Camada | Ferramenta | Onde | Quantidade (29/12/2026) |
 | --- | --- | --- | --- |
-| Regras compartilhadas, validação, moderação | Vitest | `shared/src/*.test.ts` | 68 |
-| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 141 (132 sem banco) |
-| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 159 |
+| Regras compartilhadas, validação, moderação | Vitest | `shared/src/*.test.ts` | 72 |
+| Motor do jogo, servidor, HTTP, sockets, banco | Vitest + Socket.IO client + Supertest | `backend/test/` | 142 (132 sem banco) |
+| Componentes e lógica do site | Vitest + `renderToStaticMarkup` | `frontend/src/__tests__/` | 162 |
 | Ponta a ponta no navegador | Playwright + axe | `scripts/e2e*.mjs` | 4 roteiros |
 
 ### Testes do servidor por arquivo
@@ -46,6 +46,7 @@ servidor recusa conexões em tempo real de outras origens.
 - `restart.integration.test.ts`: o servidor reinicia no meio da partida e no meio da votação (KZ-003).
 - `join-race.integration.test.ts`: duas pessoas disputando a última vaga ou o mesmo apelido.
 - `persistence.integration.test.ts`: perfis, histórico, LGPD e código de recuperação com PostgreSQL.
+- `achievements.integration.test.ts`: duas partidas reais gravam voto certo, acerto na última chance e a sequência de vitórias (inclusive voltando a zero).
 - `cosmetics`, `http`, `health`, `ip-limit`, `clientIp`, `rateLimiter`: partes menores.
 
 ### Ponta a ponta (`scripts/`)

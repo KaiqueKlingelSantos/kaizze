@@ -194,6 +194,11 @@ export interface ProfileStats {
   winsSpy: number;
   winRate: number;
   createdAt: string;
+  /** Conquistas (ver `achievements.ts`). Contam a partir de 30/12/2026. */
+  correctVotes: number;
+  lastChanceGuesses: number;
+  winStreak: number;
+  bestWinStreak: number;
 }
 
 export interface MatchHistoryEntry {

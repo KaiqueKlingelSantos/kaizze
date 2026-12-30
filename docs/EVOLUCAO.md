@@ -237,6 +237,6 @@ junto, não moer partidas.
 1. Suas configurações: servidor acordado, e-mail de contato, chave das métricas.
 2. Teste com amigos, já com a regra nova da votação.
 3. ~~Painel do administrador (8A)~~ feito em 29/12.
-4. ~~Regra contra partida "fabricada" + nível (8B, itens 1 e 2)~~ feito em 30/12. Conquistas novas (item 3) precisam de colunas novas no banco.
+4. ~~Regra contra partida "fabricada" + nível (8B, itens 1 e 2)~~ feito em 30/12. Conquistas novas (item 3) feitas em 30/12, com 4 colunas novas no perfil.
 5. Missões (8B, item 4).
 6. Contas e, só depois, a loja (8C).

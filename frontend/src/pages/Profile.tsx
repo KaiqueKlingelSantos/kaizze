@@ -9,6 +9,7 @@ import { IdentityForm, validateNickname } from '@/components/game/IdentityForm';
 import { Button } from '@/components/ui/Button';
 import { FileLabel, Panel, Tag } from '@/components/ui/primitives';
 import { CosmeticsPanel } from '@/components/game/CosmeticsPanel';
+import { AchievementsPanel } from '@/components/game/AchievementsPanel';
 import { RecoveryCode, RestoreProfile } from '@/components/game/ProfileRecovery';
 import { toast } from '@/components/ui/Toast';
 import { Dialog } from '@/components/ui/Dialog';
@@ -169,6 +170,7 @@ export default function Profile() {
               <ul className="space-y-2.5">
                 <li>Partidas jogadas e partidas como espião</li>
                 <li>Vitórias como investigador e como espião</li>
+                <li>Nível, conquistas e sequência de vitórias</li>
                 <li>Taxa de vitória</li>
                 <li>Histórico das últimas 20 partidas</li>
                 <li>Conquistas: molduras, adesivos e títulos para usar nas salas</li>
@@ -198,6 +200,8 @@ export default function Profile() {
               <BigStat label="Vitórias · espião" value={stats.winsSpy} />
               <BigStat label="Partidas como espião" value={stats.gamesAsSpy} />
             </div>
+
+            <AchievementsPanel stats={stats} />
 
             <CosmeticsPanel progress={stats} avatar={identity.avatar} nickname={stats.nickname} />
 

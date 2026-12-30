@@ -19,6 +19,10 @@ const veteranStats: ProfileStats = {
   winsSpy: 1,
   winRate: 12.9,
   createdAt: new Date(0).toISOString(),
+  correctVotes: 0,
+  lastChanceGuesses: 0,
+  winStreak: 0,
+  bestWinStreak: 0,
 };
 
 /** Perfis em memória: só o token do veterano existe. */
